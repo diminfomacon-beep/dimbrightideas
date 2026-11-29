@@ -179,20 +179,30 @@
 
             // --- Promo Logic ---
             let promoDiscount = 0;
+            let freeShipping = false;
             const validPromos = { 
                 "VIP20": { type: "percent", value: 0.20 },
                 "SAVE10": { type: "flat", value: 10.00 },
-                "CYBER25": { type: "percent", value: 0.25 }
+                "CYBER25": { type: "percent", value: 0.25 },
+                "FREESHIP": { type: "freeship", value: 0 }
             };
 
             if (promoInput !== "") {
                 if (validPromos[promoInput]) {
                     const promo = validPromos[promoInput];
-                    promoDiscount = promo.type === "percent" ? baseTotal * promo.value : promo.value;
-                    if (promoDiscount > baseTotal) promoDiscount = baseTotal;
-                    promoMsg.style.color = "#28a745";
-                    promoMsg.textContent = "Code applied!";
-                    document.getElementById('discount-row').style.display = "block";
+                    if (promo.type === "freeship") {
+                        freeShipping = true;
+                        promoDiscount = 0;
+                        promoMsg.style.color = "#28a745";
+                        promoMsg.textContent = "Free shipping applied!";
+                        document.getElementById('discount-row').style.display = "none";
+                    } else {
+                        promoDiscount = promo.type === "percent" ? baseTotal * promo.value : promo.value;
+                        if (promoDiscount > baseTotal) promoDiscount = baseTotal;
+                        promoMsg.style.color = "#28a745";
+                        promoMsg.textContent = "Code applied!";
+                        document.getElementById('discount-row').style.display = "block";
+                    }
                 } else {
                     promoMsg.style.color = "#dc3545";
                     promoMsg.textContent = "Invalid or expired code.";
@@ -234,6 +244,7 @@
             } else {
                 document.getElementById('shipping-options').style.display = 'none';
             }
+            if (freeShipping) shippingCost = 0;
             // International shipping takes longer than 14 days (freight + customs).
             var intlNote = document.getElementById('intl-shipping-note');
             if (intlNote) intlNote.style.display = (deliveryType === 'shipping' && selectedRegion !== 'US') ? 'block' : 'none';
