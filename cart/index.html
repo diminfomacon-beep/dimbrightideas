@@ -188,12 +188,15 @@
             const validPromos = { 
                 "VIP20": { type: "percent", value: 0.20 },
                 "SAVE10": { type: "flat", value: 10.00 },
-                "FREESHIP": { type: "freeship", value: 0 }
+                "FREESHIP": { type: "freeship", value: 0 },
+                "CYBER25": { type: "percent", value: 0.25, expires: "2026-12-12T04:59:59Z" }
             };
 
             if (promoInput !== "") {
-                if (validPromos[promoInput]) {
-                    const promo = validPromos[promoInput];
+                const promoEntry = validPromos[promoInput];
+                const promoExpired = promoEntry && promoEntry.expires && new Date() > new Date(promoEntry.expires);
+                if (promoEntry && !promoExpired) {
+                    const promo = promoEntry;
                     if (promo.type === "freeship") {
                         freeShipping = true;
                         promoDiscount = 0;
