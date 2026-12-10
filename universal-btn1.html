@@ -163,8 +163,12 @@
 
     // Cotton T-shirt size rule: only Black, White, Royal Blue, Red, Daisy, and
     // Violet come in 2XL/3XL. When any other color is picked, grey out 2XL and 3XL.
+    // Same rule for Funny Work T-Shirts (same cotton blank, same 7 light colors):
+    // White and Daisy come in 2XL/3XL; Light Blue, Light Pink, Sand, Sport Gray
+    // and Sage are S-XL only. Without this, the funny shirts offered 2XL/3XL in
+    // every color because their baseName is not the cotton tee's.
     (function () {
-        if (baseName !== 'Adult Cotton Short Sleeve T-Shirt') return;
+        if (baseName !== 'Adult Cotton Short Sleeve T-Shirt' && baseName.indexOf('Funny Work T-Shirt') !== 0) return;
         var colorMenu = null, sizeMenu = null;
         document.querySelectorAll('.dynamic-option-menu').forEach(function (menu) {
             if (menu.dataset.groupName === 'Color') colorMenu = menu;
