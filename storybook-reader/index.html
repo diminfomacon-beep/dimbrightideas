@@ -398,6 +398,8 @@
       .account-msg.error { color: var(--danger); }
 
       /* ---------- Buy screen ---------- */
+      .locked-summary { margin: 0 0 16px; background: var(--bg); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; line-height: 1.55; font-weight: 600; }
+      .locked-summary:empty { display: none; }
       .buy-options { display: flex; flex-direction: column; gap: 10px; }
       .buy-option {
         display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
@@ -454,6 +456,7 @@
           <h2 id="lockedTitle"></h2>
           <p class="lead" id="lockedSub"></p>
           <p class="locked-badge-row"><span class="badge-chip" id="lockedBadge"></span></p>
+          <p class="locked-summary" id="lockedSummary"></p>
           <div class="buy-options">
             <div class="buy-option">
               <div class="buy-text">
@@ -749,11 +752,11 @@
          app until subscriptions open them. */
       var LIBRARY_BOOKS = [
         { n: 1, builtinId: "brightminds-1", title: "The Brightwood Explorers", subtitle: "A Feelings Adventure", badge: "THE BRIGHTWOOD EXPLORER \u2014 I understand that my feelings matter!", pages: 40, free: true, color: "#7D8C5C" },
-        { n: 2, title: "The Adventure Fair", subtitle: "The Day Miles Tried Something New", badge: "THE BRAVE BEGINNER \u2014 I can take one small step!", pages: 40, free: false, color: "#A85751" },
-        { n: 3, title: "The Listening Detectives", subtitle: "Who Needs a Helping Heart?", badge: "THE LISTENING DETECTIVE \u2014 I notice, ask, and listen!", pages: 41, free: false, color: "#B08D57" },
-        { n: 4, title: "The Puzzle Bridge", subtitle: "Can We Find a Way to Play?", badge: "THE FRIENDSHIP BUILDER \u2014 We can listen and find a way together!", pages: 41, free: false, color: "#9C6644" },
-        { n: 5, title: "The Great Choice Challenge", subtitle: "Think Before You Leap!", badge: "THE THOUGHTFUL CHOOSER \u2014 I can pause, think, and choose!", pages: 41, free: false, color: "#5F7A7A" },
-        { n: 6, title: "The Calm-Down Adventure", subtitle: "Tilly's Secret to a Peaceful Pause", badge: "THE CALM EXPLORER \u2014 I can find a helpful way to pause!", pages: 42, free: false, color: "#687C5E" }
+        { n: 2, title: "The Adventure Fair", subtitle: "The Day Miles Tried Something New", badge: "THE BRAVE BEGINNER \u2014 I can take one small step!", summary: "Miles is nervous about the Wobbly Bridge Challenge at the Adventure Fair. With small steps, brave breaths, and his friends beside him, he finds the courage to try something new.", pages: 40, free: false, color: "#A85751" },
+        { n: 3, title: "The Listening Detectives", subtitle: "Who Needs a Helping Heart?", badge: "THE LISTENING DETECTIVE \u2014 I notice, ask, and listen!", summary: "It's picnic day in Brightwood Village, but Sam is left out, Mr. Rowan's garden gets a bump, and Nia sits alone. The friends learn that kindness is noticing, asking, and really listening.", pages: 41, free: false, color: "#B08D57" },
+        { n: 4, title: "The Puzzle Bridge", subtitle: "Can We Find a Way to Play?", badge: "THE FRIENDSHIP BUILDER \u2014 We can listen and find a way together!", summary: "Everyone races to the Brightwood Play Park, but they all want to play something different \u2014 and nobody is listening. With Pip's Puzzle Bridge and Tilly's Listening Stone, they learn to take turns and find a fair plan everyone loves.", pages: 41, free: false, color: "#9C6644" },
+        { n: 5, title: "The Great Choice Challenge", subtitle: "Think Before You Leap!", badge: "THE THOUGHTFUL CHOOSER \u2014 I can pause, think, and choose!", summary: "Theo finds a map promising a shortcut to hidden treasure, but his feet run before his thoughts catch up. With Tilly's Stop-Think-Choose steps, he learns to pause, think about what might happen, and choose wisely.", pages: 41, free: false, color: "#5F7A7A" },
+        { n: 6, title: "The Calm-Down Adventure", subtitle: "Tilly's Secret to a Peaceful Pause", badge: "THE CALM EXPLORER \u2014 I can find a helpful way to pause!", summary: "Market Day is the busiest day in Brightwood, and every friend feels overwhelmed in a different way. Tilly takes them to the Quiet Cove to try calm tools \u2014 breathing, drawing, counting, quiet time \u2014 and they learn different tools work for different people.", pages: 42, free: false, color: "#687C5E" }
       ];
       var BUILTIN_PROGRESS_KEY = "storybook-builtin-progress";
       function builtinLastPage(id) {
@@ -803,6 +806,7 @@
         $("lockedTitle").textContent = lb.title;
         $("lockedSub").textContent = "Book " + lb.n + " of D.I.M. Bright Minds \u00B7 " + lb.subtitle;
         $("lockedBadge").textContent = "\u2605 " + lb.badge;
+        $("lockedSummary").textContent = lb.summary || "";
         $("buyBookTitle").textContent = "Buy \u201C" + lb.title + "\u201D \u2014 $2.99";
         $("buyNote").textContent = "";
         $("codeNote").textContent = "";
