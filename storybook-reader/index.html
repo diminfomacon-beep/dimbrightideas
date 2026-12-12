@@ -3106,32 +3106,56 @@
           current.start = target;
           job = renderSpread();
         } else if (mode === "single") {
+          /* The page underneath keeps showing the page being left for the
+             whole turn — the sheet's own faces carry the old page (front)
+             and the new page (back). current.start only moves once the
+             sheet has landed, so the next page can never show before the
+             turn is physically over. */
           var visS = { target: target, shadeF: null, shadeB: null, edgeF: null, edgeB: null };
           sheet.className = "sheet-full";
-          if (dir === "next") {
-            job = fillSheetFaces(visS, from, target, true).then(function () {
-              return animateSheet(visS, 0, -180);
-            });
-          } else {
-            job = fillSheetFaces(visS, target, from, true).then(function () {
-              return animateSheet(visS, -180, 0);
-            });
-          }
+          var animS = dir === "next"
+            ? fillSheetFaces(visS, from, target).then(function () { return animateSheet(visS, 0, -180); })
+            : fillSheetFaces(visS, target, from).then(function () { return animateSheet(visS, -180, 0); });
+          job = animS.then(function () {
+            current.start = target;
+            return renderSpread();
+          });
         } else if (dir === "next") {
           var visN = { target: target, shadeF: null, shadeB: null, edgeF: null, edgeB: null };
           sheet.className = "sheet-right";
-          job = fillSheetFaces(visN, from + 1, target, true).then(function () {
+          job = fillSheetFaces(visN, from + 1, target).then(function () {
+            /* Underneath the turning sheet: the left page stays the old
+               left page until the sheet lands on it; only the right page
+               changes, because the lifting sheet reveals it as it goes. */
+            return renderFlipUnder(from, target + 1);
+          }).then(function () {
             return animateSheet(visN, 0, -180);
+          }).then(function () {
+            current.start = target;
+            return renderSpread();
           });
         } else {
           var visP = { target: target, shadeF: null, shadeB: null, edgeF: null, edgeB: null };
           sheet.className = "sheet-right";
-          job = fillSheetFaces(visP, target + 1, from, true).then(function () {
+          job = fillSheetFaces(visP, target + 1, from).then(function () {
+            /* Mirror image going back: the left page changes (the sheet
+               uncovers it as it lifts off), the right page stays the old
+               right page until the sheet lands on it. */
+            return renderFlipUnder(target, from + 1);
+          }).then(function () {
             return animateSheet(visP, -180, 0);
+          }).then(function () {
+            current.start = target;
+            return renderSpread();
           });
         }
         return job.then(function () { flipping = false; return true; })
-          .catch(function () { flipping = false; return false; });
+          .catch(function () {
+            flipping = false;
+            sheet.hidden = true;
+            renderSpread();
+            return false;
+          });
       }
 
       /* ---------------- Narration ---------------- */
@@ -3534,7 +3558,15 @@
         d.className = "curl-edge";
         return d;
       }
-      function fillSheetFaces(d, frontNum, backNum, moveFirst) {
+      /* The two pages showing underneath a sheet while it turns (spread
+         mode): one side already belongs to the spread being turned to,
+         the other still belongs to the spread being left — each side
+         swaps only when the turning sheet physically uncovers it or
+         lands on it, never before. */
+      function renderFlipUnder(leftNum, rightNum) {
+        return Promise.all([fillSlot(slotL, leftNum), fillSlot(slotR, rightNum)]);
+      }
+      function fillSheetFaces(d, frontNum, backNum) {
         return Promise.all([faceContent(frontNum), faceContent(backNum)]).then(function (fc) {
           sheetFront.innerHTML = "";
           sheetFront.appendChild(fc[0]);
@@ -3548,10 +3580,6 @@
           sheetBack.appendChild(d.shadeB);
           d.edgeB = makeEdge();
           sheetBack.appendChild(d.edgeB);
-          if (moveFirst) {
-            current.start = d.target;
-            return renderSpread();
-          }
           return null;
         });
       }
@@ -3563,21 +3591,36 @@
         var from = d.from;
         var job;
         if (mode === "single") {
+          /* Single page: the page underneath stays the page being left
+             for the whole drag; only the sheet's faces change. */
           sheet.className = "sheet-full";
           job = d.dir === "next"
-            ? fillSheetFaces(d, from, d.target, true)
-            : fillSheetFaces(d, d.target, from, false);
-        } else {
+            ? fillSheetFaces(d, from, d.target)
+            : fillSheetFaces(d, d.target, from);
+        } else if (d.dir === "next") {
+          /* Only the right page swaps underneath — the lifting sheet
+             reveals it as it goes. The left page stays the old left page
+             until the sheet lands on it. */
           sheet.className = "sheet-right";
-          job = d.dir === "next"
-            ? fillSheetFaces(d, from + 1, d.target, true)
-            : fillSheetFaces(d, d.target + 1, from, false);
+          job = fillSheetFaces(d, from + 1, d.target).then(function () {
+            return fillSlot(slotR, d.target + 1);
+          });
+        } else {
+          /* Going back: only the left page swaps underneath — the sheet
+             uncovers it as it lifts. The right page stays until the
+             sheet lands on it. */
+          sheet.className = "sheet-right";
+          job = fillSheetFaces(d, d.target + 1, from).then(function () {
+            return fillSlot(slotL, d.target);
+          });
         }
         d.ready = job.then(function () {
           if (drag !== d) return;
           sheet.hidden = false;
           sheet.style.transition = "none";
           applyDragAngle(dragAngle(d.lastX, d.geo), d);
+        }, function () {
+          renderSpread();
         });
       }
       bookEl.addEventListener("pointerdown", function (e) {
@@ -3625,13 +3668,12 @@
           curlShadow.hidden = true;
           curlShadow.style.opacity = "0";
           bookEl.classList.remove("dragging");
-          if (complete) {
-            if (d.dir === "prev") current.start = d.target;
-            renderSpread();
-          } else if (d.dir === "next") {
-            current.start = d.from;
-            renderSpread();
-          }
+          if (complete) current.start = d.target;
+          /* A completed turn lands the book on the new spread here, at
+             the moment the sheet settles. A cancelled turn puts back the
+             spread that was showing before the drag (one side may have
+             been swapped underneath the sheet while it was lifted). */
+          renderSpread();
           flipping = false;
         }
         if (d.ready) {
