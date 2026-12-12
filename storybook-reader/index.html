@@ -670,6 +670,20 @@
         border-color:transparent; color:#FFFFFF;
         box-shadow:0 8px 18px rgba(124,58,237,0.3);
       }
+      /* Adult Play Nook: the kids' games don't belong on the grown-up
+         page, so Adult mode swaps them for a wooden coming-soon sign
+         under the heading. Kids mode never sees the sign. */
+      .nook-soon { display:flex; justify-content:center; padding:4px 0 2px; }
+      .nook-soon-sign {
+        width:100%; max-width:520px; text-align:center;
+        padding:28px 24px 24px; border-radius:18px;
+        background:var(--plate); color:var(--plate-ink);
+        border:3px solid var(--wood);
+        box-shadow:0 10px 24px rgba(95,58,30,0.18), inset 0 0 0 2px rgba(255,255,255,0.35);
+      }
+      .nook-soon-sign svg { width:38px; height:38px; display:block; margin:0 auto 10px; }
+      .nook-soon-title { font-family:"Baloo 2",sans-serif; font-size:2.1rem; line-height:1; margin:0; letter-spacing:0.01em; }
+      .nook-soon-sub { margin:9px 0 0; font-weight:700; line-height:1.5; opacity:0.88; }
       /* Memory match: six feeling-face pairs, twelve big cards */
       .memory-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; max-width:520px; margin:0 auto; }
       @media (max-width:480px){ .memory-grid{ grid-template-columns:repeat(3,1fr); } }
@@ -1321,8 +1335,16 @@
         </div>
 
         <div class="section-card" id="riddlesCard" aria-labelledby="riddlesTitle">
-          <h2 id="riddlesTitle">The Play Nook</h2>
-          <p class="lead">Four little games to play together, all from the stories: match the feeling faces, hunt for hidden words, unscramble book words, or puzzle over a riddle.</p>
+          <h2 id="riddlesTitle">Kids Play Nook</h2>
+          <p class="lead" id="playNookLead">Four little games to play together, all from the stories: match the feeling faces, hunt for hidden words, unscramble book words, or puzzle over a riddle.</p>
+          <div id="adultNookSoon" class="nook-soon" hidden>
+            <div class="nook-soon-sign" role="status">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+              <p class="nook-soon-title">Coming soon</p>
+              <p class="nook-soon-sub">Grown-up games are on the way.</p>
+            </div>
+          </div>
+          <div id="playNookGames">
           <div class="corner-tabs" role="tablist" aria-label="Play Nook games">
             <button id="tabMemory" class="corner-tab" type="button" role="tab" aria-selected="true" aria-controls="memoryPanel">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
@@ -1390,6 +1412,7 @@
               <p><strong>Bramble</strong> hosts Riddles &mdash; thoughtful and brave, he loves a good puzzle!</p>
             </div>
             <div class="riddles-grid" id="riddlesGrid"></div>
+          </div>
           </div>
         </div>
 
@@ -5079,6 +5102,14 @@
         $("kidsModeState").textContent = kidsOn ? "On" : "Off";
         $("kidsModeBtn").hidden = !adult;
         $("modeLabel").textContent = adult ? "Adult mode" : "Kids mode";
+        /* The Play Nook is named for the page it is on, and its games
+           split by mode: Kids mode keeps the four story games, Adult
+           mode hides them and shows the coming-soon sign until
+           grown-up games are chosen. */
+        $("riddlesTitle").textContent = adult ? "Adult Play Nook" : "Kids Play Nook";
+        $("playNookLead").hidden = adult;
+        $("playNookGames").hidden = adult;
+        $("adultNookSoon").hidden = !adult;
         $("emptyState").textContent = adult ? ADULT_EMPTY : KIDS_EMPTY;
         /* A locked-book panel open across a mode switch would show the
            wrong half of itself — close it and let the next tap reopen it
