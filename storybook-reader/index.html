@@ -110,6 +110,12 @@
       .lib-msg.error { color: var(--danger); }
 
       /* ---------- Bookshelf ---------- */
+      .shelf-heading {
+        font-family: "Baloo 2", sans-serif; font-size: 1.3rem; line-height: 1.15;
+        margin: 26px 2px 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+      }
+      .shelf-heading span { font-family: "Nunito", sans-serif; font-size: 0.92rem; font-weight: 800; color: var(--ink-soft); }
+      .shelf-heading:first-of-type { margin-top: 6px; }
       .shelf {
         margin-top: 20px; padding: 24px 18px 16px; border-radius: 16px;
         background: var(--shelf-back); border: 3px solid var(--wood-dark);
@@ -511,15 +517,20 @@
           <button id="signOutBtn" class="btn btn-ghost btn-small" type="button" hidden>Sign out</button>
         </div>
         <p id="accountMsg" class="account-msg" role="status"></p>
+        <h2 class="shelf-heading" id="brightMindsHeading">D.I.M. Bright Minds <span>Ages 4&ndash;8</span></h2>
         <div class="shelf">
           <div id="shelfBooks" class="shelf-books"></div>
+        </div>
+        <h2 class="shelf-heading" id="littleHeartsHeading">Little Hearts Big Feelings <span>Ages 2&ndash;4</span></h2>
+        <div class="shelf">
+          <div id="shelfBooksLH" class="shelf-books"></div>
         </div>
         <div id="emptyState" class="empty-state">No books of your own yet — tap “Add a book (PDF)” above and it will stand here on the shelf, ready to read.</div>
 
         <div class="section-card" id="lockedPanel" hidden aria-labelledby="lockedTitle">
           <h2 id="lockedTitle"></h2>
           <p class="lead" id="lockedSub"></p>
-          <p class="locked-badge-row"><span class="badge-chip" id="lockedBadge"></span></p>
+          <p class="locked-badge-row" id="lockedBadgeRow"><span class="badge-chip" id="lockedBadge"></span></p>
           <p class="locked-summary" id="lockedSummary"></p>
           <p class="kid-lock-note" id="kidLockNote" hidden>This book is locked. Ask a grown-up to unlock it for you — they can open it in Adult mode.</p>
           <div class="buy-options" id="buyOptions">
@@ -539,8 +550,8 @@
             </div>
             <div class="buy-option">
               <div class="buy-text">
-                <strong>Buy the full series &mdash; $10.99</strong>
-                <span>All six Brightwood books, yours to keep &mdash; about $4 less than buying the five paid books one by one.</span>
+                <strong id="buySeriesTitle">Buy the full series &mdash; $10.99</strong>
+                <span id="buySeriesDesc">All six Brightwood books, yours to keep &mdash; about $4 less than buying the five paid books one by one.</span>
               </div>
               <button class="btn btn-ghost buy-btn" type="button" data-buy="series">Buy the series</button>
             </div>
@@ -852,6 +863,20 @@
         { n: 5, title: "The Great Choice Challenge", subtitle: "Think Before You Leap!", badge: "THE THOUGHTFUL CHOOSER \u2014 I can pause, think, and choose!", summary: "Theo finds a map promising a shortcut to hidden treasure, but his feet run before his thoughts catch up. With Tilly's Stop-Think-Choose steps, he learns to pause, think about what might happen, and choose wisely.", pages: 41, free: false, color: "#5F7A7A" },
         { n: 6, title: "The Calm-Down Adventure", subtitle: "Tilly's Secret to a Peaceful Pause", badge: "THE CALM EXPLORER \u2014 I can find a helpful way to pause!", summary: "Market Day is the busiest day in Brightwood, and every friend feels overwhelmed in a different way. Tilly takes them to the Quiet Cove to try calm tools \u2014 breathing, drawing, counting, quiet time \u2014 and they learn different tools work for different people.", pages: 42, free: false, color: "#687C5E" }
       ];
+      /* ---------------- Little Hearts Big Feelings library ----------------
+         Dana's toddler series, ages 2–4. Same shape as Bright Minds:
+         Book 1 is free from the public R2 bucket, Books 2–6 are locked
+         behind the gate. Covers carry the title only — there are no
+         subtitles, and this series has NO badge wording, so these
+         entries deliberately have no badge field. */
+      var LITTLE_HEARTS_BOOKS = [
+        { n: 1, series: "little-hearts", builtinId: "littlehearts-1", title: "Sharing is Caring", pages: 31, free: true, color: "#C97B84" },
+        { n: 2, series: "little-hearts", title: "Taking Turns", summary: "Kai loves the slide and wants one more turn, while Emma waits patiently by the side. When Kai notices Emma waiting, he lets her go first \u2014 and they discover that taking turns makes playtime fun for everyone.", pages: 31, free: false, color: "#5F8CA8" },
+        { n: 3, series: "little-hearts", title: "Saying Please and Thank You", summary: "Sofia is learning two magic words: please and thank you. From snack time to blocks, her teddy, and drawing, she uses her kind words all day long \u2014 and they brighten everyone\u2019s day.", pages: 31, free: false, color: "#D9A441" },
+        { n: 4, series: "little-hearts", title: "Big Feelings", summary: "Noah feels happy playing with his red truck \u2014 until his tower crashes down, his ice cream drops, and thunder goes boom. With a slow breath and a big warm hug, Noah learns that big feelings come and go, and that it\u2019s okay to feel them all.", pages: 31, free: false, color: "#7D9B5E" },
+        { n: 5, series: "little-hearts", title: "Making Friends", summary: "Zoe sees a boy sitting all alone at the park and walks over to say hello. They build blocks, take turns on the swing, and share a snack \u2014 and Zoe and Caleb are friends now.", pages: 31, free: false, color: "#8E7CC3" },
+        { n: 6, series: "little-hearts", title: "Gentle Hands", summary: "Eli\u2019s hands can hug, pat, help, and hold \u2014 gently. When Sofia feels sad, Eli asks if she\u2019d like a hug and respects her choice, because gentle hands are kind hands, all day long.", pages: 32, free: false, color: "#4E9A8B" }
+      ];
       var BUILTIN_PROGRESS_KEY = "storybook-builtin-progress";
       function builtinLastPage(id) {
         try {
@@ -871,6 +896,7 @@
          uses for uploaded books, so spreads, the page curl, thumbnails
          and narration all work exactly as they do for any other PDF. */
       var BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/brightwood-book-1.pdf";
+      var LH_BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-hearts-book-1.pdf";
       function openLibraryBook1() {
         var lb = LIBRARY_BOOKS[0];
         if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
@@ -896,12 +922,53 @@
           setLibMsg("Book 1 could not be opened just now. Close the app, open it again, and try once more.", true);
         });
       }
-      var lockedBook = null; // the LIBRARY_BOOKS entry the buy screen is showing
+      /* Little Hearts Book 1 is free the same way: a public PDF in the
+         same R2 bucket, handed to the same PDF.js reader. This series
+         has no badge, so the reading record carries noBadge instead of
+         a badgeName — finishing still earns the star. */
+      function openLittleHeartsBook1() {
+        var lb = LITTLE_HEARTS_BOOKS[0];
+        if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
+        setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
+        fetch(LH_BOOK1_PDF_URL).then(function (r) {
+          if (!r.ok) throw new Error("fetch");
+          return r.arrayBuffer();
+        }).then(function (buf) {
+          return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+        }).then(function (pdf) {
+          setLibMsg("");
+          $("lockedPanel").hidden = true;
+          startReading({
+            id: null,
+            builtinId: lb.builtinId,
+            name: lb.title,
+            badgeName: null,
+            noBadge: true,
+            pageCount: pdf.numPages,
+            words: {},
+            lastPage: builtinLastPage(lb.builtinId)
+          }, pdf);
+        }).catch(function () {
+          setLibMsg("Book 1 could not be opened just now. Close the app, open it again, and try once more.", true);
+        });
+      }
+      var lockedBook = null; // the LIBRARY_BOOKS or LITTLE_HEARTS_BOOKS entry the buy screen is showing
       function showLockedPanel(lb) {
         lockedBook = lb;
+        var isLH = lb.series === "little-hearts";
         $("lockedTitle").textContent = lb.title;
-        $("lockedSub").textContent = "Book " + lb.n + " of D.I.M. Bright Minds \u00B7 " + lb.subtitle;
-        $("lockedBadge").textContent = "\u2605 " + lb.badge;
+        if (isLH) {
+          $("lockedSub").textContent = "Book " + lb.n + " of Little Hearts Big Feelings \u00B7 Ages 2\u20134";
+          /* Little Hearts has no badge wording — leave the badge line out entirely. */
+          $("lockedBadgeRow").hidden = true;
+          $("lockedBadge").textContent = "";
+          $("buySeriesDesc").textContent = "All six Little Hearts Big Feelings books, yours to keep \u2014 about $4 less than buying the five paid books one by one.";
+        } else {
+          $("lockedSub").textContent = "Book " + lb.n + " of D.I.M. Bright Minds \u00B7 " + lb.subtitle;
+          $("lockedBadgeRow").hidden = false;
+          $("lockedBadge").textContent = "\u2605 " + lb.badge;
+          $("buySeriesDesc").textContent = "All six Brightwood books, yours to keep \u2014 about $4 less than buying the five paid books one by one.";
+        }
         $("lockedSummary").textContent = lb.summary || "";
         /* Prices, buying and the access-code box live in Adult mode only.
            In Kids mode the same tap just shows a simple ask-a-grown-up
@@ -1059,6 +1126,36 @@
         } catch (e) { return []; }
       }
       function isUnlocked(n) { return gateBooks().indexOf(n) !== -1; }
+      /* Little Hearts unlock tracking runs in parallel under its own
+         keys, so existing Bright Minds tokens and books are untouched.
+         A token whose series is "both" (subscription or full access
+         code) is stored under both sets of keys and unlocks both. */
+      function gateTokenLH() { return lsGet("dim_gate_token_lh") || ""; }
+      function gateBooksLH() {
+        try {
+          var b = JSON.parse(lsGet("dim_gate_books_lh") || "[]");
+          return Array.isArray(b) ? b : [];
+        } catch (e) { return []; }
+      }
+      function isUnlockedLH(n) { return gateBooksLH().indexOf(n) !== -1; }
+      function gateExpiresMsLH() {
+        var raw = lsGet("dim_gate_expires_lh");
+        if (!raw) return 0;
+        var num = Number(raw);
+        if (!isNaN(num) && num > 0) return num < 1e12 ? num * 1000 : num;
+        var parsed = Date.parse(raw);
+        return isNaN(parsed) ? 0 : parsed;
+      }
+      function gateTokenExpiredLH() {
+        var ms = gateExpiresMsLH();
+        return !!ms && ms <= Date.now();
+      }
+      function applyGateAccessTo(prefix, data) {
+        if (data.token) lsSet("dim_gate_token" + prefix, data.token);
+        if (data.books) lsSet("dim_gate_books" + prefix, JSON.stringify(data.books));
+        if (data.expiresAt) lsSet("dim_gate_expires" + prefix, String(data.expiresAt));
+        if (data.kind) lsSet("dim_gate_kind" + prefix, data.kind);
+      }
       function gateExpiresMs() {
         var raw = lsGet("dim_gate_expires");
         if (!raw) return 0;
@@ -1073,17 +1170,27 @@
       }
       function applyGateAccess(data) {
         if (!data) return;
-        if (data.token) lsSet("dim_gate_token", data.token);
-        if (data.books) lsSet("dim_gate_books", JSON.stringify(data.books));
-        if (data.expiresAt) lsSet("dim_gate_expires", String(data.expiresAt));
-        if (data.kind) lsSet("dim_gate_kind", data.kind);
+        /* /api/verify says which series a token unlocked. No series
+           field (older responses) means Bright Minds, exactly as
+           before — existing stored access keeps working unchanged. */
+        var series = data.series || "bright-minds";
+        if (series === "little-hearts") {
+          applyGateAccessTo("_lh", data);
+        } else if (series === "both") {
+          applyGateAccessTo("", data);
+          applyGateAccessTo("_lh", data);
+        } else {
+          applyGateAccessTo("", data);
+        }
         if (data.subscriptionId) lsSet("dim_subscription_id", data.subscriptionId);
       }
       function clearGateKeys() {
-        ["dim_gate_token", "dim_gate_books", "dim_gate_expires", "dim_subscription_id", "dim_gate_kind"].forEach(lsDel);
+        ["dim_gate_token", "dim_gate_books", "dim_gate_expires", "dim_subscription_id", "dim_gate_kind",
+         "dim_gate_token_lh", "dim_gate_books_lh", "dim_gate_expires_lh", "dim_gate_kind_lh"].forEach(lsDel);
       }
       function clearGateToken() {
-        ["dim_gate_token", "dim_gate_books", "dim_gate_expires", "dim_gate_kind"].forEach(lsDel);
+        ["dim_gate_token", "dim_gate_books", "dim_gate_expires", "dim_gate_kind",
+         "dim_gate_token_lh", "dim_gate_books_lh", "dim_gate_expires_lh", "dim_gate_kind_lh"].forEach(lsDel);
       }
       function gatePost(path, body) {
         return fetch(GATE_URL + path, {
@@ -1174,6 +1281,81 @@
           setLibMsg(err && err.message ? err.message : "That book could not be opened just now. Please try again in a minute.", true);
         });
       }
+      /* Little Hearts paid books mirror the Bright Minds flow, but
+         fetch from the gate's little-hearts route with the Little
+         Hearts token. The subscription id is shared — one subscription
+         covers both series — so a 401 trades it for a fresh token the
+         same way. */
+      function refreshSubscriptionTokenLH() {
+        var subId = lsGet("dim_subscription_id");
+        if (!subId || !authUser) return Promise.reject(gateErr(MSG_SIGNIN));
+        return authUser.getIdToken().then(function (idToken) {
+          return gatePost("/api/verify", { subscriptionId: subId, idToken: idToken });
+        }).then(function (res) {
+          if (res.status === 402) {
+            clearGateToken();
+            var dead = gateErr("Your subscription is no longer active.");
+            dead.subscriptionDead = true;
+            throw dead;
+          }
+          if (res.status === 401) throw gateErr(MSG_SIGNIN);
+          if (res.status === 502) throw gateErr(MSG_PAYPAL);
+          if (res.status < 200 || res.status >= 300) throw gateErr("Something went wrong \u2014 please try again in a minute.");
+          applyGateAccess(res.data);
+          return gateTokenLH();
+        });
+      }
+      function fetchPaidBookBytesLH(n) {
+        function attempt() {
+          return fetch(GATE_URL + "/api/book/little-hearts/" + n, {
+            headers: { "Authorization": "Bearer " + gateTokenLH() }
+          }).then(function (r) {
+            if (r.status === 401) { var e = gateErr(MSG_SIGNIN); e.status = 401; throw e; }
+            if (r.status === 502) throw gateErr(MSG_PAYPAL);
+            if (!r.ok) throw gateErr("That book could not be opened just now. Please try again in a minute.");
+            return r.arrayBuffer();
+          });
+        }
+        return attempt().catch(function (err) {
+          if (err && err.status === 401 && lsGet("dim_subscription_id")) {
+            return refreshSubscriptionTokenLH().then(function () { return attempt(); });
+          }
+          throw err;
+        });
+      }
+      function openPaidBookLH(lb) {
+        if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
+        setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
+        var prep = Promise.resolve();
+        if (gateTokenExpiredLH() && lsGet("dim_subscription_id")) prep = refreshSubscriptionTokenLH();
+        prep.then(function () {
+          return fetchPaidBookBytesLH(lb.n);
+        }).then(function (buf) {
+          return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+        }).then(function (pdf) {
+          setLibMsg("");
+          $("lockedPanel").hidden = true;
+          startReading({
+            id: null,
+            builtinId: "littlehearts-" + lb.n,
+            name: lb.title,
+            badgeName: null,
+            noBadge: true,
+            pageCount: pdf.numPages,
+            words: {},
+            lastPage: builtinLastPage("littlehearts-" + lb.n)
+          }, pdf);
+        }).catch(function (err) {
+          setLibMsg("");
+          if (err && err.subscriptionDead) {
+            loadLibrary();
+            showLockedPanel(lb);
+            $("buyNote").textContent = "Your subscription is no longer active.";
+            return;
+          }
+          setLibMsg(err && err.message ? err.message : "That book could not be opened just now. Please try again in a minute.", true);
+        });
+      }
       function setBuyBusy(busy) {
         document.querySelectorAll(".buy-btn").forEach(function (b) { b.disabled = busy; });
       }
@@ -1186,10 +1368,11 @@
         setBuyBusy(true);
         $("buyNote").textContent = "Taking you to PayPal\u2026";
         var bookN = lockedBook.n;
+        var bookSeries = lockedBook.series === "little-hearts" ? "little-hearts" : "bright-minds";
         authUser.getIdToken().then(function (idToken) {
           if (kind === "subscribe") return gatePost("/api/create-subscription", { idToken: idToken });
-          if (kind === "series") return gatePost("/api/create-order", { type: "series", idToken: idToken });
-          return gatePost("/api/create-order", { type: "book", book: bookN, idToken: idToken });
+          if (kind === "series") return gatePost("/api/create-order", { type: "series", series: bookSeries, idToken: idToken });
+          return gatePost("/api/create-order", { type: "book", book: bookN, series: bookSeries, idToken: idToken });
         }).then(function (res) {
           if (res.status === 502) throw gateErr(MSG_PAYPAL);
           if (res.status === 401) throw gateErr(MSG_SIGNIN);
@@ -1197,7 +1380,10 @@
           var data = res.data || {};
           if (data.subscriptionId) lsSet("dim_subscription_id", data.subscriptionId);
           if (!data.approveUrl) throw gateErr("Something went wrong \u2014 please try again in a minute.");
-          try { sessionStorage.setItem("dim_pending_book", String(bookN)); } catch (e) {}
+          try {
+            sessionStorage.setItem("dim_pending_book", String(bookN));
+            sessionStorage.setItem("dim_pending_series", bookSeries);
+          } catch (e) {}
           window.location.href = data.approveUrl;
         }).catch(function (err) {
           setBuyBusy(false);
@@ -1244,7 +1430,11 @@
               note.textContent = "Your code worked \u2014 the whole library is open. Happy reading!";
               $("codeInput").value = "";
               loadLibrary();
-              if (lockedBook && isUnlocked(lockedBook.n)) {
+              if (lockedBook && lockedBook.series === "little-hearts" && isUnlockedLH(lockedBook.n)) {
+                var lbLH = lockedBook;
+                $("lockedPanel").hidden = true;
+                openPaidBookLH(lbLH);
+              } else if (lockedBook && lockedBook.series !== "little-hearts" && isUnlocked(lockedBook.n)) {
                 var lb = lockedBook;
                 $("lockedPanel").hidden = true;
                 openPaidBook(lb);
@@ -1293,12 +1483,22 @@
           setLibMsg("Your books are open \u2014 happy reading!");
           loadLibrary();
           var target = 0;
+          var targetSeries = "";
           try {
             target = parseInt(sessionStorage.getItem("dim_pending_book") || "", 10) || 0;
+            targetSeries = sessionStorage.getItem("dim_pending_series") || "";
             sessionStorage.removeItem("dim_pending_book");
+            sessionStorage.removeItem("dim_pending_series");
           } catch (e) {}
+          if (!targetSeries && res.data && res.data.series) {
+            targetSeries = res.data.series === "both" ? "" : res.data.series;
+          }
           if (!target && res.data && res.data.books && res.data.books.length === 1) target = res.data.books[0];
-          if (target && isUnlocked(target)) {
+          if (target && targetSeries === "little-hearts" && isUnlockedLH(target)) {
+            for (var j = 0; j < LITTLE_HEARTS_BOOKS.length; j++) {
+              if (LITTLE_HEARTS_BOOKS[j].n === target && !LITTLE_HEARTS_BOOKS[j].free) { openPaidBookLH(LITTLE_HEARTS_BOOKS[j]); break; }
+            }
+          } else if (target && targetSeries !== "little-hearts" && isUnlocked(target)) {
             for (var i = 0; i < LIBRARY_BOOKS.length; i++) {
               if (LIBRARY_BOOKS[i].n === target && !LIBRARY_BOOKS[i].free) { openPaidBook(LIBRARY_BOOKS[i]); break; }
             }
@@ -1390,6 +1590,8 @@
       function renderLibrary(books) {
         var shelf = $("shelfBooks");
         shelf.innerHTML = "";
+        var shelfLH = $("shelfBooksLH");
+        if (shelfLH) shelfLH.innerHTML = "";
         $("emptyState").hidden = books.length > 0;
         books.sort(function (a, b) { return (b.addedAt || 0) - (a.addedAt || 0); });
         LIBRARY_BOOKS.forEach(function (lb) {
@@ -1425,6 +1627,41 @@
             }));
           }
         });
+        if (shelfLH) {
+          LITTLE_HEARTS_BOOKS.forEach(function (lb) {
+            if (lb.free) {
+              shelfLH.appendChild(makeShelfItem({
+                name: lb.title,
+                pageCount: lb.pages,
+                color: lb.color,
+                tag: "Free",
+                ribbon: builtinLastPage(lb.builtinId) > 1,
+                hint: "Open \u201C" + lb.title + "\u201D \u2014 free to read \u00B7 Little Hearts Big Feelings, ages 2\u20134",
+                open: function () { openLittleHeartsBook1(); }
+              }));
+            } else if (isUnlockedLH(lb.n)) {
+              shelfLH.appendChild(makeShelfItem({
+                name: lb.title,
+                pageCount: lb.pages,
+                color: lb.color,
+                ribbon: builtinLastPage("littlehearts-" + lb.n) > 1,
+                hint: "Open \u201C" + lb.title + "\u201D \u2014 Little Hearts Big Feelings, ages 2\u20134",
+                open: function () { openPaidBookLH(lb); }
+              }));
+            } else {
+              shelfLH.appendChild(makeShelfItem({
+                name: lb.title,
+                pageCount: lb.pages,
+                color: lb.color,
+                tag: "Locked",
+                locked: true,
+                noPull: true,
+                hint: "\u201C" + lb.title + "\u201D \u2014 Little Hearts Big Feelings, ages 2\u20134 (locked \u2014 subscribe to unlock)",
+                open: function () { showLockedPanel(lb); }
+              }));
+            }
+          });
+        }
         shelf.appendChild(makeShelfItem({
           name: "The Little Lantern",
           pageCount: 6,
@@ -2524,14 +2761,23 @@
         if(pages.indexOf(current.numPages)===-1) return;
         // Only award once the reader has actually reached the last page/spread
         var name = current.record ? current.record.name : "Book";
+        /* Little Hearts books have no badge wording: finishing still
+           earns the star, but no badge name is shown or invented. The
+           progress chip lists the book's own title, not a badge. */
+        var noBadge = !!(current.record && current.record.noBadge);
         var badgeName = (current.record && current.record.badgeName) || name;
+        var storedName = noBadge ? name : badgeName;
         var key = current.record && current.record.id ? current.record.id : ("name:"+name);
         var p=loadProgress();
         var isNew=!p.badges[key];
-        if(isNew){ p.badges[key]={name:badgeName, date:todayStr()}; saveProgressData(p); renderProgress(); }
+        if(isNew){ p.badges[key]={name:storedName, date:todayStr()}; saveProgressData(p); renderProgress(); }
         var banner=$("finishBanner");
         banner.hidden=false;
-        banner.textContent = isNew ? ("You finished “"+name+"”! You earned a ★ star and the “"+badgeName+"” badge — find it on your shelf under My badges & stars.") : ("You finished “"+name+"”! ★ Badge already earned — well done, reader.");
+        if (noBadge) {
+          banner.textContent = isNew ? ("You finished “"+name+"”! You earned a ★ star — find it on your shelf under My badges & stars.") : ("You finished “"+name+"”! ★ Star already earned — well done, reader.");
+        } else {
+          banner.textContent = isNew ? ("You finished “"+name+"”! You earned a ★ star and the “"+badgeName+"” badge — find it on your shelf under My badges & stars.") : ("You finished “"+name+"”! ★ Badge already earned — well done, reader.");
+        }
       }
       // Bedtime
       function setBedtime(on){
