@@ -4320,6 +4320,7 @@
       function wsBuild(){
         // Try placing every word; if a word will not fit, start over
         // with a fresh empty grid (bounded, so it always finishes).
+        var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         for (var attempt = 0; attempt < 60; attempt++) {
           wsGrid = [];
           for (var i = 0; i < WS_SIZE * WS_SIZE; i++) wsGrid.push("");
@@ -4346,10 +4347,51 @@
             pick.forEach(function(idx, k){ wsGrid[idx] = word[k]; });
             wsPlaced.push({ word: word, cells: pick });
           }
-          if (ok) break;
+          if (!ok) continue;
+          // Fill the empty cells with random letters, then check the
+          // finished grid: a short word (MEI, PIP) can turn up a second
+          // time by chance among the filler letters. If any word is
+          // hiding twice, wipe the filler and roll it again — and if
+          // it keeps happening, place the words afresh — so every
+          // word appears exactly once.
+          var placedCells = {};
+          wsPlaced.forEach(function(p){ p.cells.forEach(function(idx){ placedCells[idx] = true; }); });
+          var clean = false;
+          for (var f = 0; f < 30 && !clean; f++) {
+            for (var n = 0; n < wsGrid.length; n++) if (!wsGrid[n]) wsGrid[n] = letters[Math.floor(Math.random() * 26)];
+            clean = !wsHasStrayCopy();
+            if (!clean) for (var m = 0; m < wsGrid.length; m++) if (!placedCells[m]) wsGrid[m] = "";
+          }
+          if (clean) return;
         }
-        var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        for (var n = 0; n < wsGrid.length; n++) if (!wsGrid[n]) wsGrid[n] = letters[Math.floor(Math.random() * 26)];
+        // Last resort (practically unreachable): fill any gaps so the
+        // grid is never left blank.
+        for (var z = 0; z < wsGrid.length; z++) if (!wsGrid[z]) wsGrid[z] = letters[Math.floor(Math.random() * 26)];
+      }
+      // True when a hidden word can be read somewhere in the grid
+      // other than the spot it was placed in — across, down, diagonal
+      // or backwards, matching every way a selection is accepted.
+      function wsHasStrayCopy(){
+        var dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        for (var i = 0; i < wsPlaced.length; i++) {
+          var word = wsPlaced[i].word;
+          var placedKey = wsPlaced[i].cells.slice().sort(function(a, b){ return a - b; }).join(",");
+          var rev = word.split("").reverse().join("");
+          for (var r = 0; r < WS_SIZE; r++) for (var c = 0; c < WS_SIZE; c++) {
+            for (var d = 0; d < dirs.length; d++) {
+              var er = r + dirs[d][0] * (word.length - 1), ec = c + dirs[d][1] * (word.length - 1);
+              if (er < 0 || er >= WS_SIZE || ec < 0 || ec >= WS_SIZE) continue;
+              var cells = [], str = "";
+              for (var k = 0; k < word.length; k++) {
+                var idx = (r + dirs[d][0] * k) * WS_SIZE + (c + dirs[d][1] * k);
+                cells.push(idx); str += wsGrid[idx];
+              }
+              if (str !== word && str !== rev) continue;
+              if (cells.slice().sort(function(a, b){ return a - b; }).join(",") !== placedKey) return true;
+            }
+          }
+        }
+        return false;
       }
       function wsRender(){
         var grid = $("wsGrid"); grid.innerHTML = "";
@@ -4394,8 +4436,12 @@
           if (wsFound[p.word]) continue;
           if (p.word === str || p.word === rev) {
             wsFound[p.word] = true;
+            // Mark the very letters the player picked. If a word ever
+            // did show up in more than one place, the find is the one
+            // they dragged across — never a copy somewhere else.
+            p.cells = cells.slice();
             var cellEls = $("wsGrid").children;
-            p.cells.forEach(function(idx){ cellEls[idx].classList.add("is-found"); });
+            cells.forEach(function(idx){ cellEls[idx].classList.add("is-found"); });
             var chip = $("wsWord-" + p.word); if (chip) chip.classList.add("is-found");
             var left = wsPlaced.filter(function(x){ return !wsFound[x.word]; }).length;
             if (left === 0) wsSetStatus("You found every word! ★ Tap “New puzzle” to hide the words somewhere new.");
