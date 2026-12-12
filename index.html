@@ -66,18 +66,6 @@
   .btn-outline-light{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
   .btn-outline-light:hover{border-color:#fff}
 
-  /* ---------- Christmas banner ---------- */
-  .banner{position:relative;overflow:hidden;background:linear-gradient(90deg,#0a3a32,#0e4d42 55%,#0a3a32);color:#fff;text-align:center;padding:14px 16px;font-size:.95rem;font-weight:600}
-  .banner p{position:relative;z-index:2;margin:0}
-  .banner strong{color:#f2b13c}
-  .banner .countdown{display:inline-block;background:#f2b13c;color:#0a3a32;border:1px solid #f2b13c;border-radius:8px;padding:3px 10px;margin-left:8px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .banner a{color:#f2b13c;font-weight:700;text-decoration:underline;text-underline-offset:2px}
-  .banner a:hover{color:#fff}
-  .banner .snow{position:absolute;inset:0;pointer-events:none;z-index:1}
-  .banner .flake{position:absolute;top:-24px;color:#fff;line-height:1;animation-name:snowfall;animation-timing-function:linear;animation-iteration-count:infinite}
-  @keyframes snowfall{to{transform:translateY(220px) rotate(200deg)}}
-  @media (prefers-reduced-motion: reduce){ .banner .flake{animation:none;display:none} }
-
   /* ---------- Hero ---------- */
   .hero{padding:40px 0 10px;text-align:center}
   .eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:.78rem;font-weight:700;color:var(--teal);margin:0 0 14px}
@@ -220,11 +208,6 @@
 </head>
 <body>
 <nav class="site-nav" aria-label="Main navigation"><div class="wrap"><a class="brand" href="">D.I.M. <b>Bright Ideas</b></a><button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" onclick="toggleSiteNav(this)">☰</button><ul><li><a href="" class="active">Home</a></li><li><a href="catalog/">Catalog</a></li><li><a href="holiday/christmas/">Christmas Gift Guide</a></li><li><a href="grab-and-go/">Grab &amp; Go</a></li><li><a href="gift-planning/">Gift Planning</a></li><li><a href="quote-request/">Quote Request</a></li><li><a href="qr-gift-experience/">QR Gift Experience</a></li><li><a href="blog/">Blog</a></li><li><a href="gallery-reviews/">Gallery &amp; Reviews</a></li><li><a href="design-studio/">Design Studio</a></li><li><a href="cart/">Cart</a></li><li><a href="contact-us/">Contact Us</a></li></ul></div></nav>
-
-<div class="banner" id="xmas-banner">
-  <div class="snow" aria-hidden="true"></div>
-  <p>Christmas ordering closes <strong>Friday, Dec 11</strong> — <a href="holiday/christmas/">shop personalized gifts</a> before they're gone. <span class="countdown" id="countdown"></span></p>
-</div>
 
 <!-- ============ HERO ============ -->
 <header class="hero">
@@ -473,37 +456,6 @@
     </div>
   </div>
 </div>
-
-<script>
-(function(){
-  /* Falling snowflakes in the Christmas banner */
-  var banner=document.getElementById('xmas-banner');
-  var snow=banner.querySelector('.snow');
-  for(var i=0;i<28;i++){
-    var f=document.createElement('span');
-    f.className='flake'; f.textContent='❄';
-    f.style.left=(Math.random()*100)+'%';
-    f.style.fontSize=(10+Math.random()*12).toFixed(0)+'px';
-    f.style.animationDuration=(7+Math.random()*8).toFixed(1)+'s';
-    f.style.animationDelay=(-Math.random()*14).toFixed(1)+'s';
-    f.style.opacity=(0.5+Math.random()*0.5).toFixed(2);
-    snow.appendChild(f);
-  }
-  /* Countdown to the Christmas order deadline */
-  var target=new Date('2026-12-11T23:59:59-05:00').getTime();
-  var el=document.getElementById('countdown');
-  function tick(){
-    var diff=target-Date.now();
-    if(diff<=0){ el.textContent='Christmas ordering has closed — thank you!'; return; }
-    var d=Math.floor(diff/86400000);
-    var h=Math.floor(diff%86400000/3600000);
-    var m=Math.floor(diff%3600000/60000);
-    var s=Math.floor(diff%60000/1000);
-    el.textContent=d+'d '+String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m '+String(s).padStart(2,'0')+'s left';
-  }
-  tick(); setInterval(tick,1000);
-})();
-</script>
 
 <footer class="site-footer"><div class="wrap"><p class="foot-brand">D.I.M. Bright Ideas LLC</p><p class="foot-contact">(478) 382-0150 &bull; <a href="mailto:info@dimbrightideas.com">info@dimbrightideas.com</a><br/>Hours: Mon&ndash;Fri 9am&ndash;4pm, Sat 10am&ndash;3pm, Sun 12pm&ndash;4pm EST</p><ul><li><a href="about/">About Us</a></li><li><a href="legal-disclosures/returns-refund/">Return &amp; Refund Policy</a></li><li><a href="legal-disclosures/terms-conditions/">Terms &amp; Conditions</a></li><li><a href="legal-disclosures/privacy-security/">Privacy &amp; Security</a></li><li><a href="legal-disclosures/shipping-policy/">Shipping Policy</a></li><li><a href="contact-us/">Contact Us</a></li><li><a href="legal-disclosures/faq/">FAQ</a></li></ul><p class="foot-note">Personalized gifts made to order in Georgia, USA.</p></div></footer>
 <script>
