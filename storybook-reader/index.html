@@ -115,7 +115,11 @@
         font-size: clamp(1.9rem, 5vw, 2.7rem); line-height: 1.1; margin: 10px 0 6px;
       }
       .lib-head p { margin: 0 0 22px; color: var(--ink-soft); font-size: 1.08rem; max-width: 34em; }
-      .lib-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+      /* Add-a-book sits at the top right of the bookshelf heading row */
+      .shelf-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px 18px; flex-wrap: wrap; margin: 28px 2px 0; }
+      .shelf-head-row .shelf-heading { margin: 0; }
+      .shelf-add { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-left: auto; }
+      .shelf-add .upload-note { margin: 0; text-align: right; }
       .upload-btn {
         min-height: 56px; padding: 12px 26px; border-radius: 999px; cursor: pointer; border: 0;
         background: linear-gradient(135deg, var(--accent) 0%, var(--accent-pink) 130%); color: #fff; font-weight: 800; font-size: 1.08rem;
@@ -421,7 +425,7 @@
       /* ---------- Drag-to-turn + page overview ---------- */
       #book { cursor: grab; }
       #book.dragging { cursor: grabbing; }
-      #libraryView.drag-over .lib-actions {
+      #libraryView.drag-over .shelf-add {
         outline: 3px dashed var(--accent); outline-offset: 8px; border-radius: 14px;
       }
       #flipSheet .face .shade {
@@ -502,7 +506,7 @@
       .riddle-card { background:var(--bg); border:2px solid var(--line); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:10px; }
       .riddle-card p{ margin:0; font-weight:700; line-height:1.45; }
       .riddle-answer { background:var(--panel); border:2px dashed var(--line); border-radius:10px; padding:10px 12px; font-weight:800; }
-      /* Riddle corner tabs: Memory match | Riddles */
+      /* Play Nook tabs: Memory match | Word search | Word scramble | Riddles */
       .corner-tabs { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
       .corner-tab {
         min-height:52px; padding:10px 22px; border-radius:999px;
@@ -539,6 +543,57 @@
       @media (prefers-reduced-motion: reduce){ .memory-inner{ transition:none; } }
       .memory-status { text-align:center; font-weight:800; color:var(--accent-dark); min-height:1.4em; margin:14px 0 0; }
       .memory-actions { text-align:center; margin-top:10px; }
+      /* Word search: feelings words and explorer names hidden in a
+         letter grid. Tap the first letter of a word, then the last —
+         or drag across the letters — to circle it. */
+      .ws-wrap { max-width:520px; margin:0 auto; }
+      .ws-grid {
+        display:grid; grid-template-columns:repeat(9,1fr); gap:4px;
+        touch-action:none; user-select:none; -webkit-user-select:none;
+      }
+      .ws-cell {
+        aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;
+        background:var(--bg); border:2px solid var(--line); border-radius:10px;
+        font-family:"Baloo 2",sans-serif; font-weight:700; font-size:clamp(0.95rem, 4.4vw, 1.3rem);
+        color:var(--ink); cursor:pointer; padding:0; line-height:1;
+      }
+      .ws-cell.is-pick { background:var(--accent-soft); border-color:var(--accent); }
+      .ws-cell.is-found { background:#FFF3C4; border-color:#E6C87A; color:#6B5312; }
+      @media (prefers-color-scheme: dark){ .ws-cell.is-found{ background:#3A3220; border-color:#7A6530; color:#F2D492; } }
+      .ws-words { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; }
+      .ws-word {
+        border:2px solid var(--line); background:var(--panel); border-radius:999px;
+        padding:5px 12px; font-weight:800; font-size:0.92rem; letter-spacing:0.06em;
+      }
+      .ws-word.is-found { background:#FFF6DE; border-color:#E6C87A; color:#6B5312; text-decoration:line-through; }
+      @media (prefers-color-scheme: dark){ .ws-word.is-found{ background:#3A3220; color:#F2D492; border-color:#7A6530; } }
+      .ws-status { text-align:center; font-weight:800; color:var(--accent-dark); min-height:1.4em; margin:14px 0 0; }
+      .ws-actions { text-align:center; margin-top:10px; }
+      /* Word scramble: unscramble a word from the books. Tap the
+         letter tiles to spell it in the boxes, tap a filled box to
+         put a letter back. */
+      .scr-wrap { max-width:520px; margin:0 auto; text-align:center; }
+      .scr-progress { font-weight:800; color:var(--ink-soft); margin:0 0 4px; }
+      .scr-clue { font-weight:700; font-size:1.05rem; line-height:1.45; margin:0 0 16px; }
+      .scr-slots { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:16px; }
+      .scr-slot {
+        width:46px; height:52px; border-radius:12px; padding:0;
+        border:2px dashed var(--line); background:var(--bg); color:var(--ink);
+        font-family:"Baloo 2",sans-serif; font-weight:700; font-size:1.45rem; line-height:1;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .scr-slot.is-filled { border-style:solid; border-color:var(--accent); background:var(--accent-soft); cursor:pointer; }
+      .scr-tiles { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; min-height:56px; }
+      .scr-tile {
+        width:48px; height:54px; border-radius:12px; padding:0;
+        background:linear-gradient(135deg, var(--accent) 0%, var(--accent-pink) 130%);
+        border:2px solid color-mix(in srgb, var(--accent) 55%, #FFFFFF); color:#FFFFFF;
+        font-family:"Baloo 2",sans-serif; font-weight:700; font-size:1.5rem; line-height:1;
+        box-shadow:0 6px 14px rgba(124,58,237,0.25);
+      }
+      .scr-tile:disabled { opacity:0.25; box-shadow:none; }
+      .scr-status { font-weight:800; color:var(--accent-dark); min-height:1.4em; margin:14px 0 4px; }
+      .scr-actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
       /* Small shelf-footer credit */
       .site-credit { text-align:center; margin:28px 0 2px; font-size:0.85rem; font-weight:700; color:var(--ink-soft); }
       .site-credit a { color:var(--accent-dark); font-weight:800; }
@@ -744,15 +799,6 @@
           <h1>Pick a book to read</h1>
           <p id="libLead">Add any PDF and it opens like a real storybook — drag the pages to turn them, and tap “Read to me” to hear it read aloud. On a computer, you can also drag a PDF file onto this page to add it.</p>
         </div>
-        <div class="lib-actions">
-          <button id="uploadBtn" class="upload-btn" type="button">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
-            Add a book (PDF)
-          </button>
-          <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden />
-          <button id="sampleBtn" class="btn btn-ghost" type="button" style="min-height:56px">Try the sample story</button>
-        </div>
-        <p class="upload-note" id="uploadNote">Books you add are saved on this device only.</p>
         <p id="libMsg" class="lib-msg" role="status"></p>
         <div class="account-row" id="accountRow">
           <span class="account-chars" aria-hidden="true">
@@ -767,7 +813,17 @@
           <button id="signOutBtn" class="btn btn-ghost btn-small" type="button" hidden>Sign out</button>
         </div>
         <p id="accountMsg" class="account-msg" role="status"></p>
-        <h2 class="shelf-heading">Kids&rsquo; bookshelf <span>Every children&rsquo;s book lives on this one shelf &mdash; each series is its own stack</span></h2>
+        <div class="shelf-head-row">
+          <h2 class="shelf-heading">Kids&rsquo; bookshelf <span>Every children&rsquo;s book lives on this one shelf &mdash; each series is its own stack</span></h2>
+          <div class="shelf-add">
+            <button id="uploadBtn" class="upload-btn" type="button">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+              Add a book (PDF)
+            </button>
+            <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden />
+            <p class="upload-note" id="uploadNote">Books you add are saved on this device only.</p>
+          </div>
+        </div>
         <div class="shelf">
           <div class="shelf-stacks">
             <div class="shelf-stack">
@@ -868,12 +924,20 @@
         </div>
 
         <div class="section-card" id="riddlesCard" aria-labelledby="riddlesTitle">
-          <h2 id="riddlesTitle">Riddle corner</h2>
-          <p class="lead">Two ways to play together: turn the cards and match the feeling faces, or puzzle over a riddle — think first, then tap to peek at the answer.</p>
-          <div class="corner-tabs" role="tablist" aria-label="Riddle corner games">
+          <h2 id="riddlesTitle">The Play Nook</h2>
+          <p class="lead">Four little games to play together, all from the stories: match the feeling faces, hunt for hidden words, unscramble book words, or puzzle over a riddle.</p>
+          <div class="corner-tabs" role="tablist" aria-label="Play Nook games">
             <button id="tabMemory" class="corner-tab" type="button" role="tab" aria-selected="true" aria-controls="memoryPanel">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
               Memory match
+            </button>
+            <button id="tabSearch" class="corner-tab" type="button" role="tab" aria-selected="false" aria-controls="searchPanel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20.5 20.5-5.6-5.6"/></svg>
+              Word search
+            </button>
+            <button id="tabScramble" class="corner-tab" type="button" role="tab" aria-selected="false" aria-controls="scramblePanel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h11"/><path d="m12.5 3.5 3.5 3.5-3.5 3.5"/><path d="M20 17H9"/><path d="m11.5 13.5-3.5 3.5 3.5 3.5"/></svg>
+              Word scramble
             </button>
             <button id="tabRiddles" class="corner-tab" type="button" role="tab" aria-selected="false" aria-controls="riddlesPanel">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4v1"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
@@ -885,6 +949,30 @@
             <p class="memory-status" id="memoryStatus" role="status"></p>
             <div class="memory-actions">
               <button id="memoryAgainBtn" class="btn btn-ghost btn-small" type="button">Shuffle &amp; play again</button>
+            </div>
+          </div>
+          <div id="searchPanel" role="tabpanel" aria-labelledby="tabSearch" hidden>
+            <div class="ws-wrap">
+              <div class="ws-grid" id="wsGrid" role="group" aria-label="Word search letters"></div>
+              <div class="ws-words" id="wsWords"></div>
+              <p class="ws-status" id="wsStatus" role="status"></p>
+              <div class="ws-actions">
+                <button id="wsAgainBtn" class="btn btn-ghost btn-small" type="button">New puzzle</button>
+              </div>
+            </div>
+          </div>
+          <div id="scramblePanel" role="tabpanel" aria-labelledby="tabScramble" hidden>
+            <div class="scr-wrap">
+              <p class="scr-progress" id="scrProgress"></p>
+              <p class="scr-clue" id="scrClue"></p>
+              <div class="scr-slots" id="scrSlots"></div>
+              <div class="scr-tiles" id="scrTiles"></div>
+              <p class="scr-status" id="scrStatus" role="status"></p>
+              <div class="scr-actions">
+                <button id="scrClearBtn" class="btn btn-ghost btn-small" type="button">Start the word over</button>
+                <button id="scrSkipBtn" class="btn btn-ghost btn-small" type="button">Skip this word</button>
+                <button id="scrAgainBtn" class="btn btn-ghost btn-small" type="button" hidden>Play again</button>
+              </div>
             </div>
           </div>
           <div id="riddlesPanel" role="tabpanel" aria-labelledby="tabRiddles" hidden>
@@ -3028,7 +3116,6 @@
           setLibMsg("The sample story could not be opened.", true);
         });
       }
-      $("sampleBtn").addEventListener("click", openSampleBook);
       $("backBtn").addEventListener("click", function () {
         if (bedtimeOn) setBedtime(false);
         stopNarration();
@@ -3534,7 +3621,7 @@
           grid.appendChild(card);
         });
       }
-      /* Memory match — the Riddle corner's other tab. Six feeling
+      /* Memory match — one of the Play Nook's games. Six feeling
          faces, two of each, shuffled face-down: small enough for
          ages 4–8 to finish in a couple of minutes, with big cards
          for little fingers. Matched pairs stay face-up; a miss
@@ -3597,16 +3684,288 @@
         }
       }
       $("memoryAgainBtn").addEventListener("click", startMemory);
-      /* Riddle corner tabs */
+      /* The Play Nook tabs: Memory match | Word search | Word scramble | Riddles */
+      var CORNER_TABS = [
+        { id: "memory", tab: "tabMemory", panel: "memoryPanel" },
+        { id: "search", tab: "tabSearch", panel: "searchPanel" },
+        { id: "scramble", tab: "tabScramble", panel: "scramblePanel" },
+        { id: "riddles", tab: "tabRiddles", panel: "riddlesPanel" }
+      ];
       function showCornerTab(which){
-        var mem = which === "memory";
-        $("tabMemory").setAttribute("aria-selected", String(mem));
-        $("tabRiddles").setAttribute("aria-selected", String(!mem));
-        $("memoryPanel").hidden = !mem;
-        $("riddlesPanel").hidden = mem;
+        CORNER_TABS.forEach(function(t){
+          var on = t.id === which;
+          $(t.tab).setAttribute("aria-selected", String(on));
+          $(t.panel).hidden = !on;
+        });
       }
-      $("tabMemory").addEventListener("click", function(){ showCornerTab("memory"); });
-      $("tabRiddles").addEventListener("click", function(){ showCornerTab("riddles"); });
+      CORNER_TABS.forEach(function(t){
+        $(t.tab).addEventListener("click", function(){ showCornerTab(t.id); });
+      });
+
+      /* Word search — feelings words and the explorers' names hidden
+         in a 9×9 letter grid, running across or down. Tap the first
+         letter of a word, then its last letter (or drag across the
+         letters) to circle it. Every puzzle is freshly shuffled, so
+         the words hide in new places each time. */
+      var WS_WORDS = ["HAPPY", "CALM", "BRAVE", "KIND", "ZURI", "MILES", "MEI", "THEO", "PIP", "TILLY"];
+      var WS_SIZE = 9;
+      var wsGrid = [], wsPlaced = [], wsFound = {}, wsAnchor = null, wsPick = [], wsDragging = false;
+      function wsShuffle(arr){
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        return arr;
+      }
+      function wsBuild(){
+        // Try placing every word; if a word will not fit, start over
+        // with a fresh empty grid (bounded, so it always finishes).
+        for (var attempt = 0; attempt < 60; attempt++) {
+          wsGrid = [];
+          for (var i = 0; i < WS_SIZE * WS_SIZE; i++) wsGrid.push("");
+          wsPlaced = [];
+          var ok = true;
+          var words = wsShuffle(WS_WORDS.slice());
+          for (var w = 0; w < words.length && ok; w++) {
+            var word = words[w], spots = [];
+            for (var r = 0; r < WS_SIZE; r++) for (var c = 0; c < WS_SIZE; c++) {
+              [[0, 1], [1, 0]].forEach(function(d){
+                var er = r + d[0] * (word.length - 1), ec = c + d[1] * (word.length - 1);
+                if (er >= WS_SIZE || ec >= WS_SIZE) return;
+                var fits = true, cells = [];
+                for (var k = 0; k < word.length; k++) {
+                  var idx = (r + d[0] * k) * WS_SIZE + (c + d[1] * k);
+                  if (wsGrid[idx] && wsGrid[idx] !== word[k]) { fits = false; break; }
+                  cells.push(idx);
+                }
+                if (fits) spots.push(cells);
+              });
+            }
+            if (!spots.length) { ok = false; break; }
+            var pick = spots[Math.floor(Math.random() * spots.length)];
+            pick.forEach(function(idx, k){ wsGrid[idx] = word[k]; });
+            wsPlaced.push({ word: word, cells: pick });
+          }
+          if (ok) break;
+        }
+        var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        for (var n = 0; n < wsGrid.length; n++) if (!wsGrid[n]) wsGrid[n] = letters[Math.floor(Math.random() * 26)];
+      }
+      function wsRender(){
+        var grid = $("wsGrid"); grid.innerHTML = "";
+        wsGrid.forEach(function(ch, idx){
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "ws-cell"; b.textContent = ch;
+          b.dataset.idx = String(idx);
+          b.setAttribute("aria-label", "Letter " + ch);
+          grid.appendChild(b);
+        });
+        var list = $("wsWords"); list.innerHTML = "";
+        wsPlaced.forEach(function(p){
+          var s = document.createElement("span");
+          s.className = "ws-word" + (wsFound[p.word] ? " is-found" : "");
+          s.id = "wsWord-" + p.word;
+          s.textContent = p.word;
+          list.appendChild(s);
+        });
+      }
+      function wsSetStatus(t){ $("wsStatus").textContent = t; }
+      function wsPaintPick(){
+        var cells = $("wsGrid").children;
+        for (var i = 0; i < cells.length; i++) cells[i].classList.toggle("is-pick", wsPick.indexOf(i) !== -1);
+      }
+      function wsLine(a, b){
+        var ar = Math.floor(a / WS_SIZE), ac = a % WS_SIZE;
+        var br = Math.floor(b / WS_SIZE), bc = b % WS_SIZE;
+        var dr = br - ar, dc = bc - ac;
+        if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return null;
+        var steps = Math.max(Math.abs(dr), Math.abs(dc));
+        var sr = steps ? dr / steps : 0, sc = steps ? dc / steps : 0;
+        var cells = [];
+        for (var k = 0; k <= steps; k++) cells.push((ar + sr * k) * WS_SIZE + (ac + sc * k));
+        return cells;
+      }
+      function wsTryPick(cells){
+        if (!cells || cells.length < 2) return;
+        var str = cells.map(function(i){ return wsGrid[i]; }).join("");
+        var rev = str.split("").reverse().join("");
+        for (var i = 0; i < wsPlaced.length; i++) {
+          var p = wsPlaced[i];
+          if (wsFound[p.word]) continue;
+          if (p.word === str || p.word === rev) {
+            wsFound[p.word] = true;
+            var cellEls = $("wsGrid").children;
+            p.cells.forEach(function(idx){ cellEls[idx].classList.add("is-found"); });
+            var chip = $("wsWord-" + p.word); if (chip) chip.classList.add("is-found");
+            var left = wsPlaced.filter(function(x){ return !wsFound[x.word]; }).length;
+            if (left === 0) wsSetStatus("You found every word! ★ Tap “New puzzle” to hide the words somewhere new.");
+            else wsSetStatus("You found " + p.word + "! " + left + (left === 1 ? " word" : " words") + " left to find.");
+            return;
+          }
+        }
+        wsSetStatus("Those letters don't spell a hidden word yet — keep looking!");
+      }
+      function wsCellFromEvent(e){
+        var el = document.elementFromPoint(e.clientX, e.clientY);
+        while (el && !(el.classList && el.classList.contains("ws-cell"))) el = el.parentElement;
+        return el ? parseInt(el.dataset.idx, 10) : null;
+      }
+      function startWordSearch(){
+        wsBuild(); wsFound = {}; wsAnchor = null; wsPick = []; wsDragging = false;
+        wsRender();
+        wsSetStatus("Find the hidden words! Tap a word's first letter, then its last letter — or drag across the letters.");
+      }
+      (function(){
+        var grid = $("wsGrid");
+        grid.addEventListener("pointerdown", function(e){
+          var idx = wsCellFromEvent(e);
+          if (idx === null) return;
+          e.preventDefault();
+          if (wsAnchor !== null && wsAnchor !== idx) {
+            wsTryPick(wsLine(wsAnchor, idx));
+            wsAnchor = null; wsPick = []; wsPaintPick();
+            return;
+          }
+          wsAnchor = idx; wsDragging = true; wsPick = [idx]; wsPaintPick();
+        });
+        grid.addEventListener("pointermove", function(e){
+          if (!wsDragging || wsAnchor === null) return;
+          var idx = wsCellFromEvent(e);
+          if (idx === null) return;
+          var line = wsLine(wsAnchor, idx);
+          if (line) { wsPick = line; wsPaintPick(); }
+        });
+        function wsEndDrag(){
+          if (!wsDragging) return;
+          wsDragging = false;
+          if (wsPick.length > 1) {
+            wsTryPick(wsPick);
+            wsAnchor = null; wsPick = []; wsPaintPick();
+          }
+        }
+        grid.addEventListener("pointerup", wsEndDrag);
+        grid.addEventListener("pointercancel", wsEndDrag);
+      })();
+      $("wsAgainBtn").addEventListener("click", startWordSearch);
+
+      /* Word scramble — words from the books with their letters
+         mixed up. Tap the letter tiles to spell the word in the
+         boxes; tap a filled box to put its letter back. A little
+         clue from the stories helps you guess. */
+      var SCRAMBLE_WORDS = [
+        { word: "BRAVE", clue: "How Zuri feels when she tries something new, even when it is a little bit scary." },
+        { word: "HAPPY", clue: "The feeling you get when the colors come back to Brightwood." },
+        { word: "CALM", clue: "How Tilly the turtle feels when she takes a slow, deep breath." },
+        { word: "ZURI", clue: "An explorer in a yellow raincoat who loves solving feeling clues." },
+        { word: "MILES", clue: "An explorer who is great at listening to his friends." },
+        { word: "THEO", clue: "An explorer who loves building tall towers." },
+        { word: "TILLY", clue: "The wise little turtle who carries her home on her back." },
+        { word: "PIP", clue: "The clever little fox who sniffs out clues in Brightwood." },
+        { word: "RAINBOW", clue: "It arcs across the sky when all the colors return." },
+        { word: "FOREST", clue: "The tall green place where the Brightwood explorers live." }
+      ];
+      var scrOrder = [], scrPos = 0, scrAnswer = [], scrTiles = [], scrSolved = 0, scrDone = false;
+      function scrSetStatus(t){ $("scrStatus").textContent = t; }
+      function startScramble(){
+        scrOrder = wsShuffle(SCRAMBLE_WORDS.slice());
+        scrPos = 0; scrSolved = 0; scrDone = false;
+        $("scrAgainBtn").hidden = true;
+        $("scrClearBtn").hidden = false;
+        $("scrSkipBtn").hidden = false;
+        scrLoadWord();
+      }
+      function scrLoadWord(){
+        var item = scrOrder[scrPos];
+        var letters = item.word.split("");
+        // Shuffle until the mix is not already the answer.
+        do { wsShuffle(letters); } while (letters.join("") === item.word && item.word.length > 1);
+        scrTiles = letters.map(function(ch, i){ return { ch: ch, id: i, used: false }; });
+        scrAnswer = [];
+        $("scrProgress").textContent = "Word " + (scrPos + 1) + " of " + scrOrder.length;
+        $("scrClue").textContent = "Clue: " + item.clue;
+        scrSetStatus("Tap the letter tiles to unscramble the word.");
+        scrRender();
+      }
+      function scrRender(){
+        var item = scrOrder[scrPos];
+        var slots = $("scrSlots"); slots.innerHTML = "";
+        for (var i = 0; i < item.word.length; i++) {
+          (function(i){
+            var b = document.createElement("button");
+            b.type = "button";
+            var t = scrAnswer[i];
+            b.className = "scr-slot" + (t ? " is-filled" : "");
+            b.textContent = t ? t.ch : "";
+            b.setAttribute("aria-label", t ? ("Letter " + t.ch + " — tap to put it back") : ("Empty letter box " + (i + 1)));
+            if (t) b.addEventListener("click", function(){ scrRemoveAt(i); });
+            slots.appendChild(b);
+          })(i);
+        }
+        var tiles = $("scrTiles"); tiles.innerHTML = "";
+        scrTiles.forEach(function(t){
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "scr-tile"; b.textContent = t.ch;
+          b.disabled = t.used || scrDone;
+          b.setAttribute("aria-label", "Letter " + t.ch);
+          b.addEventListener("click", function(){ scrPlace(t); });
+          tiles.appendChild(b);
+        });
+      }
+      function scrPlace(t){
+        if (scrDone || t.used) return;
+        t.used = true;
+        scrAnswer.push(t);
+        scrRender();
+        scrCheck();
+      }
+      function scrRemoveAt(i){
+        if (scrDone) return;
+        var t = scrAnswer[i];
+        if (!t) return;
+        t.used = false;
+        scrAnswer.splice(i, 1);
+        scrRender();
+      }
+      function scrClear(){
+        if (scrDone) return;
+        scrTiles.forEach(function(t){ t.used = false; });
+        scrAnswer = [];
+        scrSetStatus("Tap the letter tiles to unscramble the word.");
+        scrRender();
+      }
+      function scrCheck(){
+        var item = scrOrder[scrPos];
+        if (scrAnswer.length < item.word.length) return;
+        var guess = scrAnswer.map(function(t){ return t.ch; }).join("");
+        if (guess === item.word) {
+          scrSolved++;
+          if (scrPos === scrOrder.length - 1) {
+            scrDone = true;
+            scrSetStatus("You unscrambled every word — all " + scrOrder.length + " of them! ★ You're a word explorer!");
+            $("scrAgainBtn").hidden = false;
+            $("scrClearBtn").hidden = true;
+            $("scrSkipBtn").hidden = true;
+            scrRender();
+          } else {
+            scrSetStatus("That's right — " + item.word + "! ★ Here comes the next word…");
+            scrRender();
+            setTimeout(function(){
+              if (scrDone) return;
+              scrPos++;
+              scrLoadWord();
+            }, 1400);
+          }
+        } else {
+          scrSetStatus("So close! That spells “" + guess + "” — tap a letter in the boxes to take it back and try again.");
+        }
+      }
+      $("scrClearBtn").addEventListener("click", scrClear);
+      $("scrSkipBtn").addEventListener("click", function(){
+        if (scrDone) return;
+        scrPos = (scrPos + 1) % scrOrder.length;
+        scrLoadWord();
+      });
+      $("scrAgainBtn").addEventListener("click", startScramble);
 
       /* ---------------- Kids / Adult modes ----------------
          The app opens in Adult mode by default — no code, no
@@ -3808,6 +4167,8 @@
       renderFeelings();
       renderRiddles();
       startMemory();
+      startWordSearch();
+      startScramble();
     </script>
   </body>
 </html>
