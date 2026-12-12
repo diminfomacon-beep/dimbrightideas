@@ -197,7 +197,22 @@
         .shelf-stacks--kids, .shelf-stacks--own { grid-template-columns: minmax(0, 1fr); }
       }
       #kidsShelfBody[hidden] { display: none; }
-      .kids-shelf-toggle { margin-left: auto; }
+      /* Same colors as the Add a book button, so the two shelf
+         actions read as a pair. */
+      .kids-shelf-toggle {
+        margin-left: auto;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-pink) 130%);
+        color: #fff; border-color: transparent;
+        box-shadow: 0 10px 24px rgba(124, 58, 237, 0.38);
+      }
+      .kids-shelf-toggle:hover {
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-pink) 130%);
+        border-color: transparent; filter: brightness(1.08);
+      }
+      @media (prefers-color-scheme: dark) {
+        .kids-shelf-toggle { background: var(--accent); color: #1D1733; }
+        .kids-shelf-toggle:hover { background: var(--accent); }
+      }
       .kids-shelf-toggle svg { transition: transform 0.2s ease; }
       .kids-shelf-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
       @media (prefers-reduced-motion: reduce) { .kids-shelf-toggle svg { transition: none; } }
