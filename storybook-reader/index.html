@@ -260,6 +260,35 @@
       .shelf-item:hover .spine-remove, .shelf-item:focus-within .spine-remove { opacity: 1; pointer-events: auto; }
       @media (hover: none) { .spine-remove { opacity: 0.85; pointer-events: auto; } }
       .spine-remove.armed { background: var(--danger); color: #fff; border-color: var(--danger); opacity: 1; pointer-events: auto; }
+      /* Kids-shelf visibility switch (Adult mode only): sits at the left
+         end of a library book. On = the book also stands on the kids'
+         shelf (the default); off = grown-ups' shelf only. Styled like
+         the Kids mode switch up top, small enough to ride on a spine. */
+      .spine-vis {
+        position: absolute; left: 10px; top: 50%; transform: translateY(-50%); z-index: 6;
+        display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+        padding: 3px 7px; border-radius: 999px;
+        border: 2px solid rgba(50, 32, 16, 0.4);
+        background: var(--panel); color: var(--ink);
+        font-family: "Nunito", sans-serif; font-weight: 800; font-size: 0.66rem; letter-spacing: 0.02em;
+        box-shadow: 0 2px 6px rgba(40, 24, 8, 0.35);
+      }
+      .spine-vis-track {
+        position: relative; width: 30px; height: 17px; border-radius: 999px; flex: none;
+        background: var(--line); transition: background 0.15s ease;
+      }
+      .spine-vis-knob {
+        position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%;
+        background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); transition: left 0.15s ease;
+      }
+      .spine-vis.is-on .spine-vis-track { background: var(--accent); }
+      .spine-vis.is-on .spine-vis-knob { left: 15px; }
+      @media (prefers-reduced-motion: reduce) { .spine-vis-track, .spine-vis-knob { transition: none; } }
+      .shelf-book.has-vis { padding-left: 102px; }
+      .shelf-book.has-vis .spine-ribbon { left: 108px; }
+      /* A book hidden from the kids' shelf sits dimmed on the grown-ups'
+         shelf, so its state reads at a glance. */
+      .shelf-item.kids-hidden .shelf-book { opacity: 0.5; }
       .empty-state {
         border: 2px dashed var(--line); border-radius: 18px; padding: 22px 20px;
         text-align: center; color: var(--ink-soft); font-weight: 600; margin-top: 16px;
@@ -1003,6 +1032,26 @@
           localStorage.setItem(BUILTIN_PROGRESS_KEY, JSON.stringify(m));
         } catch (e) {}
       }
+      /* ---------------- Kids' shelf visibility ----------------
+         Every library book stands on the kids' shelf by default. In
+         Adult mode each library book carries a switch: flip it off and
+         the book stays on the grown-ups' shelf but no longer appears
+         in Kids mode. Only the hidden books are recorded — a small map
+         of book key ("brightminds-2", "littlehearts-4", …) to true —
+         so an untouched shelf behaves exactly as before. Uploaded
+         books are not part of this: they keep the kids'-shelf choice
+         the grown-up made when adding them. */
+      var KIDS_VIS_KEY = "storybook-kids-visibility";
+      function kidsHiddenMap() {
+        try { return JSON.parse(localStorage.getItem(KIDS_VIS_KEY) || "{}") || {}; }
+        catch (e) { return {}; }
+      }
+      function shownToKids(key) { return kidsHiddenMap()[key] !== true; }
+      function setShownToKids(key, shown) {
+        var m = kidsHiddenMap();
+        if (shown) delete m[key]; else m[key] = true;
+        try { localStorage.setItem(KIDS_VIS_KEY, JSON.stringify(m)); } catch (e) {}
+      }
       /* Book 1 lives in Cloudflare R2 storage as a public PDF. Opening it
          fetches the PDF and hands it to the same PDF.js engine the reader
          uses for uploaded books, so spreads, the page curl, thumbnails
@@ -1662,10 +1711,10 @@
       }
       function makeShelfItem(opts) {
         var item = document.createElement("div");
-        item.className = "shelf-item";
+        item.className = "shelf-item" + ((opts.kidsToggle && !opts.kidsToggle.shown) ? " kids-hidden" : "");
         var btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "shelf-book" + ((opts.sample || opts.tag) ? " has-tag" : "") + (opts.ribbon ? " has-ribbon" : "") + (opts.locked ? " is-locked" : "");
+        btn.className = "shelf-book" + ((opts.sample || opts.tag) ? " has-tag" : "") + (opts.ribbon ? " has-ribbon" : "") + (opts.locked ? " is-locked" : "") + (opts.kidsToggle ? " has-vis" : "");
         /* Books lie flat in the pile, so the page count sets the book's
            thickness (its height) instead of a standing spine's width.
            Kept slim so four stacks share one shelf row comfortably. */
@@ -1723,6 +1772,37 @@
           });
           item.appendChild(remove);
         }
+        if (opts.kidsToggle) {
+          /* Adult mode only — renderLibrary passes kidsToggle solely
+             for library books while a grown-up is in charge, so the
+             switch never appears where a child could flip it. */
+          var vis = document.createElement("button");
+          vis.type = "button";
+          vis.className = "spine-vis" + (opts.kidsToggle.shown ? " is-on" : "");
+          vis.setAttribute("role", "switch");
+          vis.setAttribute("aria-checked", opts.kidsToggle.shown ? "true" : "false");
+          vis.setAttribute("aria-label",
+            (opts.kidsToggle.shown
+              ? "\u201C" + opts.name + "\u201D shows on the kids\u2019 shelf \u2014 tap to hide it from Kids mode"
+              : "\u201C" + opts.name + "\u201D is hidden from the kids\u2019 shelf \u2014 tap to show it in Kids mode"));
+          vis.title = opts.kidsToggle.shown
+            ? "Showing on the kids\u2019 shelf \u2014 tap to hide from Kids mode"
+            : "Hidden from the kids\u2019 shelf \u2014 tap to show in Kids mode";
+          var visLabel = document.createElement("span");
+          visLabel.textContent = "Kids";
+          var visTrack = document.createElement("span");
+          visTrack.className = "spine-vis-track";
+          visTrack.setAttribute("aria-hidden", "true");
+          var visKnob = document.createElement("span");
+          visKnob.className = "spine-vis-knob";
+          visTrack.appendChild(visKnob);
+          vis.appendChild(visLabel);
+          vis.appendChild(visTrack);
+          vis.addEventListener("click", function () {
+            opts.kidsToggle.onToggle(!opts.kidsToggle.shown);
+          });
+          item.appendChild(vis);
+        }
         return item;
       }
       function renderLibrary(books) {
@@ -1735,6 +1815,19 @@
         $("emptyState").hidden = books.length > 0;
         books.sort(function (a, b) { return (b.addedAt || 0) - (a.addedAt || 0); });
         LIBRARY_BOOKS.forEach(function (lb) {
+          var bmKey = "brightminds-" + lb.n;
+          /* A book a grown-up hid simply isn't on the kids' shelf. */
+          if (appMode === "kids" && !shownToKids(bmKey)) return;
+          var bmVis = appMode === "adult" ? {
+            shown: shownToKids(bmKey),
+            onToggle: function (show) {
+              setShownToKids(bmKey, show);
+              loadLibrary();
+              setLibMsg(show
+                ? "\u201C" + lb.title + "\u201D will show on the kids\u2019 shelf."
+                : "\u201C" + lb.title + "\u201D is hidden from the kids\u2019 shelf \u2014 it stays here on the grown-ups\u2019 shelf.");
+            }
+          } : null;
           if (lb.free) {
             shelf.appendChild(makeShelfItem({
               name: lb.title,
@@ -1743,6 +1836,7 @@
               tag: "Free",
               ribbon: builtinLastPage(lb.builtinId) > 1,
               hint: "Open \u201C" + lb.title + "\u201D \u2014 free to read \u00B7 " + lb.subtitle,
+              kidsToggle: bmVis,
               open: function () { openLibraryBook1(); }
             }));
           } else if (isUnlocked(lb.n)) {
@@ -1752,6 +1846,7 @@
               color: lb.color,
               ribbon: builtinLastPage("brightminds-" + lb.n) > 1,
               hint: "Open \u201C" + lb.title + "\u201D \u2014 " + lb.subtitle,
+              kidsToggle: bmVis,
               open: function () { openPaidBook(lb); }
             }));
           } else {
@@ -1763,12 +1858,26 @@
               locked: true,
               noPull: true,
               hint: "\u201C" + lb.title + "\u201D \u2014 " + lb.subtitle + " (locked \u2014 subscribe to unlock)",
+              kidsToggle: bmVis,
               open: function () { showLockedPanel(lb); }
             }));
           }
         });
         if (shelfLH) {
           LITTLE_HEARTS_BOOKS.forEach(function (lb) {
+            var lhKey = "littlehearts-" + lb.n;
+            /* A book a grown-up hid simply isn't on the kids' shelf. */
+            if (appMode === "kids" && !shownToKids(lhKey)) return;
+            var lhVis = appMode === "adult" ? {
+              shown: shownToKids(lhKey),
+              onToggle: function (show) {
+                setShownToKids(lhKey, show);
+                loadLibrary();
+                setLibMsg(show
+                  ? "\u201C" + lb.title + "\u201D will show on the kids\u2019 shelf."
+                  : "\u201C" + lb.title + "\u201D is hidden from the kids\u2019 shelf \u2014 it stays here on the grown-ups\u2019 shelf.");
+              }
+            } : null;
             if (lb.free) {
               shelfLH.appendChild(makeShelfItem({
                 name: lb.title,
@@ -1777,6 +1886,7 @@
                 tag: "Free",
                 ribbon: builtinLastPage(lb.builtinId) > 1,
                 hint: "Open \u201C" + lb.title + "\u201D \u2014 free to read \u00B7 Little Hearts Big Feelings, ages 2\u20134",
+                kidsToggle: lhVis,
                 open: function () { openLittleHeartsBook1(); }
               }));
             } else if (isUnlockedLH(lb.n)) {
@@ -1786,6 +1896,7 @@
                 color: lb.color,
                 ribbon: builtinLastPage("littlehearts-" + lb.n) > 1,
                 hint: "Open \u201C" + lb.title + "\u201D \u2014 Little Hearts Big Feelings, ages 2\u20134",
+                kidsToggle: lhVis,
                 open: function () { openPaidBookLH(lb); }
               }));
             } else {
@@ -1797,6 +1908,7 @@
                 locked: true,
                 noPull: true,
                 hint: "\u201C" + lb.title + "\u201D \u2014 Little Hearts Big Feelings, ages 2\u20134 (locked \u2014 subscribe to unlock)",
+                kidsToggle: lhVis,
                 open: function () { showLockedPanel(lb); }
               }));
             }
