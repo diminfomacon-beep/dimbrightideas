@@ -471,6 +471,12 @@
       .buy-text { flex: 1 1 230px; display: flex; flex-direction: column; gap: 2px; }
       .buy-text strong { font-size: 1.06rem; }
       .buy-text span { color: var(--ink-soft); font-weight: 600; font-size: 0.95rem; }
+      .save-pill {
+        display: inline-block; background: var(--accent); color: #fff; border-radius: 999px;
+        font-size: 0.72rem; font-weight: 800; letter-spacing: 0.03em; padding: 2px 8px;
+        margin-left: 6px; vertical-align: 2px; white-space: nowrap;
+      }
+      @media (prefers-color-scheme: dark) { .save-pill { color: #1D1733; } }
       .buy-note { font-weight: 700; color: var(--accent-dark); min-height: 1.3em; margin: 10px 2px 0; }
       .buy-note:empty { min-height: 0; margin: 0; }
       .code-box { margin-top: 18px; border-top: 2px dashed var(--line); padding-top: 16px; }
@@ -615,10 +621,17 @@
           <div class="buy-options" id="buyOptions">
             <div class="buy-option">
               <div class="buy-text">
-                <strong>Subscribe &mdash; $3.99/month</strong>
-                <span>Every book in the library, yours to read for as long as you subscribe.</span>
+                <strong>Monthly &mdash; $3.99/month</strong>
+                <span>Every book in the library, yours to read for as long as you subscribe. Billed every month.</span>
               </div>
-              <button class="btn btn-primary buy-btn" type="button" data-buy="subscribe">Subscribe</button>
+              <button class="btn btn-primary buy-btn" type="button" data-buy="subscribe" data-interval="month">Subscribe monthly</button>
+            </div>
+            <div class="buy-option">
+              <div class="buy-text">
+                <strong>Yearly &mdash; $39.99/year <span class="save-pill">Save $7.89 a year</span></strong>
+                <span>Every book in the library, yours to read for as long as you subscribe. One payment for the whole year &mdash; $7.89 less than paying monthly.</span>
+              </div>
+              <button class="btn btn-primary buy-btn" type="button" data-buy="subscribe" data-interval="year">Subscribe yearly</button>
             </div>
             <div class="buy-option">
               <div class="buy-text">
@@ -1073,7 +1086,7 @@
          PayPal and back; a code is checked, marked used in Firestore, then
          verified with the gate. */
       document.querySelectorAll(".buy-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () { startPurchase(btn.getAttribute("data-buy")); });
+        btn.addEventListener("click", function () { startPurchase(btn.getAttribute("data-buy"), btn.getAttribute("data-interval")); });
       });
       $("codeForm").addEventListener("submit", function (e) {
         e.preventDefault();
@@ -1185,8 +1198,9 @@
          Books 2–6 are sold through a small gate worker that talks to
          PayPal and hands out signed reading tokens. Buying sends the
          reader to PayPal in this same tab; PayPal sends them back here
-         with ?paid=1 (a book or the series) or ?subscribed=1 (monthly)
-         in the address, and the reader swaps that for a token. Paid PDFs
+         with ?paid=1 (a book or the series) or ?subscribed=1 (a monthly
+         or yearly subscription) in the address, and the reader swaps
+         that for a token. Paid PDFs
          are fetched from the gate with the token — they never sit at a
          public address. Access codes are checked with the gate, marked
          used in Firestore by the signed-in reader, then verified. */
@@ -1448,18 +1462,24 @@
       function setBuyBusy(busy) {
         document.querySelectorAll(".buy-btn").forEach(function (b) { b.disabled = busy; });
       }
-      function startPurchase(kind) {
+      function startPurchase(kind, interval) {
         if (!lockedBook) return;
         if (!authUser) {
           $("buyNote").textContent = "Please sign in with Google (the button at the top of this page) before paying \u2014 that is how your books stay saved to you.";
           return;
         }
         setBuyBusy(true);
-        $("buyNote").textContent = "Taking you to PayPal\u2026";
+        /* The reader's monthly/yearly choice travels with the request so
+           the gate creates the subscription on the right PayPal plan:
+           interval "year" = $39.99/year, anything else = $3.99/month. */
+        var subInterval = interval === "year" ? "year" : "month";
+        $("buyNote").textContent = subInterval === "year"
+          ? "Taking you to PayPal for the yearly plan ($39.99/year)\u2026"
+          : "Taking you to PayPal\u2026";
         var bookN = lockedBook.n;
         var bookSeries = lockedBook.series === "little-hearts" ? "little-hearts" : "bright-minds";
         authUser.getIdToken().then(function (idToken) {
-          if (kind === "subscribe") return gatePost("/api/create-subscription", { idToken: idToken });
+          if (kind === "subscribe") return gatePost("/api/create-subscription", { idToken: idToken, interval: subInterval });
           if (kind === "series") return gatePost("/api/create-order", { type: "series", series: bookSeries, idToken: idToken });
           return gatePost("/api/create-order", { type: "book", book: bookN, series: bookSeries, idToken: idToken });
         }).then(function (res) {
