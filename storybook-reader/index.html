@@ -1739,6 +1739,11 @@
               var ret = pendingGateReturn;
               pendingGateReturn = null;
               finishGateReturn(ret);
+            } else if (user) {
+              /* No PayPal return to finish: restore any access this
+                 account unlocked on another device, so the books
+                 follow the sign-in. Runs silently in the background. */
+              recoverAccess();
             }
             if (user && pendingPinReset) {
               /* Signed in to reset a forgotten grown-up code — offer the
@@ -1875,6 +1880,108 @@
         }, function () {
           throw gateErr("Something went wrong \u2014 please check your connection and try again in a minute.");
         });
+      }
+      /* Records what a reader just unlocked in their own Firestore
+         documents (subscriptions/{uid}, purchases/{uid}) so another
+         device signed in with the same Google account can recover it
+         through /api/recover. Fire-and-forget: every write is caught,
+         so a failed write never blocks or undoes an unlock that
+         already worked on this device. */
+      function recordEntitlement(data, code) {
+        try {
+          if (!data || !authUser || typeof firebase === "undefined" || !firebase.firestore) return;
+          var db = firebase.firestore();
+          var uid = authUser.uid;
+          var FV = firebase.firestore.FieldValue;
+          var ts = FV.serverTimestamp();
+          if (data.kind === "subscription" && data.subscriptionId) {
+            db.collection("subscriptions").doc(uid).set({
+              subscriptionId: data.subscriptionId,
+              updatedAt: ts
+            }, { merge: true }).catch(function () {});
+          }
+          var codeStr = code || data.code || "";
+          if (codeStr) lsSet("dim_gate_code", codeStr);
+          var isPurchase = data.kind === "book" || data.kind === "series";
+          if (isPurchase || codeStr) {
+            var ref = db.collection("purchases").doc(uid);
+            /* update() fails on a missing document, so make sure the
+               purchases doc exists before the dotted-path update. */
+            ref.set({}, { merge: true }).then(function () {
+              var upd = { updatedAt: ts };
+              if (isPurchase) {
+                var series = data.series || "bright-minds";
+                if (data.books) upd["books." + series] = data.books;
+                if (data.kind === "series") upd.series = FV.arrayUnion(series);
+              }
+              if (codeStr) upd.codes = FV.arrayUnion(codeStr);
+              return ref.update(upd);
+            }).catch(function () {});
+          }
+        } catch (e) {}
+      }
+      /* Access follows the sign-in: when a reader signs in on a device
+         that is missing valid access, ask the gate what this account
+         has unlocked (saved by recordEntitlement) and restore the
+         tokens under the same localStorage keys the verify path uses.
+         Silent on any failure — including a 404 while the new gate
+         version is not deployed yet — and never blocks the shelf. */
+      var recoverInFlight = false;
+      function recoverAccess() {
+        if (recoverInFlight || !authUser) return;
+        var bmOk = !!gateToken() && !gateTokenExpired();
+        var lhOk = !!gateTokenLH() && !gateTokenExpiredLH();
+        if (bmOk && lhOk) return;
+        recoverInFlight = true;
+        authUser.getIdToken().then(function (idToken) {
+          return gatePost("/api/recover", { idToken: idToken });
+        }).then(function (res) {
+          recoverInFlight = false;
+          if (!res || res.status < 200 || res.status >= 300 || !res.data || !res.data.ok) return;
+          var data = res.data;
+          var grants = (data.grants && data.grants.length) ? data.grants : [data];
+          var applied = false;
+          grants.forEach(function (g) {
+            if (!g) return;
+            var series = g.series || "bright-minds";
+            /* Never let a narrower recovered grant overwrite a
+               broader token this device already holds: a prefix is
+               only filled while its token is missing or expired. */
+            if (series === "little-hearts") {
+              if (!lhOk) { applyGateAccessTo("_lh", g); applied = true; }
+            } else if (series === "both") {
+              if (!bmOk) { applyGateAccessTo("", g); applied = true; }
+              if (!lhOk) { applyGateAccessTo("_lh", g); applied = true; }
+            } else {
+              if (!bmOk) { applyGateAccessTo("", g); applied = true; }
+            }
+            if (g.subscriptionId) lsSet("dim_subscription_id", g.subscriptionId);
+          });
+          var changed = false;
+          if (applied) {
+            /* Mirror applyGateAccess: a live grant clears any note
+               that a past subscription had ended. */
+            lsDel("dim_sub_lapsed");
+            updateSubscribeBtn();
+            changed = true;
+          }
+          var codeStr = data.code || (grants[0] && grants[0].code) || "";
+          if (codeStr) {
+            /* Keep the code on this device so it can be re-verified
+               when the recovered 7-day token runs out. */
+            lsSet("dim_gate_code", codeStr);
+            recordEntitlement(data, codeStr);
+          }
+          if (data.subscriptionLapsed && !applied) {
+            /* The subscription ended, but this device may still hold
+               a valid code or purchase token — flag the lapse without
+               clearing anything. */
+            lsSet("dim_sub_lapsed", "1");
+            updateSubscribeBtn();
+            changed = true;
+          }
+          if (changed) loadLibrary();
+        }).catch(function () { recoverInFlight = false; });
       }
       /* Subscription tokens last about an hour. When one runs out (or the
          gate answers 401), a saved subscription id trades a fresh Firebase
@@ -2116,6 +2223,7 @@
               if (vres.status === 502) throw gateErr(MSG_PAYPAL);
               if (vres.status < 200 || vres.status >= 300) throw gateErr("That code could not be opened just now \u2014 please try again in a minute.");
               applyGateAccess(vres.data);
+              recordEntitlement(vres.data, code);
               note.textContent = "Your code worked \u2014 the whole library is open. Happy reading!";
               $("codeInput").value = "";
               loadLibrary();
@@ -2169,6 +2277,7 @@
           if (res.status === 502) throw gateErr(MSG_PAYPAL);
           if (res.status < 200 || res.status >= 300) throw gateErr("Something went wrong finishing your payment \u2014 please try again in a minute.");
           applyGateAccess(res.data);
+          recordEntitlement(res.data);
           setLibMsg("Your books are open \u2014 happy reading!");
           loadLibrary();
           var target = 0;
