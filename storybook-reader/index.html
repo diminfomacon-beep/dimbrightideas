@@ -723,6 +723,10 @@
       }
       .buy-close-row { margin-top: 18px; }
 
+      /* ---------- Buy page ---------- */
+      .buy-top { display: flex; align-items: center; gap: 10px; }
+      #buyView .section-card { margin-top: 14px; }
+
       /* ---------- Kids / Adult modes ---------- */
       .mode-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
       .mode-label { flex: 1; font-weight: 800; color: var(--ink-soft); font-size: 0.95rem; }
@@ -811,6 +815,7 @@
             Sign in with Google
           </button>
           <button id="signOutBtn" class="btn btn-ghost btn-small" type="button" hidden>Sign out</button>
+          <button id="subscribeBtn" class="btn btn-primary btn-small" type="button" hidden>Subscribe</button>
         </div>
         <p id="accountMsg" class="account-msg" role="status"></p>
         <div class="shelf-head-row">
@@ -854,56 +859,6 @@
           </div>
         </div>
         <div id="emptyState" class="empty-state">No books of your own yet — tap “Add a book (PDF)” above and it will be stacked here on the shelf, ready to read.</div>
-
-        <div class="section-card" id="lockedPanel" hidden aria-labelledby="lockedTitle">
-          <h2 id="lockedTitle"></h2>
-          <p class="lead" id="lockedSub"></p>
-          <p class="locked-badge-row" id="lockedBadgeRow"><span class="badge-chip" id="lockedBadge"></span></p>
-          <p class="locked-summary" id="lockedSummary"></p>
-          <p class="kid-lock-note" id="kidLockNote" hidden>This book is locked. Ask a grown-up to unlock it for you — they can open it in Adult mode.</p>
-          <div class="buy-options" id="buyOptions">
-            <div class="buy-option">
-              <div class="buy-text">
-                <strong>Monthly &mdash; $3.99/month</strong>
-                <span>Every book in the library, yours to read for as long as you subscribe. Billed every month.</span>
-              </div>
-              <button class="btn btn-primary buy-btn" type="button" data-buy="subscribe" data-interval="month">Subscribe monthly</button>
-            </div>
-            <div class="buy-option">
-              <div class="buy-text">
-                <strong>Yearly &mdash; $39.99/year <span class="save-pill">Save $7.89 a year</span></strong>
-                <span>Every book in the library, yours to read for as long as you subscribe. One payment for the whole year &mdash; $7.89 less than paying monthly.</span>
-              </div>
-              <button class="btn btn-primary buy-btn" type="button" data-buy="subscribe" data-interval="year">Subscribe yearly</button>
-            </div>
-            <div class="buy-option">
-              <div class="buy-text">
-                <strong id="buyBookTitle">Buy this book &mdash; $2.99</strong>
-                <span>Just this one book, yours to keep and read any time.</span>
-              </div>
-              <button class="btn btn-ghost buy-btn" type="button" data-buy="book">Buy this book</button>
-            </div>
-            <div class="buy-option">
-              <div class="buy-text">
-                <strong id="buySeriesTitle">Buy the full series &mdash; $10.99</strong>
-                <span id="buySeriesDesc">All six Brightwood books, yours to keep &mdash; about $4 less than buying the five paid books one by one.</span>
-              </div>
-              <button class="btn btn-ghost buy-btn" type="button" data-buy="series">Buy the series</button>
-            </div>
-          </div>
-          <p class="buy-note" id="buyNote" role="status"></p>
-          <form class="code-box" id="codeForm">
-            <label for="codeInput">Have an access code?</label>
-            <div class="code-row">
-              <input id="codeInput" type="text" autocomplete="off" autocapitalize="characters" placeholder="Type your code here" />
-              <button class="btn btn-ghost" type="submit">Use code</button>
-            </div>
-            <p class="buy-note" id="codeNote" role="status"></p>
-          </form>
-          <div class="buy-close-row">
-            <button id="lockedClose" class="btn btn-ghost btn-small" type="button">Back to the shelf</button>
-          </div>
-        </div>
 
         <div class="section-card" id="progressCard" aria-labelledby="progressTitle">
           <h2 id="progressTitle">My badges &amp; stars</h2>
@@ -984,6 +939,65 @@
           <span id="creditAdult">Brought to you by <a href="https://dimbrightideas.com" target="_blank" rel="noopener">D.I.M. Bright Ideas LLC</a></span>
           <span id="creditKids" hidden>Brought to you by D.I.M. Bright Ideas LLC</span>
         </footer>
+      </section>
+
+      <!-- ================= Buy page ================= -->
+      <section id="buyView" hidden>
+        <div class="buy-top">
+          <button id="buyBackBtn" class="btn btn-ghost" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            Back to the bookshelf
+          </button>
+        </div>
+        <div class="section-card" id="lockedPanel" hidden aria-labelledby="lockedTitle">
+          <h2 id="lockedTitle"></h2>
+          <p class="lead" id="lockedSub"></p>
+          <p class="locked-badge-row" id="lockedBadgeRow"><span class="badge-chip" id="lockedBadge"></span></p>
+          <p class="locked-summary" id="lockedSummary"></p>
+          <p class="kid-lock-note" id="kidLockNote" hidden>This book is locked. Ask a grown-up to unlock it for you — they can open it in Adult mode.</p>
+          <div class="buy-options" id="buyOptions">
+            <div class="buy-option">
+              <div class="buy-text">
+                <strong>Monthly &mdash; $3.99/month</strong>
+                <span>Every book in the library, yours to read for as long as you subscribe. Billed every month.</span>
+              </div>
+              <button class="btn btn-primary buy-btn" type="button" data-buy="subscribe" data-interval="month">Subscribe monthly</button>
+            </div>
+            <div class="buy-option">
+              <div class="buy-text">
+                <strong>Yearly &mdash; $39.99/year <span class="save-pill">Save $7.89 a year</span></strong>
+                <span>Every book in the library, yours to read for as long as you subscribe. One payment for the whole year &mdash; $7.89 less than paying monthly.</span>
+              </div>
+              <button class="btn btn-primary buy-btn" type="button" data-buy="subscribe" data-interval="year">Subscribe yearly</button>
+            </div>
+            <div class="buy-option" id="buyBookOption">
+              <div class="buy-text">
+                <strong id="buyBookTitle">Buy this book &mdash; $2.99</strong>
+                <span>Just this one book, yours to keep and read any time.</span>
+              </div>
+              <button class="btn btn-ghost buy-btn" type="button" data-buy="book">Buy this book</button>
+            </div>
+            <div class="buy-option">
+              <div class="buy-text">
+                <strong id="buySeriesTitle">Buy the full series &mdash; $10.99</strong>
+                <span id="buySeriesDesc">All six Brightwood books, yours to keep &mdash; about $4 less than buying the five paid books one by one.</span>
+              </div>
+              <button class="btn btn-ghost buy-btn" type="button" data-buy="series">Buy the series</button>
+            </div>
+          </div>
+          <p class="buy-note" id="buyNote" role="status"></p>
+          <form class="code-box" id="codeForm">
+            <label for="codeInput">Have an access code?</label>
+            <div class="code-row">
+              <input id="codeInput" type="text" autocomplete="off" autocapitalize="characters" placeholder="Type your code here" />
+              <button class="btn btn-ghost" type="submit">Use code</button>
+            </div>
+            <p class="buy-note" id="codeNote" role="status"></p>
+          </form>
+          <div class="buy-close-row">
+            <button id="lockedClose" class="btn btn-ghost btn-small" type="button">Back to the shelf</button>
+          </div>
+        </div>
       </section>
 
       <!-- ================= Reader ================= -->
@@ -1430,14 +1444,62 @@
         $("codeForm").hidden = kids;
         $("buyBookTitle").textContent = "Buy \u201C" + lb.title + "\u201D \u2014 $2.99";
         $("buyNote").textContent = authUser ? "" :
-          "Please sign in with Google (the button at the top of this page) before paying \u2014 that is how your books stay saved to you.";
+          "Please sign in with Google before paying \u2014 the sign-in button is at the top of the bookshelf page. That is how your books stay saved to you.";
         $("codeNote").textContent = "";
         $("codeInput").value = "";
-        var panel = $("lockedPanel");
-        panel.hidden = false;
-        panel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+        $("buyBookOption").hidden = false;
+        openBuyPage();
       }
-      $("lockedClose").addEventListener("click", function () { $("lockedPanel").hidden = true; });
+      /* The buy screen is its own page now: opening it swaps the
+         bookshelf for the buy view, and Back (top or bottom) returns
+         to the shelf. The panel itself — the Monthly/Yearly choice,
+         the per-book and full-series prices, the access-code box — is
+         unchanged; it just lives in its own view instead of further
+         down the shelf page. The locked-book popup's Buy or subscribe
+         button and the subscription recovery flow (a lapsed
+         subscription reopens this page with its note) both arrive
+         through showLockedPanel, and the sign-in bar's Subscribe
+         button opens the same page with no book attached, through
+         openSubscribePage below. */
+      function openBuyPage() {
+        $("lockedPanel").hidden = false;
+        libraryView.hidden = true;
+        readerView.hidden = true;
+        $("buyView").hidden = false;
+        window.scrollTo(0, 0);
+        setTimeout(function () { $("buyBackBtn").focus(); }, 30);
+      }
+      function closeBuyPage() {
+        var wasOpen = !$("buyView").hidden;
+        $("lockedPanel").hidden = true;
+        $("buyView").hidden = true;
+        if (wasOpen && readerView.hidden) {
+          libraryView.hidden = false;
+          window.scrollTo(0, 0);
+        }
+      }
+      function openSubscribePage() {
+        lockedBook = null;
+        $("lockedTitle").textContent = "Unlock every book in the library";
+        $("lockedSub").textContent = "Subscribe to read them all, buy a whole series to keep, or use an access code.";
+        $("lockedBadgeRow").hidden = true;
+        $("lockedBadge").textContent = "";
+        $("lockedSummary").textContent = "A subscription opens every book in both series for as long as it lasts. Buying a series instead keeps those six books forever, with no subscription needed.";
+        $("lockedSummary").hidden = false;
+        $("kidLockNote").hidden = true;
+        $("buySeriesDesc").textContent = "All six Brightwood books, yours to keep \u2014 about $4 less than buying the five paid books one by one.";
+        $("buyBookOption").hidden = true;
+        $("buyOptions").hidden = false;
+        $("buyNote").hidden = false;
+        $("codeForm").hidden = false;
+        $("buyNote").textContent = authUser ? "" :
+          "Please sign in with Google before paying \u2014 the sign-in button is at the top of the bookshelf page. That is how your books stay saved to you.";
+        $("codeNote").textContent = "";
+        $("codeInput").value = "";
+        openBuyPage();
+      }
+      $("lockedClose").addEventListener("click", closeBuyPage);
+      $("buyBackBtn").addEventListener("click", closeBuyPage);
 
       /* ---------------- Locked-book popup ----------------
          Tapping a locked book opens this popup first: a portrait of
@@ -1609,6 +1671,20 @@
         if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request" || code === "auth/user-cancelled") return "sign-in was cancelled.";
         return (e && e.message) || code || "something went wrong.";
       }
+      /* The Subscribe button in the sign-in bar shows only for a
+         signed-in reader with no active subscription: a subscription
+         id stored on this device that has not been marked lapsed.
+         Tapping it opens the buy page (openSubscribePage). */
+      function hasActiveSubscription() {
+        try {
+          if (localStorage.getItem("dim_sub_lapsed") === "1") return false;
+          return !!localStorage.getItem("dim_subscription_id");
+        } catch (e) { return false; }
+      }
+      function updateSubscribeBtn() {
+        var btn = $("subscribeBtn");
+        if (btn) btn.hidden = !(authUser && !hasActiveSubscription());
+      }
       function renderAccount() {
         var status = $("accountStatus");
         if (authUser) {
@@ -1627,6 +1703,7 @@
           $("signInBtn").hidden = false;
           $("signOutBtn").hidden = true;
         }
+        updateSubscribeBtn();
       }
       function initAuth() {
         if (typeof firebase === "undefined") {
@@ -1688,6 +1765,7 @@
         setAccountMsg("");
         authObj.signOut().catch(function () {});
       });
+      $("subscribeBtn").addEventListener("click", function () { openSubscribePage(); });
 
       /* ---------------- Payment gate ----------------
          Books 2–6 are sold through a small gate worker that talks to
@@ -1775,6 +1853,7 @@
           applyGateAccessTo("", data);
         }
         if (data.subscriptionId) lsSet("dim_subscription_id", data.subscriptionId);
+        updateSubscribeBtn();
       }
       function clearGateKeys() {
         ["dim_gate_token", "dim_gate_books", "dim_gate_expires", "dim_subscription_id", "dim_gate_kind", "dim_sub_lapsed",
@@ -1812,6 +1891,7 @@
             /* The subscription has ended: remember it on this device
                so uploads close too (books already added stay put). */
             lsSet("dim_sub_lapsed", "1");
+            updateSubscribeBtn();
             var dead = gateErr("Your subscription is no longer active.");
             dead.subscriptionDead = true;
             throw dead;
@@ -1892,6 +1972,7 @@
             /* The subscription has ended: remember it on this device
                so uploads close too (books already added stay put). */
             lsSet("dim_sub_lapsed", "1");
+            updateSubscribeBtn();
             var dead = gateErr("Your subscription is no longer active.");
             dead.subscriptionDead = true;
             throw dead;
@@ -1958,9 +2039,13 @@
         document.querySelectorAll(".buy-btn").forEach(function (b) { b.disabled = busy; });
       }
       function startPurchase(kind, interval) {
-        if (!lockedBook) return;
+        /* A single-book purchase needs a book attached; subscribing
+           and buying a series also work from the sign-in bar's
+           Subscribe button, which opens the buy page with no book
+           attached and defaults to the Bright Minds series. */
+        if (!lockedBook && kind === "book") return;
         if (!authUser) {
-          $("buyNote").textContent = "Please sign in with Google (the button at the top of this page) before paying \u2014 that is how your books stay saved to you.";
+          $("buyNote").textContent = "Please sign in with Google before paying \u2014 the sign-in button is at the top of the bookshelf page. That is how your books stay saved to you.";
           return;
         }
         setBuyBusy(true);
@@ -1971,8 +2056,8 @@
         $("buyNote").textContent = subInterval === "year"
           ? "Taking you to PayPal for the yearly plan ($39.99/year)\u2026"
           : "Taking you to PayPal\u2026";
-        var bookN = lockedBook.n;
-        var bookSeries = lockedBook.series === "little-hearts" ? "little-hearts" : "bright-minds";
+        var bookN = lockedBook ? lockedBook.n : 0;
+        var bookSeries = lockedBook && lockedBook.series === "little-hearts" ? "little-hearts" : "bright-minds";
         authUser.getIdToken().then(function (idToken) {
           if (kind === "subscribe") return gatePost("/api/create-subscription", { idToken: idToken, interval: subInterval });
           if (kind === "series") return gatePost("/api/create-order", { type: "series", series: bookSeries, idToken: idToken });
@@ -1999,7 +2084,7 @@
         var code = $("codeInput").value.trim();
         if (!code) { note.textContent = "Type your code first, then tap Use code."; return; }
         if (!authUser) {
-          note.textContent = "Please sign in with Google (the button at the top of this page) first \u2014 that is how the books get saved to you.";
+          note.textContent = "Please sign in with Google first \u2014 the sign-in button is at the top of the bookshelf page. That is how the books get saved to you.";
           return;
         }
         note.textContent = "Checking your code\u2026";
@@ -2386,6 +2471,8 @@
       function failOpen(message) {
         showStageMsg("");
         readerView.hidden = true;
+        $("buyView").hidden = true;
+        $("lockedPanel").hidden = true;
         libraryView.hidden = false;
         setLibMsg(message, true);
       }
@@ -2409,6 +2496,8 @@
         var startPage = rec && rec.lastPage ? rec.lastPage : 1;
         current.start = Math.min(spreadStartFor(Math.max(1, startPage)), pdf.numPages);
         libraryView.hidden = true;
+        $("buyView").hidden = true;
+        $("lockedPanel").hidden = true;
         readerView.hidden = false;
         $("bookTitle").textContent = rec ? rec.name : "Book";
         var fb=$("finishBanner"); if(fb) fb.hidden=true;
@@ -4040,7 +4129,7 @@
         /* A locked-book panel open across a mode switch would show the
            wrong half of itself — close it and let the next tap reopen it
            in the new mode's shape. */
-        $("lockedPanel").hidden = true;
+        closeBuyPage();
         $("bookPopupOverlay").hidden = true;
       }
       function enterAdultMode() {
