@@ -483,21 +483,21 @@
       <!-- ================= Library ================= -->
       <section id="libraryView">
         <div class="mode-row">
-          <span class="mode-label" id="modeLabel">Kids mode</span>
+          <span class="mode-label" id="modeLabel">Adult mode</span>
           <button id="grownUpsBtn" class="btn btn-ghost btn-small" type="button">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
             Grown-Ups
           </button>
-          <button id="kidsModeToggle" class="mode-switch" type="button" role="switch" aria-checked="true" aria-label="Kids mode" hidden>
+          <button id="kidsModeToggle" class="mode-switch" type="button" role="switch" aria-checked="false" aria-label="Kids mode" hidden>
             <span>Kids mode</span>
             <span class="mode-switch-track" aria-hidden="true"><span class="mode-switch-knob"></span></span>
-            <span id="kidsModeState">On</span>
+            <span id="kidsModeState">Off</span>
           </button>
-          <button id="kidsModeBtn" class="btn btn-ghost btn-small" type="button" hidden>Back to Kids mode</button>
+          <button id="kidsModeBtn" class="btn btn-ghost btn-small" type="button" hidden>Switch to Kids mode</button>
         </div>
         <div class="lib-head">
           <h1>Pick a book to read</h1>
-          <p id="libLead">Tap a book on the shelf to open it — drag the pages to turn them, and tap “Read to me” to hear it read aloud.</p>
+          <p id="libLead">Add any PDF and it opens like a real storybook — drag the pages to turn them, and tap “Read to me” to hear it read aloud. On a computer, you can also drag a PDF file onto this page to add it.</p>
         </div>
         <div class="lib-actions">
           <button id="uploadBtn" class="upload-btn" type="button">
@@ -2853,25 +2853,43 @@
       }
 
       /* ---------------- Kids / Adult modes ----------------
-         With Kids mode ON (the default), the app opens in Kids mode:
-         books, badges, feelings and riddles, with no prices, no sign-in
-         bar and no uploading. Adult mode holds the grown-up things —
-         uploading PDFs, signing in, and paying — behind a 4-digit code
-         the grown-up chooses the first time. Switching back to Kids
-         mode never asks for the code.
-         A grown-up can turn Kids mode OFF from Adult mode (the switch
-         lives there, so a child can never reach it). That choice is
-         saved on the device: with Kids mode off, the app opens straight
-         into Adult mode — no code, no Grown-Ups button. Turning it back
-         on restores opening in Kids mode with the code flow. */
+         The app opens in Adult mode by default — no code, no
+         Grown-Ups button to tap through — so a grown-up lands
+         straight on the full library: uploading PDFs, signing in,
+         prices and paying. A grown-up can switch to Kids mode for a
+         child (books, badges, feelings and riddles, with no prices,
+         no sign-in bar and no uploading). Once the app is in Kids
+         mode, getting back to Adult mode always takes the 4-digit
+         code the grown-up chose the first time — and if the app is
+         closed while in Kids mode, it reopens in Kids mode too, so
+         the code is the only way back. Switching to Kids mode never
+         asks for the code.
+         The Kids mode switch in Adult mode (it lives there, so a
+         child can never reach it) is a separate opening preference
+         for families who want the app to start in Kids mode: on =
+         open in Kids mode, off (the default) = open in Adult mode.
+         That choice is saved on the device. */
       var KIDS_MODE_KEY = "storybook-kids-mode-enabled";
       function kidsModeEnabled() {
-        try { return localStorage.getItem(KIDS_MODE_KEY) !== "off"; } catch (e) { return true; }
+        try { return localStorage.getItem(KIDS_MODE_KEY) === "on"; } catch (e) { return false; }
       }
       function setKidsModeEnabled(on) {
         try { localStorage.setItem(KIDS_MODE_KEY, on ? "on" : "off"); } catch (e) {}
       }
-      var appMode = kidsModeEnabled() ? "kids" : "adult";
+      /* Set while the app sits in Kids mode; cleared only by entering
+         Adult mode with the code, so closing and reopening the app
+         can't slip a child past the code into prices and payments. */
+      var IN_KIDS_KEY = "storybook-in-kids-mode";
+      function leftInKidsMode() {
+        try { return localStorage.getItem(IN_KIDS_KEY) === "1"; } catch (e) { return false; }
+      }
+      function setLeftInKidsMode(on) {
+        try {
+          if (on) localStorage.setItem(IN_KIDS_KEY, "1");
+          else localStorage.removeItem(IN_KIDS_KEY);
+        } catch (e) {}
+      }
+      var appMode = (leftInKidsMode() || kidsModeEnabled()) ? "kids" : "adult";
       var PIN_KEY = "storybook-grownup-code";
       var pinState = "enter"; // "enter" | "setup" | "reset"
       var pendingPinReset = false;
@@ -2887,14 +2905,15 @@
         $("accountMsg").hidden = !adult;
         $("uploadBtn").hidden = !adult;
         $("grownUpsBtn").hidden = adult;
-        /* The Kids mode switch lives in Adult mode only, and "Back to
-           Kids mode" only makes sense while Kids mode is on. */
+        /* The Kids mode switch lives in Adult mode only, and so does
+           "Switch to Kids mode" — it's always offered there, whatever
+           the opening preference is set to. */
         var toggle = $("kidsModeToggle");
         toggle.hidden = !adult;
         toggle.classList.toggle("is-on", kidsOn);
         toggle.setAttribute("aria-checked", kidsOn ? "true" : "false");
         $("kidsModeState").textContent = kidsOn ? "On" : "Off";
-        $("kidsModeBtn").hidden = !adult || !kidsOn;
+        $("kidsModeBtn").hidden = !adult;
         $("modeLabel").textContent = adult ? "Adult mode" : "Kids mode";
         $("libLead").textContent = adult ? ADULT_LEAD : KIDS_LEAD;
         $("emptyState").textContent = adult ? ADULT_EMPTY : KIDS_EMPTY;
@@ -2904,6 +2923,7 @@
         $("lockedPanel").hidden = true;
       }
       function enterAdultMode() {
+        setLeftInKidsMode(false);
         appMode = "adult";
         applyMode();
         loadLibrary();
@@ -2942,14 +2962,15 @@
         openPinDialog(storedPin() ? "enter" : "setup");
       });
       $("kidsModeBtn").addEventListener("click", function () {
+        setLeftInKidsMode(true);
         appMode = "kids";
         applyMode();
         loadLibrary();
       });
-      /* Turning Kids mode off keeps this visit in Adult mode and makes
-         every later open start there too; turning it back on restores
-         opening in Kids mode (this visit stays in Adult mode until the
-         grown-up taps "Back to Kids mode" or reopens the app). */
+      /* The switch only chooses how the app opens next time: off (the
+         default) opens in Adult mode with no code; on opens in Kids
+         mode. Either way this visit stays in Adult mode until the
+         grown-up taps "Switch to Kids mode" or reopens the app. */
       $("kidsModeToggle").addEventListener("click", function () {
         var next = !kidsModeEnabled();
         setKidsModeEnabled(next);
