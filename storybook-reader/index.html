@@ -345,6 +345,14 @@
       #slotR { border-radius: 2px 12px 12px 2px; box-shadow: inset 18px 0 24px -18px rgba(60, 35, 10, 0.35); }
       #book.single #slotL { display: none; }
       #book.single #slotR { border-radius: 12px; box-shadow: none; }
+      /* Cover view: in spread mode the book narrows to one page wide so
+         the cover stands by itself, then widens again for the spreads. */
+      #book.cover {
+        width: min(560px, 96vw, calc(70vh * var(--page-ratio)));
+        aspect-ratio: var(--page-ratio) / 1;
+      }
+      #book.cover #slotL { display: none; }
+      #book.cover #slotR { border-radius: 12px; box-shadow: none; }
       canvas.page-canvas { width: 100%; height: 100%; display: block; }
       .blank-page {
         position: absolute; inset: 0; display: grid; place-items: center;
@@ -1404,14 +1412,31 @@
       var lastStageWidth = 0;
 
       function isSingle() { return window.innerWidth <= 720; }
-      function stepSize() { return mode === "spread" ? 2 : 1; }
+      /* Two-page spreads pair up the way a printed book does: the cover
+         (page 1) stands alone, then the inside pages face each other —
+         2–3, 4–5, 6–7… Pairing from page 1 instead (1–2, 3–4…) would
+         throw every inside spread out of alignment. */
       function spreadStartFor(page) {
         if (mode === "single") return page;
-        return page % 2 === 1 ? page : page - 1;
+        if (page <= 1) return 1;
+        return page % 2 === 0 ? page : page - 1;
+      }
+      function nextStart() {
+        if (!current) return 1;
+        if (mode === "single") return current.start + 1;
+        return current.start === 1 ? 2 : current.start + 2;
+      }
+      function prevStart() {
+        if (!current) return 1;
+        if (mode === "single") return current.start - 1;
+        return current.start === 2 ? 1 : current.start - 2;
+      }
+      function isCoverView() {
+        return mode === "spread" && !!current && current.start === 1;
       }
       function visiblePages() {
         if (!current) return [];
-        if (mode === "single") return [current.start];
+        if (mode === "single" || current.start === 1) return [current.start];
         var pages = [current.start];
         if (current.start + 1 <= current.numPages) pages.push(current.start + 1);
         return pages;
@@ -2971,8 +2996,13 @@
       function renderSpread() {
         if (!current) return Promise.resolve();
         var jobs;
+        var cover = isCoverView();
+        bookEl.classList.toggle("cover", cover);
         if (mode === "single") {
           jobs = [fillSlot(slotR, current.start)];
+        } else if (cover) {
+          slotL.innerHTML = "";
+          jobs = [fillSlot(slotR, 1)];
         } else {
           jobs = [fillSlot(slotL, current.start), fillSlot(slotR, current.start + 1)];
         }
@@ -2992,7 +3022,7 @@
         slider.max = current.numPages;
         if (document.activeElement !== slider) slider.value = current.start;
         var canPrev = current.start > 1;
-        var canNext = current.start + stepSize() <= current.numPages;
+        var canNext = nextStart() <= current.numPages;
         lastStageWidth = slotR.getBoundingClientRect().width;
         $("prevBtn").disabled = !canPrev;
         $("nextBtn").disabled = !canNext;
@@ -3102,14 +3132,17 @@
       }
       function turn(dir) {
         if (!current || flipping) return Promise.resolve(false);
-        var target = current.start + (dir === "next" ? stepSize() : -stepSize());
+        var target = dir === "next" ? nextStart() : prevStart();
         if (target < 1 || target > current.numPages) return Promise.resolve(false);
         flipping = true;
         stopNarration();
         playChime();
         var from = current.start;
         var job;
-        if (FLIP_MS === 0) {
+        /* Turns to or from the cover swap without the flip sheet: the
+           book itself changes width there (one page wide for the cover,
+           two for the spreads), which would stretch the sheet mid-turn. */
+        if (FLIP_MS === 0 || (mode === "spread" && (from === 1 || target === 1))) {
           current.start = target;
           job = renderSpread();
         } else if (mode === "single") {
@@ -3199,7 +3232,7 @@
         var speakable = isLibrary ? pages.filter(function (p) { return p !== 2; }) : pages;
         var parts = speakable.map(pageText).filter(function (t) { return t; });
         if (!parts.length) {
-          if (speakable.length < pages.length && current && current.start + stepSize() <= current.numPages) {
+          if (speakable.length < pages.length && current && nextStart() <= current.numPages) {
             turn("next").then(function (moved) {
               if (moved) setTimeout(function () { speakCurrent(autoContinue); }, 300);
               else { narrationActive = false; $("playLabel").textContent = "Read to me"; }
@@ -3221,7 +3254,7 @@
           narrationActive = false; narrationPaused = false;
           $("playLabel").textContent = "Read to me";
           if (autoContinue && (keepReading || bedtimeOn) && current) {
-            if (current.start + stepSize() <= current.numPages) {
+            if (nextStart() <= current.numPages) {
               turn("next").then(function (moved) {
                 if (moved) setTimeout(function () { speakCurrent(true); }, 300);
               });
@@ -3592,8 +3625,12 @@
         if (e.pointerType === "mouse" && e.button !== 0) return;
         var g = dragGeometry();
         var dir = e.clientX >= g.spineX ? "next" : "prev";
-        var target = current.start + (dir === "next" ? stepSize() : -stepSize());
+        var target = dir === "next" ? nextStart() : prevStart();
         if (target < 1 || target > current.numPages) return;
+        /* No drag across the cover boundary — the book changes width
+           there, so the sheet geometry would not line up. The tap zones
+           and arrow buttons still turn those pages. */
+        if (mode === "spread" && (current.start === 1 || target === 1)) return;
         drag = {
           dir: dir, from: current.start, target: target, geo: g,
           startX: e.clientX, lastX: e.clientX,
@@ -3892,7 +3929,7 @@
           setNarrateMsg("Bedtime mode is on — the screen is dim, the voice reads slower, and pages turn on their own while I read. Tap Read to me to start.");
           bedtimeTimer=setInterval(function(){
             if(!bedtimeOn || !current || readerView.hidden || flipping || narrationActive) return;
-            if(current.start + stepSize() <= current.numPages){ turn("next"); }
+            if(nextStart() <= current.numPages){ turn("next"); }
           }, 22000);
         }
       }
