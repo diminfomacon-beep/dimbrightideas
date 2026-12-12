@@ -497,6 +497,61 @@
       .shelf-book.is-locked { filter: saturate(0.8) brightness(0.94); }
       .locked-badge-row { margin: 0 0 14px; }
 
+      /* ---------- Locked book popup ---------- */
+      .dialog.book-popup {
+        padding: 0; overflow: hidden auto; width: min(470px, 100%);
+        text-align: center; animation: book-popup-in 0.28s ease;
+      }
+      @keyframes book-popup-in {
+        from { opacity: 0; transform: translateY(14px) scale(0.96); }
+        to { opacity: 1; transform: none; }
+      }
+      @media (prefers-reduced-motion: reduce) { .dialog.book-popup { animation: none; } }
+      .book-popup-band {
+        position: relative; padding: 30px 20px 20px;
+        background-image:
+          radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.38), transparent 55%),
+          radial-gradient(circle at 86% 8%, rgba(255, 255, 255, 0.25), transparent 46%);
+      }
+      .book-popup-close {
+        position: absolute; top: 10px; right: 10px; width: 42px; height: 42px;
+        border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.65);
+        background: rgba(255, 255, 255, 0.88); color: #43302B;
+        display: grid; place-items: center; padding: 0;
+      }
+      .book-popup-close:hover { background: #FFFFFF; }
+      .book-popup-portrait { position: relative; width: 138px; height: 138px; margin: 0 auto; }
+      .book-popup-portrait > span:first-child { display: block; width: 100%; height: 100%; }
+      .book-popup-portrait > span:first-child svg {
+        display: block; width: 100%; height: 100%; border-radius: 50%;
+        border: 5px solid rgba(255, 255, 255, 0.92);
+        box-shadow: 0 10px 24px rgba(46, 33, 69, 0.28);
+      }
+      .book-popup-lock {
+        position: absolute; right: -6px; bottom: -2px; width: 44px; height: 44px;
+        border-radius: 50%; transform: rotate(-8deg);
+        background: radial-gradient(circle at 35% 30%, #FFE066 0%, #FFB703 68%, #FB8500 100%);
+        border: 3px solid #FFF7EA;
+        box-shadow: 0 3px 8px rgba(40, 24, 8, 0.45), inset 0 -3px 5px rgba(146, 64, 0, 0.35);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .book-popup-lock svg { display: block; }
+      .book-popup-body { padding: 16px 24px 24px; }
+      .dialog.book-popup .book-popup-meet {
+        font-family: "Baloo 2", sans-serif; font-size: 1.12rem; font-weight: 800;
+        color: var(--accent-dark); margin: 0 0 2px;
+      }
+      .dialog.book-popup h2 { font-size: 1.6rem; margin: 0 0 4px; }
+      .dialog.book-popup .book-popup-sub { margin: 0 0 10px; font-weight: 800; color: var(--ink-soft); }
+      .book-popup-badge-row { margin: 0 0 12px; }
+      .dialog.book-popup .book-popup-summary {
+        margin: 0; font-weight: 600; line-height: 1.6; color: var(--ink); text-align: left;
+      }
+      .book-popup-foot { margin-top: 16px; border-top: 2px dashed var(--line); padding-top: 16px; }
+      .dialog.book-popup .book-popup-foot > p { margin: 0 0 12px; }
+      .dialog.book-popup .dialog-actions { justify-content: center; }
+      .dialog.book-popup .kid-lock-note { text-align: left; margin: 0 0 14px; }
+
       /* ---------- Account (sign-in) ---------- */
       .account-row {
         margin-top: 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -856,6 +911,41 @@
       </div>
     </div>
 
+    <!-- ============ Locked book popup ============ -->
+    <div class="overlay" id="bookPopupOverlay" hidden>
+      <div class="dialog book-popup" role="dialog" aria-modal="true" aria-labelledby="bookPopupTitle">
+        <div class="book-popup-band" id="bookPopupBand">
+          <button class="book-popup-close" id="bookPopupClose" type="button" aria-label="Close">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+          </button>
+          <div class="book-popup-portrait">
+            <span id="bookPopupPortrait"></span>
+            <span class="book-popup-lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M12 2.6a5.1 5.1 0 0 0-5.1 5.1v2.5h2.5V7.7a2.6 2.6 0 1 1 5.2 0v2.5h2.5V7.7A5.1 5.1 0 0 0 12 2.6Z" fill="#5B3413"/><rect x="4.4" y="9.8" width="15.2" height="11.4" rx="2.6" fill="#5B3413"/><circle cx="12" cy="14.4" r="1.9" fill="#FFC93C"/><rect x="11.05" y="15.3" width="1.9" height="3.2" rx="0.95" fill="#FFC93C"/></svg></span>
+          </div>
+        </div>
+        <div class="book-popup-body">
+          <p class="book-popup-meet" id="bookPopupMeet"></p>
+          <h2 id="bookPopupTitle"></h2>
+          <p class="book-popup-sub" id="bookPopupSub"></p>
+          <p class="book-popup-badge-row" id="bookPopupBadgeRow"><span class="badge-chip" id="bookPopupBadge"></span></p>
+          <p class="book-popup-summary" id="bookPopupSummary"></p>
+          <div class="book-popup-foot" id="bookPopupAdultFoot">
+            <p>Want to read this story? You can buy just this book, buy the whole series, or subscribe to read every book in the library.</p>
+            <div class="dialog-actions">
+              <button class="btn btn-primary" id="bookPopupBuy" type="button">Buy or subscribe</button>
+              <button class="btn btn-ghost" id="bookPopupLater" type="button">Not right now</button>
+            </div>
+          </div>
+          <div class="book-popup-foot" id="bookPopupKidsFoot" hidden>
+            <p class="kid-lock-note">This book is locked. Ask a grown-up to unlock it for you &mdash; they can open it in Adult mode.</p>
+            <div class="dialog-actions">
+              <button class="btn btn-primary" id="bookPopupOk" type="button">Okay</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script>
       "use strict";
       var $ = function (id) { return document.getElementById(id); };
@@ -998,11 +1088,11 @@
          app until subscriptions open them. */
       var LIBRARY_BOOKS = [
         { n: 1, builtinId: "brightminds-1", title: "The Brightwood Explorers", subtitle: "A Feelings Adventure", badge: "THE BRIGHTWOOD EXPLORER \u2014 I understand that my feelings matter!", pages: 40, free: true, color: "#7D8C5C" },
-        { n: 2, title: "The Adventure Fair", subtitle: "The Day Miles Tried Something New", badge: "THE BRAVE BEGINNER \u2014 I can take one small step!", summary: "Miles is nervous about the Wobbly Bridge Challenge at the Adventure Fair. With small steps, brave breaths, and his friends beside him, he finds the courage to try something new.", pages: 40, free: false, color: "#A85751" },
-        { n: 3, title: "The Listening Detectives", subtitle: "Who Needs a Helping Heart?", badge: "THE LISTENING DETECTIVE \u2014 I notice, ask, and listen!", summary: "It's picnic day in Brightwood Village, but Sam is left out, Mr. Rowan's garden gets a bump, and Nia sits alone. The friends learn that kindness is noticing, asking, and really listening.", pages: 41, free: false, color: "#B08D57" },
-        { n: 4, title: "The Puzzle Bridge", subtitle: "Can We Find a Way to Play?", badge: "THE FRIENDSHIP BUILDER \u2014 We can listen and find a way together!", summary: "Everyone races to the Brightwood Play Park, but they all want to play something different \u2014 and nobody is listening. With Pip's Puzzle Bridge and Tilly's Listening Stone, they learn to take turns and find a fair plan everyone loves.", pages: 41, free: false, color: "#9C6644" },
-        { n: 5, title: "The Great Choice Challenge", subtitle: "Think Before You Leap!", badge: "THE THOUGHTFUL CHOOSER \u2014 I can pause, think, and choose!", summary: "Theo finds a map promising a shortcut to hidden treasure, but his feet run before his thoughts catch up. With Tilly's Stop-Think-Choose steps, he learns to pause, think about what might happen, and choose wisely.", pages: 41, free: false, color: "#5F7A7A" },
-        { n: 6, title: "The Calm-Down Adventure", subtitle: "Tilly's Secret to a Peaceful Pause", badge: "THE CALM EXPLORER \u2014 I can find a helpful way to pause!", summary: "Market Day is the busiest day in Brightwood, and every friend feels overwhelmed in a different way. Tilly takes them to the Quiet Cove to try calm tools \u2014 breathing, drawing, counting, quiet time \u2014 and they learn different tools work for different people.", pages: 42, free: false, color: "#687C5E" }
+        { n: 2, title: "The Adventure Fair", subtitle: "The Day Miles Tried Something New", badge: "THE BRAVE BEGINNER \u2014 I can take one small step!", character: "Miles", summary: "Miles is nervous about the Wobbly Bridge Challenge at the Adventure Fair. With small steps, brave breaths, and his friends beside him, he finds the courage to try something new.", pages: 40, free: false, color: "#A85751" },
+        { n: 3, title: "The Listening Detectives", subtitle: "Who Needs a Helping Heart?", badge: "THE LISTENING DETECTIVE \u2014 I notice, ask, and listen!", character: "Nia", summary: "It's picnic day in Brightwood Village, but Sam is left out, Mr. Rowan's garden gets a bump, and Nia sits alone. The friends learn that kindness is noticing, asking, and really listening.", pages: 41, free: false, color: "#B08D57" },
+        { n: 4, title: "The Puzzle Bridge", subtitle: "Can We Find a Way to Play?", badge: "THE FRIENDSHIP BUILDER \u2014 We can listen and find a way together!", character: "Pip", summary: "Everyone races to the Brightwood Play Park, but they all want to play something different \u2014 and nobody is listening. With Pip's Puzzle Bridge and Tilly's Listening Stone, they learn to take turns and find a fair plan everyone loves.", pages: 41, free: false, color: "#9C6644" },
+        { n: 5, title: "The Great Choice Challenge", subtitle: "Think Before You Leap!", badge: "THE THOUGHTFUL CHOOSER \u2014 I can pause, think, and choose!", character: "Theo", summary: "Theo finds a map promising a shortcut to hidden treasure, but his feet run before his thoughts catch up. With Tilly's Stop-Think-Choose steps, he learns to pause, think about what might happen, and choose wisely.", pages: 41, free: false, color: "#5F7A7A" },
+        { n: 6, title: "The Calm-Down Adventure", subtitle: "Tilly's Secret to a Peaceful Pause", badge: "THE CALM EXPLORER \u2014 I can find a helpful way to pause!", character: "Tilly", summary: "Market Day is the busiest day in Brightwood, and every friend feels overwhelmed in a different way. Tilly takes them to the Quiet Cove to try calm tools \u2014 breathing, drawing, counting, quiet time \u2014 and they learn different tools work for different people.", pages: 42, free: false, color: "#687C5E" }
       ];
       /* ---------------- Little Hearts Big Feelings library ----------------
          Dana's toddler series, ages 2–4. Same shape as Bright Minds:
@@ -1012,11 +1102,11 @@
          entries deliberately have no badge field. */
       var LITTLE_HEARTS_BOOKS = [
         { n: 1, series: "little-hearts", builtinId: "littlehearts-1", title: "Sharing is Caring", pages: 31, free: true, color: "#C97B84" },
-        { n: 2, series: "little-hearts", title: "Taking Turns", summary: "Kai loves the slide and wants one more turn, while Emma waits patiently by the side. When Kai notices Emma waiting, he lets her go first \u2014 and they discover that taking turns makes playtime fun for everyone.", pages: 31, free: false, color: "#5F8CA8" },
-        { n: 3, series: "little-hearts", title: "Saying Please and Thank You", summary: "Sofia is learning two magic words: please and thank you. From snack time to blocks, her teddy, and drawing, she uses her kind words all day long \u2014 and they brighten everyone\u2019s day.", pages: 31, free: false, color: "#D9A441" },
-        { n: 4, series: "little-hearts", title: "Big Feelings", summary: "Noah feels happy playing with his red truck \u2014 until his tower crashes down, his ice cream drops, and thunder goes boom. With a slow breath and a big warm hug, Noah learns that big feelings come and go, and that it\u2019s okay to feel them all.", pages: 31, free: false, color: "#7D9B5E" },
-        { n: 5, series: "little-hearts", title: "Making Friends", summary: "Zoe sees a boy sitting all alone at the park and walks over to say hello. They build blocks, take turns on the swing, and share a snack \u2014 and Zoe and Caleb are friends now.", pages: 31, free: false, color: "#8E7CC3" },
-        { n: 6, series: "little-hearts", title: "Gentle Hands", summary: "Eli\u2019s hands can hug, pat, help, and hold \u2014 gently. When Sofia feels sad, Eli asks if she\u2019d like a hug and respects her choice, because gentle hands are kind hands, all day long.", pages: 32, free: false, color: "#4E9A8B" }
+        { n: 2, series: "little-hearts", title: "Taking Turns", character: "Kai", summary: "Kai loves the slide and wants one more turn, while Emma waits patiently by the side. When Kai notices Emma waiting, he lets her go first \u2014 and they discover that taking turns makes playtime fun for everyone.", pages: 31, free: false, color: "#5F8CA8" },
+        { n: 3, series: "little-hearts", title: "Saying Please and Thank You", character: "Lily", summary: "Sofia is learning two magic words: please and thank you. From snack time to blocks, her teddy, and drawing, she uses her kind words all day long \u2014 and they brighten everyone\u2019s day.", pages: 31, free: false, color: "#D9A441" },
+        { n: 4, series: "little-hearts", title: "Big Feelings", character: "Noah", summary: "Noah feels happy playing with his red truck \u2014 until his tower crashes down, his ice cream drops, and thunder goes boom. With a slow breath and a big warm hug, Noah learns that big feelings come and go, and that it\u2019s okay to feel them all.", pages: 31, free: false, color: "#7D9B5E" },
+        { n: 5, series: "little-hearts", title: "Making Friends", character: "Zoe", summary: "Zoe sees a boy sitting all alone at the park and walks over to say hello. They build blocks, take turns on the swing, and share a snack \u2014 and Zoe and Caleb are friends now.", pages: 31, free: false, color: "#8E7CC3" },
+        { n: 6, series: "little-hearts", title: "Gentle Hands", character: "Eli", summary: "Eli\u2019s hands can hug, pat, help, and hold \u2014 gently. When Sofia feels sad, Eli asks if she\u2019d like a hug and respects her choice, because gentle hands are kind hands, all day long.", pages: 32, free: false, color: "#4E9A8B" }
       ];
       var BUILTIN_PROGRESS_KEY = "storybook-builtin-progress";
       function builtinLastPage(id) {
@@ -1150,6 +1240,144 @@
         panel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
       }
       $("lockedClose").addEventListener("click", function () { $("lockedPanel").hidden = true; });
+
+      /* ---------------- Locked-book popup ----------------
+         Tapping a locked book opens this popup first: a portrait of
+         the character who stars in the book, the book's summary, and
+         — in Adult mode — a button through to the buy screen above
+         (which is unchanged). In Kids mode the popup only asks the
+         child to fetch a grown-up; no prices appear. Book 1 of each
+         series is free, so it never lands here. The portraits are
+         small hand-drawn SVG faces in one flat storybook style;
+         Pip is the fox and Tilly the turtle from Brightwood, the
+         rest are the children themselves. */
+      function sparkleStr() {
+        return '<path d="M0-8 L2-2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2-2 Z" transform="translate(23 25)" fill="#FFFFFF" opacity="0.9"/>'
+          + '<path d="M0-8 L2-2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2-2 Z" transform="translate(98 30) scale(0.65)" fill="#FFD964" opacity="0.95"/>'
+          + '<path d="M0-8 L2-2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2-2 Z" transform="translate(100 88) scale(0.5)" fill="#FFFFFF" opacity="0.7"/>';
+      }
+      function kidPortrait(o) {
+        var s = '<svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">';
+        s += '<circle cx="60" cy="60" r="57" fill="' + o.bg + '"/>' + sparkleStr();
+        if (o.style === "afro") {
+          s += '<circle cx="60" cy="38" r="24" fill="' + o.hair + '"/><circle cx="39" cy="36" r="10" fill="' + o.hair + '"/><circle cx="81" cy="36" r="10" fill="' + o.hair + '"/><circle cx="60" cy="19" r="11" fill="' + o.hair + '"/>';
+        }
+        if (o.style === "pigtails") {
+          s += '<circle cx="28" cy="64" r="10.5" fill="' + o.hair + '"/><circle cx="92" cy="64" r="10.5" fill="' + o.hair + '"/>';
+        }
+        s += '<path d="M22 120 C22 99 39 90 60 90 C81 90 98 99 98 120 Z" fill="' + o.shirt + '"/>';
+        s += '<path d="M47 91.5 Q60 100 73 91.5 L73 96.5 Q60 104 47 96.5 Z" fill="#FFFDF6" opacity="0.92"/>';
+        s += '<rect x="53" y="79" width="14" height="15" rx="5" fill="' + o.skin + '"/>';
+        s += '<circle cx="33.5" cy="58" r="5.5" fill="' + o.skin + '"/><circle cx="86.5" cy="58" r="5.5" fill="' + o.skin + '"/>';
+        s += '<circle cx="60" cy="57" r="27" fill="' + o.skin + '"/>';
+        if (o.style === "puffs") {
+          s += '<circle cx="31" cy="30" r="12" fill="' + o.hair + '"/><circle cx="89" cy="30" r="12" fill="' + o.hair + '"/>';
+          s += '<path d="M35 47 A27 27 0 0 1 85 47 Z" fill="' + o.hair + '"/>';
+          s += '<circle cx="39" cy="41" r="3.6" fill="#E9B44C"/><circle cx="81" cy="41" r="3.6" fill="#E9B44C"/>';
+        } else if (o.style !== "afro") {
+          s += '<path d="M35 47 A27 27 0 0 1 85 47 Z" fill="' + o.hair + '"/>';
+        }
+        if (o.style === "curls") {
+          s += '<circle cx="37" cy="41" r="7" fill="' + o.hair + '"/><circle cx="46" cy="32" r="8" fill="' + o.hair + '"/><circle cx="57" cy="28.5" r="8.5" fill="' + o.hair + '"/><circle cx="68" cy="28.5" r="8.5" fill="' + o.hair + '"/><circle cx="78" cy="33" r="8" fill="' + o.hair + '"/><circle cx="84" cy="42" r="6.5" fill="' + o.hair + '"/>';
+        }
+        if (o.style === "sweep") {
+          s += '<ellipse cx="46" cy="44" rx="15" ry="6.5" transform="rotate(-14 46 44)" fill="' + o.hair + '"/>';
+        }
+        if (o.style === "pigtails") {
+          s += '<circle cx="33" cy="47" r="4" fill="#DB2777"/><circle cx="87" cy="47" r="4" fill="#DB2777"/>';
+        }
+        s += '<circle cx="50" cy="59" r="3" fill="#33241A"/><circle cx="70" cy="59" r="3" fill="#33241A"/>';
+        s += '<circle cx="51.2" cy="57.8" r="1.05" fill="#FFFFFF"/><circle cx="71.2" cy="57.8" r="1.05" fill="#FFFFFF"/>';
+        s += '<ellipse cx="42" cy="66" rx="4.5" ry="3" fill="#F0967E" opacity="0.5"/><ellipse cx="78" cy="66" rx="4.5" ry="3" fill="#F0967E" opacity="0.5"/>';
+        s += '<path d="M51 69 Q60 76.5 69 69" fill="none" stroke="#402A18" stroke-width="2.6" stroke-linecap="round"/>';
+        s += '</svg>';
+        return s;
+      }
+      var PIP_ART = '<svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">'
+        + '<circle cx="60" cy="60" r="57" fill="#FFE9D2"/>' + sparkleStr()
+        + '<path d="M27 44 L39 10 L58 34 Z" fill="#E8862E"/><path d="M33.5 37 L40 20.5 L50.5 31.5 Z" fill="#F9CD9B"/>'
+        + '<path d="M93 44 L81 10 L62 34 Z" fill="#E8862E"/><path d="M86.5 37 L80 20.5 L69.5 31.5 Z" fill="#F9CD9B"/>'
+        + '<path d="M31 120 C35 105 47 99 60 99 C73 99 85 105 89 120 Z" fill="#F49D4B"/>'
+        + '<ellipse cx="60" cy="64" rx="31" ry="27" fill="#E8862E"/>'
+        + '<path d="M50 39 Q60 31 70 39 Q60 35.5 50 39 Z" fill="#D97624"/>'
+        + '<ellipse cx="36" cy="73" rx="5.5" ry="9.5" fill="#FBE3C2" opacity="0.85"/>'
+        + '<ellipse cx="84" cy="73" rx="5.5" ry="9.5" fill="#FBE3C2" opacity="0.85"/>'
+        + '<ellipse cx="60" cy="77" rx="17" ry="12" fill="#FFF6E8"/>'
+        + '<ellipse cx="60" cy="70.5" rx="5.5" ry="4" fill="#43302B"/>'
+        + '<path d="M60 74.5 L60 78 M60 78 Q54 83 48.5 79.5 M60 78 Q66 83 71.5 79.5" fill="none" stroke="#43302B" stroke-width="2.2" stroke-linecap="round"/>'
+        + '<circle cx="45" cy="58" r="3.2" fill="#33241A"/><circle cx="75" cy="58" r="3.2" fill="#33241A"/>'
+        + '<circle cx="46.2" cy="56.8" r="1.1" fill="#FFFFFF"/><circle cx="76.2" cy="56.8" r="1.1" fill="#FFFFFF"/>'
+        + '<ellipse cx="39" cy="67" rx="4.2" ry="2.8" fill="#F0967E" opacity="0.45"/><ellipse cx="81" cy="67" rx="4.2" ry="2.8" fill="#F0967E" opacity="0.45"/>'
+        + '</svg>';
+      var TILLY_ART = '<svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">'
+        + '<circle cx="60" cy="60" r="57" fill="#DFF2DC"/>' + sparkleStr()
+        + '<path d="M22 120 C22 100 40 91 60 91 C80 91 98 100 98 120 Z" fill="#5B8C4E"/>'
+        + '<path d="M43 120 C43 107 51 101 60 101 C69 101 77 107 77 120 Z" fill="#E9EFC2"/>'
+        + '<rect x="53" y="79" width="14" height="15" rx="5" fill="#79B473"/>'
+        + '<circle cx="60" cy="57" r="26" fill="#79B473"/>'
+        + '<path d="M36 47 A26 26 0 0 1 84 47 Z" fill="#4E7A3A"/>'
+        + '<circle cx="51" cy="37" r="3.2" fill="#3C612C"/><circle cx="65" cy="33.5" r="2.7" fill="#3C612C"/><circle cx="73" cy="40" r="2.3" fill="#3C612C"/>'
+        + '<g fill="#F472B6"><circle cx="76" cy="35.6" r="3.4"/><circle cx="80.2" cy="38.6" r="3.4"/><circle cx="78.6" cy="43.6" r="3.4"/><circle cx="73.4" cy="43.6" r="3.4"/><circle cx="71.8" cy="38.6" r="3.4"/></g><circle cx="76" cy="40" r="2.3" fill="#FFD964"/>'
+        + '<circle cx="38.5" cy="63" r="3" fill="#5E9C58"/><circle cx="81.5" cy="63" r="3" fill="#5E9C58"/>'
+        + '<ellipse cx="60" cy="69" rx="13" ry="9" fill="#CDE3B0" opacity="0.85"/>'
+        + '<circle cx="50" cy="57" r="3" fill="#33241A"/><circle cx="70" cy="57" r="3" fill="#33241A"/>'
+        + '<circle cx="51.2" cy="55.8" r="1.05" fill="#FFFFFF"/><circle cx="71.2" cy="55.8" r="1.05" fill="#FFFFFF"/>'
+        + '<ellipse cx="43" cy="65" rx="4.2" ry="2.8" fill="#F0967E" opacity="0.5"/><ellipse cx="77" cy="65" rx="4.2" ry="2.8" fill="#F0967E" opacity="0.5"/>'
+        + '<path d="M52 68.5 Q60 75 68 68.5" fill="none" stroke="#3F6128" stroke-width="2.6" stroke-linecap="round"/>'
+        + '</svg>';
+      var CHARACTER_ART = {
+        "Miles": kidPortrait({ skin: "#9C6644", hair: "#2E211A", style: "curls", shirt: "#0F766E", bg: "#FDEBD2" }),
+        "Nia": kidPortrait({ skin: "#6F4322", hair: "#1E150F", style: "puffs", shirt: "#DB2777", bg: "#FDE7F1" }),
+        "Pip": PIP_ART,
+        "Theo": kidPortrait({ skin: "#F2C297", hair: "#C08552", style: "sweep", shirt: "#3E6FB0", bg: "#DFEDFC" }),
+        "Tilly": TILLY_ART,
+        "Kai": kidPortrait({ skin: "#C68642", hair: "#26221F", style: "short", shirt: "#E4572E", bg: "#FFE7D6" }),
+        "Lily": kidPortrait({ skin: "#FFDFC4", hair: "#7A4A21", style: "pigtails", shirt: "#DB2777", bg: "#FDE9F3" }),
+        "Noah": kidPortrait({ skin: "#B07B4F", hair: "#33241A", style: "short", shirt: "#E9B44C", bg: "#FFF3C9" }),
+        "Zoe": kidPortrait({ skin: "#8D5524", hair: "#241A12", style: "afro", shirt: "#7C3AED", bg: "#EAE3FD" }),
+        "Eli": kidPortrait({ skin: "#F7CBA9", hair: "#B5533C", style: "short", shirt: "#4E9A8B", bg: "#DFF5EE" })
+      };
+      var popupBook = null; // the locked book the popup is showing
+      function showBookPopup(lb) {
+        popupBook = lb;
+        var isLH = lb.series === "little-hearts";
+        var kids = appMode === "kids";
+        $("bookPopupBand").style.backgroundColor = lb.color;
+        $("bookPopupPortrait").innerHTML = CHARACTER_ART[lb.character] || "";
+        $("bookPopupMeet").textContent = lb.character ? "Meet " + lb.character + "!" : "";
+        $("bookPopupMeet").hidden = !lb.character;
+        $("bookPopupTitle").textContent = lb.title;
+        $("bookPopupSub").textContent = isLH
+          ? "Book " + lb.n + " of Little Hearts Big Feelings \u00B7 Ages 2\u20134"
+          : "Book " + lb.n + " of D.I.M. Bright Minds \u00B7 " + lb.subtitle;
+        /* Little Hearts has no badge wording — leave the badge line out entirely. */
+        $("bookPopupBadgeRow").hidden = isLH;
+        $("bookPopupBadge").textContent = isLH ? "" : "\u2605 " + lb.badge;
+        $("bookPopupSummary").textContent = lb.summary || "";
+        $("bookPopupAdultFoot").hidden = kids;
+        $("bookPopupKidsFoot").hidden = !kids;
+        $("bookPopupOverlay").hidden = false;
+        var first = kids ? $("bookPopupOk") : $("bookPopupBuy");
+        setTimeout(function () { first.focus(); }, 30);
+      }
+      function closeBookPopup() {
+        $("bookPopupOverlay").hidden = true;
+        popupBook = null;
+      }
+      $("bookPopupClose").addEventListener("click", closeBookPopup);
+      $("bookPopupLater").addEventListener("click", closeBookPopup);
+      $("bookPopupOk").addEventListener("click", closeBookPopup);
+      $("bookPopupBuy").addEventListener("click", function () {
+        var lb = popupBook;
+        closeBookPopup();
+        if (lb) showLockedPanel(lb);
+      });
+      $("bookPopupOverlay").addEventListener("click", function (e) {
+        if (e.target === $("bookPopupOverlay")) closeBookPopup();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !$("bookPopupOverlay").hidden) closeBookPopup();
+      });
       /* The buy buttons and the access-code box talk to the payment gate
          (see the "Payment gate" section below): buying sends the reader to
          PayPal and back; a code is checked, marked used in Firestore, then
@@ -1859,7 +2087,7 @@
               noPull: true,
               hint: "\u201C" + lb.title + "\u201D \u2014 " + lb.subtitle + " (locked \u2014 subscribe to unlock)",
               kidsToggle: bmVis,
-              open: function () { showLockedPanel(lb); }
+              open: function () { showBookPopup(lb); }
             }));
           }
         });
@@ -1909,7 +2137,7 @@
                 noPull: true,
                 hint: "\u201C" + lb.title + "\u201D \u2014 Little Hearts Big Feelings, ages 2\u20134 (locked \u2014 subscribe to unlock)",
                 kidsToggle: lhVis,
-                open: function () { showLockedPanel(lb); }
+                open: function () { showBookPopup(lb); }
               }));
             }
           });
@@ -3243,6 +3471,7 @@
            wrong half of itself — close it and let the next tap reopen it
            in the new mode's shape. */
         $("lockedPanel").hidden = true;
+        $("bookPopupOverlay").hidden = true;
       }
       function enterAdultMode() {
         setLeftInKidsMode(false);
