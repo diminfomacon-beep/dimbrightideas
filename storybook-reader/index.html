@@ -2766,8 +2766,26 @@
       function speakCurrent(autoContinue) {
         if (!synth) { setNarrateMsg("Sorry — this device has no reading voice built in."); return; }
         var pages = visiblePages();
-        var parts = pages.map(pageText).filter(function (t) { return t; });
+        /* Library books (Bright Minds and Little Hearts — their reading
+           records carry a builtinId) have their copyright page as page 2.
+           It still shows on screen like any other page, but Read to me
+           never reads it aloud: its words are left out of the narration
+           here, and when it is the only page on screen (single-page
+           view) narration quietly moves on to the next page instead of
+           stopping. Uploaded books and the sample story have no
+           builtinId, so their page 2 is read exactly as before — it may
+           be a real story page there. */
+        var isLibrary = !!(current && current.record && current.record.builtinId);
+        var speakable = isLibrary ? pages.filter(function (p) { return p !== 2; }) : pages;
+        var parts = speakable.map(pageText).filter(function (t) { return t; });
         if (!parts.length) {
+          if (speakable.length < pages.length && current && current.start + stepSize() <= current.numPages) {
+            turn("next").then(function (moved) {
+              if (moved) setTimeout(function () { speakCurrent(autoContinue); }, 300);
+              else { narrationActive = false; $("playLabel").textContent = "Read to me"; }
+            });
+            return;
+          }
           setNarrateMsg("These pages have no words yet. Tap “Words for these pages” to add them, and I will read yours.");
           narrationActive = false;
           $("playLabel").textContent = "Read to me";
