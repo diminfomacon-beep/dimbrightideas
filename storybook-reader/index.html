@@ -712,6 +712,189 @@
         flex:none; background:var(--accent-soft); color:var(--accent-dark);
         border-radius:999px; padding:3px 9px; font-size:0.78rem; font-weight:800; white-space:nowrap;
       }
+      .act-play {
+        flex:none; display:inline-flex; align-items:center; gap:4px;
+        background:linear-gradient(135deg, var(--accent) 0%, var(--accent-pink) 130%); color:#FFFFFF;
+        border-radius:999px; padding:3px 10px; font-size:0.78rem; font-weight:800; white-space:nowrap;
+      }
+      .act-play svg { width:11px; height:11px; }
+      /* Book activity player: the Brightwood activities remade as
+         games played right here in the Play Nook. One shared stage —
+         title, where it's from, one-line how-to, the game itself, a
+         friendly status line, and a "You did it!" card at the end. */
+      .play-title { font-family:"Baloo 2",sans-serif; font-size:1.45rem; line-height:1.15; margin:14px 0 2px; }
+      .play-from { font-weight:800; color:var(--ink-soft); margin:0 0 4px; font-size:0.92rem; }
+      .play-how { font-weight:700; line-height:1.5; margin:0 0 16px; max-width:560px; }
+      .play-status { text-align:center; font-weight:800; color:var(--accent-dark); min-height:1.4em; margin:14px 0 0; }
+      .play-done {
+        text-align:center; margin-top:18px; padding:22px 18px 20px;
+        background:#FFF6DE; border:2px solid #E6C87A; border-radius:20px;
+      }
+      @media (prefers-color-scheme: dark){ .play-done{ background:#3A3220; border-color:#7A6530; } }
+      .play-done-star { font-size:2.4rem; line-height:1; color:#C99700; margin:0; }
+      @media (prefers-color-scheme: dark){ .play-done-star{ color:#FFD968; } }
+      .play-done-title { font-family:"Baloo 2",sans-serif; font-size:1.6rem; margin:6px 0 4px; }
+      .play-done-text { font-weight:700; line-height:1.5; margin:0 auto 14px; max-width:480px; }
+      .play-done-actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+      /* Shared game pieces */
+      .play-q { font-family:"Baloo 2",sans-serif; font-weight:700; font-size:1.18rem; line-height:1.35; text-align:center; margin:0 auto 14px; max-width:520px; }
+      .play-progress { text-align:center; font-weight:800; color:var(--ink-soft); margin:0 0 6px; font-size:0.9rem; }
+      .play-opts { display:flex; flex-direction:column; gap:10px; max-width:520px; margin:0 auto; }
+      .play-opt {
+        min-height:52px; padding:10px 18px; border-radius:16px; cursor:pointer;
+        border:2px solid var(--line); background:var(--bg); color:var(--ink);
+        font-weight:800; font-size:1rem; line-height:1.3; text-align:center;
+      }
+      .play-opt:active { transform:scale(0.98); }
+      .play-opt.is-right { background:#E4F3E2; border-color:#57A773; color:#1F5C33; }
+      .play-opt.is-wrong { background:#FDECEA; border-color:#D96A5F; color:#8C2F24; }
+      .play-opt.is-picked { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-dark); }
+      @media (prefers-color-scheme: dark){
+        .play-opt.is-right{ background:#22392A; border-color:#57A773; color:#B9E4C4; }
+        .play-opt.is-wrong{ background:#422723; border-color:#D96A5F; color:#F3B7AE; }
+      }
+      @media (prefers-reduced-motion: reduce){ .play-opt:active{ transform:none; } }
+      .play-face-big { width:132px; height:132px; margin:0 auto 12px; }
+      .play-face-big svg { width:100%; height:100%; }
+      .play-actions { text-align:center; margin-top:14px; }
+      /* Sentence builders and pick-a-card games */
+      .sent-row { max-width:560px; margin:0 auto 16px; }
+      .sent-start { font-weight:800; line-height:1.4; margin:0 0 8px; }
+      .sent-blank { color:var(--accent-dark); }
+      .chip-row { display:flex; flex-wrap:wrap; gap:8px; }
+      .play-chip {
+        min-height:44px; padding:8px 14px; border-radius:999px; cursor:pointer;
+        border:2px solid var(--line); background:var(--bg); color:var(--ink);
+        font-weight:800; font-size:0.94rem; line-height:1.25; text-align:left;
+      }
+      .play-chip[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-dark); }
+      .pick-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; max-width:560px; margin:0 auto; }
+      .pick-card {
+        min-height:74px; padding:12px 10px; border-radius:16px; cursor:pointer;
+        border:2px solid var(--line); background:var(--bg); color:var(--ink);
+        font-weight:800; font-size:0.98rem; line-height:1.3;
+        display:flex; align-items:center; justify-content:center; text-align:center;
+      }
+      .pick-card[aria-pressed="true"] { background:#FFF6DE; border-color:#E6C87A; color:#6B5312; box-shadow:inset 0 0 0 2px #E6C87A; }
+      @media (prefers-color-scheme: dark){ .pick-card[aria-pressed="true"]{ background:#3A3220; color:#F2D492; } }
+      .pick-count { text-align:center; font-weight:800; color:var(--ink-soft); margin:0 0 12px; }
+      /* Checklist steps (Listening Detective) */
+      .step-list { display:flex; flex-direction:column; gap:10px; max-width:520px; margin:0 auto; }
+      .step-row {
+        display:flex; align-items:center; gap:12px; text-align:left; width:100%;
+        min-height:56px; padding:10px 14px; border-radius:16px; cursor:pointer;
+        border:2px solid var(--line); background:var(--bg); color:var(--ink);
+        font-weight:800; font-size:1rem; line-height:1.3;
+      }
+      .step-box {
+        flex:none; width:30px; height:30px; border-radius:9px;
+        border:2.5px solid var(--accent); color:transparent;
+        display:inline-flex; align-items:center; justify-content:center;
+      }
+      .step-box svg { width:19px; height:19px; }
+      .step-row[aria-pressed="true"] .step-box { background:var(--accent); color:#FFFFFF; }
+      .step-row[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent); }
+      /* Order-the-steps game */
+      .order-stage { display:flex; flex-direction:column; gap:8px; max-width:520px; margin:0 auto 16px; }
+      .order-slot {
+        min-height:50px; border-radius:14px; padding:8px 14px;
+        border:2px dashed var(--line); color:var(--ink-soft);
+        display:flex; align-items:center; gap:10px; font-weight:800;
+      }
+      .order-slot.is-filled { border-style:solid; border-color:#57A773; background:#E4F3E2; color:#1F5C33; }
+      @media (prefers-color-scheme: dark){ .order-slot.is-filled{ background:#22392A; color:#B9E4C4; } }
+      .order-num { flex:none; width:26px; height:26px; border-radius:50%; background:var(--accent-soft); color:var(--accent-dark); display:inline-flex; align-items:center; justify-content:center; font-size:0.9rem; }
+      .order-slot.is-filled .order-num { background:#57A773; color:#FFFFFF; }
+      .order-small { display:block; font-size:0.84rem; font-weight:700; opacity:0.85; }
+      /* Sorting piles */
+      .sort-card-spot { max-width:520px; margin:0 auto 14px; min-height:76px; display:flex; justify-content:center; }
+      .sort-card {
+        max-width:440px; width:100%; padding:14px 16px; border-radius:16px;
+        border:2.5px solid var(--accent); background:var(--accent-soft); color:var(--accent-dark);
+        font-weight:800; font-size:1.05rem; line-height:1.35; text-align:center;
+      }
+      .sort-piles { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:560px; margin:0 auto; }
+      @media (max-width:520px){ .sort-piles{ grid-template-columns:1fr; } }
+      .sort-pile {
+        min-height:88px; padding:10px; border-radius:16px; cursor:pointer;
+        border:2.5px dashed var(--line); background:var(--bg); color:var(--ink);
+        font-weight:800; font-size:0.98rem; line-height:1.3;
+        display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:6px;
+      }
+      .sort-pile-count { font-size:0.8rem; color:var(--ink-soft); font-weight:800; }
+      .sort-pile.is-right { border-style:solid; border-color:#57A773; background:#E4F3E2; }
+      .sort-pile.is-wrong { border-style:solid; border-color:#D96A5F; background:#FDECEA; }
+      @media (prefers-color-scheme: dark){
+        .sort-pile.is-right{ background:#22392A; } .sort-pile.is-wrong{ background:#422723; }
+      }
+      /* Colour-your-feelings flowers */
+      .color-palette { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:0 auto 16px; max-width:520px; }
+      .color-swatch { width:46px; height:46px; border-radius:50%; border:3px solid var(--line); cursor:pointer; padding:0; }
+      .color-swatch[aria-pressed="true"] { border-color:var(--ink); transform:scale(1.12); }
+      @media (prefers-reduced-motion: reduce){ .color-swatch[aria-pressed="true"]{ transform:none; } }
+      .flower-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; max-width:520px; margin:0 auto; }
+      @media (max-width:480px){ .flower-grid{ grid-template-columns:repeat(2,1fr); } }
+      .flower-btn { background:none; border:0; padding:4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; }
+      .flower-btn svg { width:84px; height:84px; }
+      .flower-btn > span { font-weight:800; font-size:0.92rem; color:var(--ink); line-height:1.2; }
+      .flower-btn.is-next svg { filter:drop-shadow(0 0 6px rgba(201,151,0,0.75)); }
+      /* Drawing pad */
+      .draw-frame { position:relative; max-width:520px; margin:0 auto; border:3px solid var(--line); border-radius:18px; overflow:hidden; background:#FFFFFF; }
+      .draw-frame canvas { display:block; width:100%; height:320px; touch-action:none; cursor:crosshair; }
+      .draw-outline { position:absolute; inset:0; pointer-events:none; display:flex; align-items:center; justify-content:center; }
+      .draw-outline svg { width:78%; height:88%; opacity:0.4; }
+      /* Body map */
+      .body-stage { position:relative; width:230px; height:340px; margin:0 auto; }
+      .body-art { position:absolute; inset:0; }
+      .body-art svg { width:100%; height:100%; }
+      .body-zone {
+        position:absolute; transform:translate(-50%,-50%); min-width:52px; min-height:40px;
+        border-radius:999px; border:2.5px dashed var(--accent); background:color-mix(in srgb, var(--bg) 72%, transparent);
+        color:var(--accent-dark); font-weight:800; font-size:0.82rem; cursor:pointer; padding:4px 8px; line-height:1.1;
+      }
+      .body-zone.is-done { border-style:solid; background:#FFF3C4; border-color:#E6C87A; color:#6B5312; }
+      @media (prefers-color-scheme: dark){ .body-zone.is-done{ background:#3A3220; color:#F2D492; } }
+      .body-word { text-align:center; font-weight:800; margin:10px 0 8px; min-height:1.3em; }
+      /* Hidden-treasure hunt */
+      .hunt-scene {
+        position:relative; max-width:560px; margin:0 auto; border-radius:20px; overflow:hidden;
+        border:3px solid var(--line); aspect-ratio:4/3;
+      }
+      .hunt-decor { position:absolute; inset:0; }
+      .hunt-decor svg { width:100%; height:100%; display:block; }
+      .hunt-item {
+        position:absolute; transform:translate(-50%,-50%); width:52px; height:52px;
+        background:none; border:0; padding:2px; cursor:pointer;
+      }
+      .hunt-item svg { width:100%; height:100%; filter:drop-shadow(0 2px 3px rgba(40,24,8,0.35)); }
+      .hunt-item.is-found { opacity:0.28; pointer-events:none; }
+      .hunt-item.is-hint svg { animation:huntPulse 0.7s ease-in-out 3; }
+      @keyframes huntPulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.35); } }
+      @media (prefers-reduced-motion: reduce){ .hunt-item.is-hint svg{ animation:none; } }
+      .hunt-list { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; max-width:560px; margin-left:auto; margin-right:auto; }
+      .hunt-chip {
+        border:2px solid var(--line); background:var(--panel); border-radius:999px;
+        padding:5px 12px; font-weight:800; font-size:0.9rem;
+        display:inline-flex; align-items:center; gap:6px;
+      }
+      .hunt-chip svg { width:20px; height:20px; }
+      .hunt-chip.is-found { background:#FFF6DE; border-color:#E6C87A; color:#6B5312; text-decoration:line-through; }
+      @media (prefers-color-scheme: dark){ .hunt-chip.is-found{ background:#3A3220; color:#F2D492; border-color:#7A6530; } }
+      /* Decision-path maze */
+      .maze-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; max-width:420px; margin:0 auto; }
+      .maze-cell {
+        aspect-ratio:1/1; border-radius:9px; padding:0; border:2px solid transparent;
+        display:flex; align-items:center; justify-content:center;
+        font-family:"Baloo 2",sans-serif; font-weight:700; font-size:clamp(0.7rem,3vw,0.95rem); line-height:1;
+      }
+      .maze-cell.is-wall { background:#5F8A4C; border-color:#4C7040; }
+      .maze-cell.is-path { background:#F3E3BC; }
+      @media (prefers-color-scheme: dark){ .maze-cell.is-path{ background:#4A3F28; } .maze-cell.is-wall{ background:#37512C; border-color:#2C4224; } }
+      .maze-cell.is-next { border-color:var(--accent); cursor:pointer; animation:huntPulse 1s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce){ .maze-cell.is-next{ animation:none; } }
+      .maze-cell.is-hero { background:#FFF3C4; border-color:#E6C87A; }
+      .maze-cell svg { width:72%; height:72%; }
+      .maze-legend { text-align:center; font-weight:800; color:var(--ink-soft); margin:10px 0 0; font-size:0.9rem; }
       /* Memory match: six feeling-face pairs, twelve big cards */
       .memory-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; max-width:520px; margin:0 auto; }
       @media (max-width:480px){ .memory-grid{ grid-template-columns:repeat(3,1fr); } }
@@ -1360,7 +1543,7 @@
 
         <div class="section-card" id="riddlesCard" aria-labelledby="riddlesTitle">
           <h2 id="riddlesTitle">Kids Play Nook</h2>
-          <p class="lead" id="playNookLead">Four little games to play together, all from the stories: match the feeling faces, hunt for hidden words, unscramble book words, or puzzle over a riddle &mdash; plus every activity from the Brightwood books, all in one place.</p>
+          <p class="lead" id="playNookLead">Four little games to play together, all from the stories: match the feeling faces, hunt for hidden words, unscramble book words, or puzzle over a riddle &mdash; plus the hands-on activities from the Brightwood books, remade to play right here.</p>
           <div id="adultNookSoon" class="nook-soon" hidden>
             <div class="nook-soon-sign" role="status">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
@@ -1444,10 +1627,32 @@
           <div id="activitiesPanel" role="tabpanel" aria-labelledby="tabActivities" hidden>
             <div class="host-row">
               <img src="data:image/png;base64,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" alt="" />
-              <p><strong>Wren</strong> keeps the book activities &mdash; every activity page from the Brightwood books, gathered here so you can jump straight to your favourites!</p>
+              <p><strong>Wren</strong> keeps the book activities &mdash; the hands-on activities from the Brightwood books, remade so you can play them right here on the screen!</p>
             </div>
-            <p class="act-intro">Tap an activity and the book opens right at that page. The books are numbered just like on the shelf, so you can always find the one you want.</p>
-            <div id="activitiesList"></div>
+            <div id="activitiesHome">
+              <p class="act-intro">Tap an activity to play it right here in the Play Nook &mdash; match the feelings, make choices, hunt for hidden treasures, and more. The books are numbered just like on the shelf, so you can always find the one you want.</p>
+              <div id="activitiesList"></div>
+            </div>
+            <div id="activityPlayer" hidden>
+              <button id="playBackBtn" class="btn btn-ghost btn-small" type="button">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                All activities
+              </button>
+              <h3 class="play-title" id="playTitle"></h3>
+              <p class="play-from" id="playFrom"></p>
+              <p class="play-how" id="playHow"></p>
+              <div id="playBody"></div>
+              <p class="play-status" id="playStatus" role="status"></p>
+              <div class="play-done" id="playDone" hidden>
+                <p class="play-done-star" aria-hidden="true">&#9733;</p>
+                <p class="play-done-title">You did it!</p>
+                <p class="play-done-text" id="playDoneText"></p>
+                <div class="play-done-actions">
+                  <button id="playAgainBtn" class="btn btn-primary" type="button">Play again</button>
+                  <button id="playMoreBtn" class="btn btn-ghost" type="button">More activities</button>
+                </div>
+              </div>
+            </div>
           </div>
           </div>
         </div>
@@ -1931,14 +2136,19 @@
       ];
       /* ---------------- Book activities (Play Nook) ----------------
          Every Brightwood book carries activity pages inside the story.
-         The Play Nook gathers them under one button per series —
-         "The Brightwood Explorers activities" — so a child can jump
-         straight to an activity without hunting through the book.
-         Page numbers are the book's own page numbers (the cover is
-         page 1), the same numbers the reader opens at. p2 marks an
-         activity that runs over two facing pages (the hidden-object
-         hunts). When a future series adds activities, it gets its own
-         map like this one and its own button in the Play Nook. */
+         The Play Nook gathers the hands-on ones under one button per
+         series — "The Brightwood Explorers activities" — and remakes
+         each one as a game the child plays right here on the screen
+         (see PLAY_ACTIVITIES below): matching, choosing, sorting,
+         colouring, drawing, and hidden-treasure hunts. The pages that
+         only give instructions — the breathing pages — are left out,
+         as Dana asked; they stay in the books themselves. Page
+         numbers are the book's own page numbers (the cover is page 1)
+         and are kept only so each remake stays tied to its page in
+         the book; p2 marks the hidden-object hunts, which run over
+         two facing pages in the book. When a future series adds
+         activities, it gets its own map like this one and its own
+         button in the Play Nook. */
       var BOOK_ACTIVITIES = {
         1: [
           { p: 10, name: "Match the Feeling" },
@@ -1947,7 +2157,6 @@
           { p: 17, name: "Let\u2019s Talk About Your Feelings!" },
           { p: 22, name: "Help Miles Make a Choice!" },
           { p: 23, name: "Your Turn, Little Explorer!" },
-          { p: 28, name: "Smell the Flower, Blow the Seeds" },
           { p: 29, name: "Build Your Own Calming Toolbox!" },
           { p: 30, p2: 31, name: "Find the Missing Colors" },
           { p: 36, name: "Now It\u2019s Your Turn!" },
@@ -1960,7 +2169,6 @@
           { p: 17, name: "Finish the Sentences!" },
           { p: 22, name: "Help Miles Make a Choice!" },
           { p: 23, name: "Your Turn, Little Explorer!" },
-          { p: 28, name: "Breathe In, Breathe Out" },
           { p: 29, name: "Build Your Own Brave Toolbox!" },
           { p: 30, p2: 31, name: "Find the Hidden Treasures" },
           { p: 36, name: "Now It\u2019s Your Turn!" },
@@ -1973,7 +2181,6 @@
           { p: 17, name: "Finish the Sentences!" },
           { p: 22, name: "Help the Detectives Make a Choice" },
           { p: 23, name: "Your Turn, Little Explorer!" },
-          { p: 28, name: "Ask a Kind Question" },
           { p: 29, name: "Kindness Mission" },
           { p: 30, p2: 31, name: "Find the Hidden Treasures" },
           { p: 36, name: "Now It\u2019s Your Turn!" },
@@ -1986,7 +2193,6 @@
           { p: 17, name: "Finish the Sentences!" },
           { p: 22, name: "Help the Friends Make a Choice" },
           { p: 23, name: "Your Turn, Little Explorer!" },
-          { p: 28, name: "Take Turns, Listen Well" },
           { p: 29, name: "Build Your Own Friendship Toolbox" },
           { p: 30, p2: 31, name: "Find the Hidden Treasures" },
           { p: 36, name: "Now It\u2019s Your Turn!" },
@@ -2012,7 +2218,6 @@
           { p: 17, name: "Draw a Peaceful Place" },
           { p: 22, name: "The Calm Experiment" },
           { p: 23, name: "Your Turn, Little Explorer!" },
-          { p: 28, name: "Breathe In, Breathe Out" },
           { p: 29, name: "Build Your Own Calm Toolbox" },
           { p: 30, p2: 31, name: "Find the Calm Treasures" },
           { p: 36, name: "Now It\u2019s Your Turn!" },
@@ -4830,25 +5035,1286 @@
       });
 
       /* Book activities — the Play Nook's fifth tab. The games above
-         stay standalone; this panel is the shelf of activity pages
-         from the books themselves (see BOOK_ACTIVITIES). Tapping an
-         activity opens its book right at that page: the free Book 1
-         and any unlocked book open in the reader, a locked book shows
-         the same book popup the shelf shows. Rebuilt with the shelf
-         (renderLibrary calls it) so Kids-mode hiding and unlocking
-         are always in step with the books on the shelf. */
-      function openBookActivity(lb, page){
-        if (lb.free) { openLibraryBook1(page); return; }
-        if (isUnlocked(lb.n)) { openPaidBook(lb, page); return; }
-        showBookPopup(lb);
+         stay standalone; this panel holds the Brightwood books' own
+         activities, remade as games the child plays right here on
+         the screen (Dana's call): matching feelings, answering
+         questions, making choices, sorting, colouring, drawing,
+         building toolboxes, and hunting for hidden treasures. The
+         books' instruction-only pages (the breathing pages) are not
+         listed — see BOOK_ACTIVITIES. Tapping an activity in a
+         locked book shows the same book popup the shelf shows.
+         Rebuilt with the shelf (renderLibrary calls it) so Kids-mode
+         hiding and unlocking are always in step with the books. */
+
+      /* Feeling faces for the remade activities — the same simple
+         drawn faces as the feelings check-in, with the extra
+         expressions the book activities need. */
+      var ACT_FACE_DOTS = '<circle cx="17" cy="20" r="2.6" fill="#3D3630"/><circle cx="31" cy="20" r="2.6" fill="#3D3630"/>';
+      var ACT_FACES = {
+        happy:      { label: "Happy",       art: ACT_FACE_DOTS + '<path d="M14 27 Q24 36 34 27" stroke="#6E4A33" stroke-width="2.6" fill="none" stroke-linecap="round"/>' },
+        calm:       { label: "Calm",        art: ACT_FACE_DOTS + '<path d="M16 28 Q24 33 32 28" stroke="#6E4A33" stroke-width="2.6" fill="none" stroke-linecap="round"/>' },
+        excited:    { label: "Excited",     art: ACT_FACE_DOTS + '<path d="M14 25 Q24 38 34 25" stroke="#6E4A33" stroke-width="2.6" fill="none" stroke-linecap="round"/>' },
+        sad:        { label: "Sad",         art: ACT_FACE_DOTS + '<path d="M14 32 Q24 24 34 32" stroke="#6E4A33" stroke-width="2.6" fill="none" stroke-linecap="round"/>' },
+        worried:    { label: "Worried",     art: ACT_FACE_DOTS + '<path d="M15 30 Q19 27 24 30 Q29 33 33 30" stroke="#6E4A33" stroke-width="2.6" fill="none" stroke-linecap="round"/>' },
+        angry:      { label: "Angry",       art: '<path d="M12 14 L21 17.5 M36 14 L27 17.5" stroke="#6E4A33" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="21" r="2.6" fill="#3D3630"/><circle cx="31" cy="21" r="2.6" fill="#3D3630"/><path d="M15 32 Q24 26 33 32" stroke="#6E4A33" stroke-width="2.6" fill="none" stroke-linecap="round"/>' },
+        proud:      { label: "Proud",       art: ACT_FACE_DOTS + '<path d="M15 26 Q24 34 33 26" stroke="#6E4A33" stroke-width="2.6" fill="none" stroke-linecap="round"/>' },
+        surprised:  { label: "Surprised",   art: '<circle cx="17" cy="19" r="3" fill="#3D3630"/><circle cx="31" cy="19" r="3" fill="#3D3630"/><circle cx="24" cy="31" r="3.6" fill="none" stroke="#6E4A33" stroke-width="2.4"/>' },
+        shy:        { label: "Shy",         art: '<path d="M13 20 Q17 17 21 20 M27 20 Q31 17 35 20" stroke="#3D3630" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M19 29 Q24 32 29 29" stroke="#6E4A33" stroke-width="2.6" fill="none" stroke-linecap="round"/>' },
+        frustrated: { label: "Frustrated",  art: '<path d="M12 15 L21 17 M36 15 L27 17" stroke="#6E4A33" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="21" r="2.6" fill="#3D3630"/><circle cx="31" cy="21" r="2.6" fill="#3D3630"/><path d="M14 31 Q18 28.5 24 31 Q30 33.5 34 31" stroke="#6E4A33" stroke-width="2.6" fill="none" stroke-linecap="round"/>' },
+        nervous:    { label: "Nervous",     art: ACT_FACE_DOTS + '<path d="M14 30 L19 27.5 L24 30 L29 32.5 L34 30" stroke="#6E4A33" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' },
+        leftout:    { label: "Left out",    art: '<circle cx="17" cy="21" r="2.6" fill="#3D3630"/><circle cx="31" cy="21" r="2.6" fill="#3D3630"/><path d="M17 31.5 Q24 27.5 31 31.5" stroke="#6E4A33" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M38.5 23 q2.6 3.8 0 6 a3 3 0 1 1 0-6z" fill="#7FB3D9"/>' },
+        overwhelmed:{ label: "Overwhelmed", art: '<path d="M12 14 Q17 11.5 22 14 M26 14 Q31 11.5 36 14" stroke="#6E4A33" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="17" cy="20" r="2.6" fill="#3D3630"/><circle cx="31" cy="20" r="2.6" fill="#3D3630"/><path d="M15 30 Q19 27 24 30 Q29 33 33 30" stroke="#6E4A33" stroke-width="2.6" fill="none" stroke-linecap="round"/>' },
+        restless:   { label: "Restless",    art: '<circle cx="19" cy="20" r="2.6" fill="#3D3630"/><circle cx="33" cy="20" r="2.6" fill="#3D3630"/><path d="M16 30 L20 28 L24 30 L28 32 L32 30" stroke="#6E4A33" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' },
+        tired:      { label: "Tired",       art: '<path d="M13 20 Q17 22 21 20 M27 20 Q31 22 35 20" stroke="#3D3630" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M19 29.5 Q24 31 29 29.5" stroke="#6E4A33" stroke-width="2.6" fill="none" stroke-linecap="round"/>' },
+        listenedto: { label: "Listened to", art: ACT_FACE_DOTS + '<path d="M15 27 Q24 34 33 27" stroke="#6E4A33" stroke-width="2.6" fill="none" stroke-linecap="round"/>' }
+      };
+      function actFaceSVG(id){
+        var f = ACT_FACES[id] || ACT_FACES.happy;
+        return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#F6D98A" stroke="#C9A84C" stroke-width="2"/>' + f.art + '<circle cx="10" cy="27" r="3.2" fill="#EFA9A0" opacity="0.7"/><circle cx="38" cy="27" r="3.2" fill="#EFA9A0" opacity="0.7"/></svg>';
       }
+      /* Hidden-treasure artwork: tiny drawn pictures for the hunts,
+         and the simple scenes they hide in. */
+      var HUNT_GLYPHS = {
+        star: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l5.6 12.2 13.4 1.6-9.9 9.2 2.6 13.2L24 33.6l-11.7 6.6 2.6-13.2L5 17.8l13.4-1.6z" fill="#F2B705" stroke="#C99700" stroke-width="2" stroke-linejoin="round"/></svg>',
+        charm: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="8" r="4.5" fill="none" stroke="#C99700" stroke-width="2.5"/><path d="M24 14l4.4 9.6 10.5 1.3-7.8 7.2 2 10.3L24 37.2l-9.1 5.2 2-10.3-7.8-7.2 10.5-1.3z" fill="#FFD94D" stroke="#C99700" stroke-width="2" stroke-linejoin="round"/></svg>',
+        butterfly: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="14" cy="18" rx="9" ry="7" fill="#B388E8"/><ellipse cx="34" cy="18" rx="9" ry="7" fill="#B388E8"/><ellipse cx="15" cy="32" rx="7" ry="5.5" fill="#D3B8F2"/><ellipse cx="33" cy="32" rx="7" ry="5.5" fill="#D3B8F2"/><rect x="21.8" y="13" width="4.4" height="22" rx="2.2" fill="#5B21B6"/><path d="M22 13 Q17 6 12 5 M26 13 Q31 6 36 5" stroke="#5B21B6" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+        flower: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="13" r="7" fill="#B388E8"/><circle cx="35" cy="21" r="7" fill="#B388E8"/><circle cx="31" cy="33" r="7" fill="#B388E8"/><circle cx="17" cy="33" r="7" fill="#B388E8"/><circle cx="13" cy="21" r="7" fill="#B388E8"/><circle cx="24" cy="23" r="6" fill="#F5C542" stroke="#D9A441" stroke-width="1.6"/></svg>',
+        redflower: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="13" r="7" fill="#E23E3E"/><circle cx="35" cy="21" r="7" fill="#E23E3E"/><circle cx="31" cy="33" r="7" fill="#E23E3E"/><circle cx="17" cy="33" r="7" fill="#E23E3E"/><circle cx="13" cy="21" r="7" fill="#E23E3E"/><circle cx="24" cy="23" r="6" fill="#F5C542" stroke="#D9A441" stroke-width="1.6"/></svg>',
+        magnifier: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="11" fill="#BFE3F2" fill-opacity="0.65" stroke="#3E7CB1" stroke-width="3.5"/><path d="M28.5 28.5 L41 41" stroke="#8A5A33" stroke-width="6" stroke-linecap="round"/></svg>',
+        heartleaf: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42 C8 30 6 18 14 12 C19 8.4 24 11 24 16 C24 11 29 8.4 34 12 C42 18 40 30 24 42z" fill="#57A773" stroke="#3E7D55" stroke-width="2"/><path d="M24 16 V38" stroke="#3E7D55" stroke-width="2"/></svg>',
+        heart: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42 C8 30 6 18 14 12 C19 8.4 24 11 24 16 C24 11 29 8.4 34 12 C42 18 40 30 24 42z" fill="#EF476F" stroke="#C22A52" stroke-width="2"/></svg>',
+        footprint: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="31" rx="8" ry="10" fill="#8A5A33"/><circle cx="12" cy="16" r="3.6" fill="#8A5A33"/><circle cx="20" cy="12.5" r="3.9" fill="#8A5A33"/><circle cx="28.5" cy="12.5" r="3.9" fill="#8A5A33"/><circle cx="36" cy="16" r="3.6" fill="#8A5A33"/></svg>',
+        flag: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 5 V43" stroke="#8A5A33" stroke-width="3.5" stroke-linecap="round"/><path d="M14 7 h18 l-5 6 5 6 H14z" fill="#EF7FB0" stroke="#D6578F" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+        balloon: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="16" rx="11" ry="13" fill="#E23E3E"/><path d="M14 10 a12 12 0 0 1 20 0 l-1.5 5 a10 10 0 0 0 -17 0z" fill="#FFFFFF" opacity="0.6"/><path d="M21 29 h6 l-3 4z" fill="#B92C2C"/><path d="M24 33 q-3 4 0 7 q3 3 0 6" stroke="#8A5A33" stroke-width="1.8" fill="none"/></svg>',
+        ribbon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M22 21 L7 11 v17z" fill="#E23E3E"/><path d="M26 21 L41 11 v17z" fill="#E23E3E"/><path d="M20 26 l-3 13 6-3.4 3 8.4 2-14z" fill="#C22A3A"/><circle cx="24" cy="22" r="5" fill="#F2B705" stroke="#C99700" stroke-width="1.6"/></svg>',
+        apple: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 15 C18 8 7 11 7 22 C7 33 16 43 24 40 C32 43 41 33 41 22 C41 11 30 8 24 15z" fill="#E23E3E"/><path d="M24 15 C24 9 27 5 33 4 C33 10 29 14 24 15z" fill="#57A773"/><path d="M24 15 v-5" stroke="#8A5A33" stroke-width="3" stroke-linecap="round"/></svg>',
+        sandwich: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 19 L42 19 L24 40z" fill="#F2C879" stroke="#D9A441" stroke-width="2" stroke-linejoin="round"/><path d="M11 21.5 L37 21.5 L24 35z" fill="#EF7FB0" opacity="0.85"/><path d="M7 19 q5-8 11-3 M19 14 q5-6 11-2 M29 13 q6-3 10 3" stroke="#57A773" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+        puzzle: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="13" r="6" fill="#3E7CB1"/><rect x="9" y="13" width="30" height="27" rx="3" fill="#3E7CB1"/><circle cx="24" cy="13" r="6" fill="none" stroke="#2C5A85" stroke-width="2"/><rect x="9" y="13" width="30" height="27" rx="3" fill="none" stroke="#2C5A85" stroke-width="2"/></svg>',
+        bracelet: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="14" fill="none" stroke="#D9A441" stroke-width="5"/><circle cx="24" cy="10" r="4" fill="#EF7FB0"/><circle cx="36" cy="31" r="4" fill="#3E7CB1"/><circle cx="12" cy="31" r="4" fill="#57A773"/></svg>',
+        kite: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 L38 20 L24 34 L10 20z" fill="#E23E3E" stroke="#B92C2C" stroke-width="2" stroke-linejoin="round"/><path d="M24 4 V34 M10 20 H38" stroke="#B92C2C" stroke-width="1.6"/><path d="M24 34 q-2 5 2 7 M25 35 q4 3 2 8" stroke="#8A5A33" stroke-width="1.8" fill="none"/></svg>',
+        ball: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="#3E7CB1"/><path d="M9.5 17 a16.5 16.5 0 0 0 29 0 l0 6 a16.5 16.5 0 0 1 -29 0z" fill="#FFFFFF" opacity="0.75"/></svg>',
+        arrow: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24 h23" stroke="#8A5A33" stroke-width="6" stroke-linecap="round"/><path d="M27 11 L44 24 L27 37z" fill="#A9743F" stroke="#8A5A33" stroke-width="2" stroke-linejoin="round"/></svg>',
+        mushroom: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24 a18 14 0 0 1 36 0z" fill="#E23E3E"/><circle cx="17" cy="15" r="3" fill="#FFFFFF"/><circle cx="29" cy="12" r="2.4" fill="#FFFFFF"/><circle cx="33" cy="19" r="2" fill="#FFFFFF"/><path d="M19 24 h10 l1.6 11.6 a3.4 3.4 0 0 1 -3.4 3.8 h-6.4 a3.4 3.4 0 0 1 -3.4-3.8z" fill="#F3E3BC"/></svg>',
+        map: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10 l11-4 14 4 11-4 v32 l-11 4 -14-4 -11 4z" fill="#F3E3BC" stroke="#C9A84C" stroke-width="2" stroke-linejoin="round"/><path d="M17 6 v32 M31 10 v32" stroke="#C9A84C" stroke-width="1.8"/><path d="M12 30 l6-6 5 4 7-8" stroke="#D96A5F" stroke-width="2.2" fill="none" stroke-dasharray="4 3" stroke-linecap="round"/></svg>',
+        firefly: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="13" cy="19" rx="7" ry="4" fill="#DFF3FB" opacity="0.9" transform="rotate(-24 13 19)"/><ellipse cx="35" cy="19" rx="7" ry="4" fill="#DFF3FB" opacity="0.9" transform="rotate(24 35 19)"/><ellipse cx="24" cy="28" rx="7" ry="10" fill="#8A5A33"/><circle cx="24" cy="15" r="5" fill="#6E4A33"/><circle cx="24" cy="31" r="6" fill="#FFE066"/></svg>',
+        stone: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="29" rx="15" ry="10" fill="#B9BDC4" stroke="#8E939B" stroke-width="2"/><path d="M14 26 a12 8 0 0 1 9-5" stroke="#FFFFFF" stroke-width="2.6" fill="none" opacity="0.7" stroke-linecap="round"/></svg>',
+        book: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12 C19 8 12 7 6 8 v30 c6-1 13 0 18 4 5-4 12-5 18-4 V8 c-6-1-13 0-18 4z" fill="#3E7CB1" stroke="#2C5A85" stroke-width="2" stroke-linejoin="round"/><path d="M24 12 v30" stroke="#2C5A85" stroke-width="2"/><path d="M10 15 c4-.6 8 0 11 2 M27 17 c3-2 7-2.6 11-2" stroke="#DFF3FB" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+        dandelion: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44 V27" stroke="#57A773" stroke-width="3" stroke-linecap="round"/><g stroke="#C9CED6" stroke-width="2" stroke-linecap="round"><path d="M24 18 L24 6"/><path d="M24 18 L14 9"/><path d="M24 18 L34 9"/><path d="M24 18 L12 18"/><path d="M24 18 L36 18"/><path d="M24 18 L15 27"/><path d="M24 18 L33 27"/></g><circle cx="24" cy="18" r="3.4" fill="#F5C542"/></svg>'
+      };
+      var HUNT_SCENES = {
+        garden: { sky: "#BFE6F7", hill: "#8FD07A", hill2: "#6FB85E", ground: "#57A773", tree: "#3E7D55", trunk: "#8A5A33", sun: true },
+        fair:   { sky: "#FFE9F3", hill: "#A8D98A", hill2: "#8CCB6E", ground: "#6FB85E", tree: "#3E7D55", trunk: "#8A5A33", sun: true },
+        picnic: { sky: "#D8F3DC", hill: "#9AD98A", hill2: "#7CC46A", ground: "#57A773", tree: "#3E7D55", trunk: "#8A5A33", sun: true },
+        park:   { sky: "#BFE6F7", hill: "#8FD07A", hill2: "#6FB85E", ground: "#57A773", tree: "#3E7D55", trunk: "#8A5A33", sun: true },
+        trail:  { sky: "#E4F2D0", hill: "#7FB069", hill2: "#5E9150", ground: "#4C8050", tree: "#2F5D3A", trunk: "#6E4A33", sun: true },
+        cove:   { sky: "#37336B", hill: "#2C5A4C", hill2: "#234A3F", ground: "#1F4038", tree: "#2C5A4C", trunk: "#4A3826", sun: false }
+      };
+      function huntSceneSVG(theme){
+        var s = HUNT_SCENES[theme] || HUNT_SCENES.garden;
+        var skyObj = s.sun
+          ? '<circle cx="348" cy="44" r="24" fill="#FFD94D" stroke="#F2B705" stroke-width="3"/>'
+          : '<path d="M344 24 a26 26 0 1 0 16 42 a21 21 0 1 1 -16-42z" fill="#F5F0D8"/>';
+        return '<svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">'
+          + '<rect width="400" height="300" fill="' + s.sky + '"/>'
+          + skyObj
+          + '<ellipse cx="70" cy="240" rx="150" ry="66" fill="' + s.hill + '"/>'
+          + '<ellipse cx="330" cy="248" rx="160" ry="60" fill="' + s.hill2 + '"/>'
+          + '<rect y="254" width="400" height="46" fill="' + s.ground + '"/>'
+          + '<rect x="36" y="128" width="13" height="66" rx="5" fill="' + s.trunk + '"/>'
+          + '<circle cx="42" cy="104" r="40" fill="' + s.tree + '"/><circle cx="76" cy="122" r="28" fill="' + s.tree + '"/><circle cx="12" cy="124" r="24" fill="' + s.tree + '"/>'
+          + '<rect x="322" y="150" width="11" height="52" rx="5" fill="' + s.trunk + '"/>'
+          + '<circle cx="327" cy="128" r="32" fill="' + s.tree + '"/><circle cx="354" cy="144" r="22" fill="' + s.tree + '"/>'
+          + '</svg>';
+      }
+      /* Rounds builder for the face-matching activities: pairs are
+         [faceId, characterName] — named books ask "How does Miles
+         feel?", the detective books just show the face. */
+      function matchRounds(pairs, options, named){
+        return pairs.map(function(pr){
+          return {
+            face: pr[0],
+            q: named ? ("This is " + pr[1] + ". How does " + pr[1] + " feel?") : "What feeling does this face show?",
+            options: options,
+            answer: ACT_FACES[pr[0]].label
+          };
+        });
+      }
+      /* The remade activities, keyed "book:page". Content follows
+         each book's own activity pages (the app-content spec Dana's
+         books were built from). Types: rounds (one right answer per
+         round), multi (tap every helpful idea, then check), sentences
+         (tap an ending for each starter), pick (choose cards),
+         checklist (tap every step), order (tap steps in order),
+         sort (tap a pile for each card), color (colour the feeling
+         flowers), draw (drawing pad), bodymap (tap where you feel
+         it), hunt (find the hidden things), faces (feelings
+         check-in), ladder (build a courage ladder), experiment
+         (Book 6's calm experiment), maze (Book 5's decision path). */
+      var PLAY_ACTIVITIES = {
+        "1:10": { type: "rounds", how: "Look at each face. Tap the feeling it shows.",
+          rounds: matchRounds([["happy", "Miles"], ["sad", "Mei"], ["angry", "Theo"], ["worried", "Zuri"], ["excited", "Pip"]], ["Worried", "Excited", "Happy", "Angry", "Sad"], true),
+          done: "You matched every feeling — great detective work, Little Explorer!" },
+        "1:11": { type: "rounds", how: "Look at each situation. Which feeling fits best?",
+          rounds: [
+            { q: "Your friend gives you a birthday present. Which feeling fits best?", options: ["Happy", "Worried", "Sad"], answer: "Happy" },
+            { q: "You cannot find your favourite toy. Which feeling fits best?", options: ["Excited", "Sad", "Angry"], answer: "Sad" },
+            { q: "You are about to try something new. Which feeling fits best?", options: ["Worried", "Happy", "Any of these feelings!"], answer: "Any of these feelings!", yes: "That's right — trying something new can bring lots of feelings at once!" }
+          ],
+          done: "You thought about every situation. Feelings give us clues!" },
+        "1:16": { type: "color", how: "Feelings can remind us of different colours — there are no right or wrong answers! Tap a colour, then tap a flower to colour it.",
+          flowers: ["Happiness", "Sadness", "Anger", "Excitement", "Worry", "My own feeling"],
+          colors: [["Red", "#E23E3E"], ["Orange", "#F08A24"], ["Yellow", "#F5C542"], ["Green", "#57A773"], ["Blue", "#3E7CB1"], ["Purple", "#7C3AED"], ["Pink", "#EF7FB0"], ["Gold", "#D9A441"]],
+          done: "Every flower has a colour — your feelings garden is blooming!" },
+        "1:17": { type: "sentences", how: "Let's talk about your feelings! Finish each sentence — tap the ending that sounds most like you. There are no wrong answers!",
+          rows: [
+            { start: "A time I felt happy was…", chips: ["playing with my friends", "reading a favourite story", "helping someone"] },
+            { start: "Something that makes me feel worried is…", chips: ["loud noises", "trying something new", "being away from my grown-up"] },
+            { start: "When I feel frustrated, I can…", chips: ["take a slow breath", "ask for help", "take a short break"] },
+            { start: "Someone I can talk to is…", chips: ["my grown-up", "my teacher", "my friend"] }
+          ],
+          done: "Thank you for sharing your feelings, Little Explorer!" },
+        "1:22": { type: "multi", how: "Tap all the ideas that could help, then tap Check my ideas.",
+          prompt: "Miles' tower has fallen. Which ideas could help him?",
+          options: [
+            { t: "Take a calming breath", help: true },
+            { t: "Throw all the blocks", help: false },
+            { t: "Ask a friend for help", help: true },
+            { t: "Take a short break", help: true },
+            { t: "Try a different building plan", help: true }
+          ],
+          done: "You found every helpful idea! Miles can rebuild his tower." },
+        "1:23": { type: "sentences", how: "Your turn, Little Explorer! What would YOU do? Tap an answer for each one — there are no wrong answers!",
+          rows: [
+            { start: "You are playing a game, but you do not win. What could you do?", chips: ["Take a breath and try again", "Say “Good game!”", "Ask to play one more time"] },
+            { start: "A friend accidentally knocks over something you built. What could you say?", chips: ["“That's okay — let's rebuild it.”", "“I feel upset. Can you help me fix it?”", "“Let's build something new!”"] },
+            { start: "You feel too upset to keep playing. What might help you?", chips: ["Take a short break", "Have a drink of water", "Talk to a grown-up"] }
+          ],
+          done: "Great thinking, Little Explorer! You always have choices." },
+        "1:29": { type: "pick", need: 3, countLabel: "In your toolbox: {n} of {need}",
+          how: "Tap three things that help you when you feel upset, and put them in your calming toolbox.",
+          cards: ["Take slow breaths", "Hug a soft toy", "Draw a picture", "Listen to music", "Count to five", "Talk to a grown-up", "Squeeze a pillow", "Read a quiet book"],
+          done: "Your calming toolbox is ready! You can use it whenever feelings feel big." },
+        "1:30": { type: "hunt", scene: "garden", how: "The missing colours are hiding in the garden! Tap each hidden thing when you spot it.",
+          items: [["star", "Golden star"], ["star", "Golden star"], ["star", "Golden star"], ["butterfly", "Tiny butterfly"], ["butterfly", "Tiny butterfly"], ["flower", "Purple flower"], ["magnifier", "Magnifying glass"], ["heartleaf", "Heart-shaped leaf"], ["footprint", "Tiny turtle footprint"], ["charm", "Pip's golden star charm", true]],
+          done: "You found all the missing colours — Brightwood is bright again!" },
+        "1:36": { type: "sentences", how: "Now it's your turn! Finish each sentence — tap the ending that sounds most like you.",
+          rows: [
+            { start: "I feel happiest when…", chips: ["I play with friends", "I help someone", "I read a good story"] },
+            { start: "When I feel upset, I can…", chips: ["take a calming breath", "use my toolbox", "talk to someone I trust"] },
+            { start: "Someone who helps me is…", chips: ["my grown-up", "my teacher", "my friend"] },
+            { start: "One thing I learned about myself is…", chips: ["my feelings matter", "I can be brave", "I can calm my body"] }
+          ],
+          done: "Wonderful — you know yourself a little better now!" },
+        "1:37": { type: "faces", faces: ["happy", "sad", "excited", "worried", "frustrated", "calm"],
+          how: "Tap the faces that show how you feel today. You can tap more than one!",
+          done: "Thank you for checking in. Every feeling matters, Little Explorer." },
+        "2:10": { type: "rounds", how: "Look at each face. Tap the feeling it shows.",
+          rounds: matchRounds([["proud", "Miles"], ["worried", "Zuri"], ["excited", "Mei"], ["calm", "Theo"], ["surprised", "Pip"]], ["Worried", "Excited", "Proud", "Surprised", "Calm"], true),
+          done: "You matched every feeling — great detective work, Little Explorer!" },
+        "2:11": { type: "rounds", how: "Look at each situation. Which feeling fits best?",
+          rounds: [
+            { q: "You are about to cross a wobbly bridge for the first time. Which feeling fits best?", options: ["Worried", "Happy"], answer: "Worried" },
+            { q: "Your friend cheers when you try something new. Which feeling fits best?", options: ["Proud", "Worried", "Sad"], answer: "Proud" },
+            { q: "You take a slow breath and feel your shoulders relax. Which feeling fits best?", options: ["Calm", "Angry", "Worried"], answer: "Calm" }
+          ],
+          done: "You thought about every situation. Feelings give us clues!" },
+        "2:16": { type: "ladder", how: "Think of something new you would like to try. Pick your big try, then tap small steps to build your ladder — one rung at a time!",
+          goals: ["Climb the climbing wall", "Ride a two-wheel bike", "Read a book aloud", "Cross the wobbly bridge"],
+          steps: ["Watch someone else try", "Ask a grown-up to help", "Try the easiest part", "Practice a little", "Take a deep breath", "Try with a friend", "Try a tiny bit more", "Try the whole thing!"],
+          done: "Your courage ladder is built! One small step at a time, Brave Explorer." },
+        "2:17": { type: "sentences", how: "Finish the sentences! Tap the ending that sounds most like you.",
+          rows: [
+            { start: "I can try…", chips: ["riding my bike", "reading a new book", "climbing a little higher"] },
+            { start: "One small step I can take is…", chips: ["asking for help", "taking a deep breath", "trying the first rung"] },
+            { start: "When I feel nervous, I can say to myself…", chips: ["“I can try.”", "“One small step.”", "“I am brave.”"] },
+            { start: "Someone who helps me feel brave is…", chips: ["my grown-up", "my teacher", "my friend"] }
+          ],
+          done: "Lovely sentences, Brave Explorer!" },
+        "2:22": { type: "multi", how: "Tap all the ideas that could help, then tap Check my ideas.",
+          prompt: "Miles is on the bridge, and it wobbles! Which ideas could help him?",
+          options: [
+            { t: "Take a brave breath", help: true },
+            { t: "Run across as fast as he can", help: false },
+            { t: "Ask a friend for help", help: true },
+            { t: "Take a small step back and rest", help: true },
+            { t: "Try again a different way", help: true }
+          ],
+          done: "You found every helpful idea! Miles can cross the bridge one small step at a time." },
+        "2:23": { type: "sentences", how: "Your turn, Little Explorer! What would YOU do? Tap an answer for each one — there are no wrong answers!",
+          rows: [
+            { start: "You want to try the climbing wall, but you feel nervous. What could you do?", chips: ["Take one small step", "Ask a friend to cheer me on", "Watch first, then try"] },
+            { start: "A friend is scared to try something new. What could you say?", chips: ["“You can try one small step.”", "“I'll be right here.”", "“It's okay to feel nervous.”"] },
+            { start: "You tried something and it did not work. What might help you try again?", chips: ["Rest, then try a different way", "Ask for help", "Remember: brave means trying"] }
+          ],
+          done: "Great thinking, Little Explorer! You always have choices." },
+        "2:29": { type: "pick", need: 3, countLabel: "In your toolbox: {n} of {need}",
+          how: "Tap three things that help you when you feel nervous, and put them in your brave toolbox.",
+          cards: ["Say “I can try”", "Take a brave breath", "Hold a hand", "Take one small step", "Ask for a cheer", "Rest and try again", "Picture the finish", "Sing a brave song"],
+          done: "Your brave toolbox is ready! You can use it whenever a challenge feels big." },
+        "2:30": { type: "hunt", scene: "fair", how: "Treasures are hiding all around the Adventure Fair! Tap each hidden thing when you spot it.",
+          items: [["star", "Golden star"], ["star", "Golden star"], ["star", "Golden star"], ["flag", "Little flag"], ["balloon", "Striped balloon"], ["balloon", "Striped balloon"], ["heart", "Heart-shaped ticket"], ["ribbon", "Red ribbon"], ["footprint", "Tiny turtle footprint"], ["charm", "Pip's golden star charm", true]],
+          done: "You found every hidden treasure at the fair!" },
+        "2:36": { type: "sentences", how: "Now it's your turn! Finish each sentence — tap the ending that sounds most like you.",
+          rows: [
+            { start: "I feel proudest when…", chips: ["I try something new", "I take a small brave step", "I keep going"] },
+            { start: "Something new I would like to try is…", chips: ["the climbing wall", "riding a bike", "reading aloud"] },
+            { start: "One small step I can take is…", chips: ["try the first rung", "ask for a hand to hold", "practice a little each day"] },
+            { start: "Someone who helps me feel brave is…", chips: ["my grown-up", "my teacher", "my friend"] }
+          ],
+          done: "Wonderful — you know yourself a little better now!" },
+        "2:37": { type: "faces", faces: ["nervous", "excited", "proud", "worried", "calm", "happy"],
+          how: "Tap the faces that show how you feel today. You can tap more than one!",
+          done: "Thank you for checking in. Every feeling matters, Little Explorer." },
+        "3:10": { type: "rounds", how: "Look at each face. Can you identify the feeling it shows?",
+          rounds: matchRounds([["happy"], ["worried"], ["shy"], ["proud"], ["leftout"]], ["Worried", "Left out", "Happy", "Shy", "Proud"], false),
+          done: "You identified every feeling — top detective work!" },
+        "3:11": { type: "rounds", how: "Look at each situation. Which feeling fits best?",
+          rounds: [
+            { q: "Someone is sitting all alone at the picnic. Which feeling might they have?", options: ["Left out", "Happy", "Any of these feelings!"], answer: "Left out", yes: "Yes — they might feel left out. Noticing is the first detective step!" },
+            { q: "Your ball knocks over a neighbour's flowers. Which feeling fits best?", options: ["Worried", "Proud", "Happy"], answer: "Worried" },
+            { q: "Someone smiles and says “thank you” when you ask what they need. Which feeling fits best?", options: ["Happy", "Worried", "Sad"], answer: "Happy" }
+          ],
+          done: "You thought about every situation. Noticing feelings is detective work!" },
+        "3:16": { type: "checklist", how: "You are a Listening Detective! Tap each step as you practise it.",
+          items: ["I noticed someone who might need help.", "I asked, “What would help?”", "I listened to their answer.", "I respected their answer.", "I was kind to myself too."],
+          done: "Detective work done — you notice, ask, and listen!" },
+        "3:17": { type: "sentences", how: "Finish the sentences! Tap the ending that sounds most like you.",
+          rows: [
+            { start: "I noticed someone who might need help when…", chips: ["they sat all alone", "their tower fell down", "they looked sad"] },
+            { start: "A kind question I could ask is…", chips: ["“What would help?”", "“Are you okay?”", "“Can I sit with you?”"] },
+            { start: "When someone says “no thank you”, I can…", chips: ["say “Okay!” and smile", "listen and respect it", "find another way to be kind"] },
+            { start: "Something kind I can do for myself is…", chips: ["take a quiet rest", "draw a picture", "ask for a hug"] }
+          ],
+          done: "Lovely sentences, Listening Detective!" },
+        "3:22": { type: "multi", how: "Tap all the ideas that could help, then tap Check my ideas.",
+          prompt: "The detectives found someone who might need help. Which ideas could help?",
+          options: [
+            { t: "Ask what they would like", help: true },
+            { t: "Decide for them without asking", help: false },
+            { t: "Listen carefully to their answer", help: true },
+            { t: "Keep guessing until you get it right", help: false },
+            { t: "Respect their answer, even if it is “no thank you”", help: true }
+          ],
+          done: "You found every helpful idea! Asking is kinder than guessing." },
+        "3:23": { type: "sentences", how: "Your turn, Little Explorer! What would YOU do? Tap an answer for each one — there are no wrong answers!",
+          rows: [
+            { start: "A new child stands alone at the playground. What could you do?", chips: ["Say hello and smile", "Ask, “Would you like to play?”", "Ask what they like to do"] },
+            { start: "Your friend says “I'm fine” but looks sad. What could you say?", chips: ["“I'm here if you want to talk.”", "“What would help?”", "“I noticed you look sad.”"] },
+            { start: "Someone says “no thank you” to your help. What could you do?", chips: ["Say “Okay!” and respect it", "Smile and walk away kindly", "Help in a different way later"] }
+          ],
+          done: "Great thinking, Little Explorer! You always have choices." },
+        "3:29": { type: "pick", need: 3, countLabel: "Your missions: {n} of {need}",
+          how: "Choose three kind missions for this week, Listening Detective!",
+          cards: ["Say hello to someone new", "Ask “What would help?”", "Share a favourite toy", "Draw a picture for a friend", "Help tidy up", "Say a kind word", "Invite someone to play", "Thank someone who helped you"],
+          done: "Your kindness missions are set! Small kind things make a big difference." },
+        "3:30": { type: "hunt", scene: "picnic", how: "Treasures are hiding around the picnic! Tap each hidden thing when you spot it.",
+          items: [["apple", "Red apple"], ["apple", "Red apple"], ["apple", "Red apple"], ["butterfly", "Butterfly"], ["butterfly", "Butterfly"], ["magnifier", "Magnifying glass"], ["sandwich", "Heart-shaped sandwich"], ["footprint", "Tiny turtle footprint"], ["star", "Golden star"], ["charm", "Pip's golden star charm", true]],
+          done: "You found every hidden treasure at the picnic!" },
+        "3:36": { type: "sentences", how: "Now it's your turn! Finish each sentence — tap the ending that sounds most like you.",
+          rows: [
+            { start: "Someone I noticed today was…", chips: ["a friend sitting alone", "someone who looked sad", "a new child"] },
+            { start: "A kind question I asked was…", chips: ["“What would help?”", "“Are you okay?”", "“Would you like company?”"] },
+            { start: "Something kind I did for myself was…", chips: ["took a quiet rest", "asked for help", "said kind words to myself"] },
+            { start: "One thing I learned about listening is…", chips: ["asking is kinder than guessing", "listening means hearing the answer", "“no thank you” is okay"] }
+          ],
+          done: "Wonderful — you know yourself a little better now!" },
+        "3:37": { type: "faces", faces: ["leftout", "happy", "shy", "worried", "proud", "calm"],
+          how: "Tap the faces that show how you feel today. You can tap more than one!",
+          done: "Thank you for checking in. Every feeling matters, Little Explorer." },
+        "4:10": { type: "rounds", how: "Look at each face. Can you identify the feeling it shows?",
+          rounds: matchRounds([["calm"], ["excited"], ["frustrated"], ["proud"], ["leftout"]], ["Left out", "Proud", "Frustrated", "Calm", "Excited"], false),
+          done: "You identified every feeling — top detective work!" },
+        "4:11": { type: "rounds", how: "Look at each situation. Which feeling fits best?",
+          rounds: [
+            { q: "You tell your idea, and everyone talks over you. Which feeling fits best?", options: ["Left out", "Happy", "Any of these feelings!"], answer: "Left out", yes: "Yes — when nobody listens, it can feel like being left out." },
+            { q: "Your friend listens to your whole story. Which feeling fits best?", options: ["Proud", "Left out", "Frustrated"], answer: "Proud" },
+            { q: "You take turns and everyone gets a say. Which feeling fits best?", options: ["Calm", "Angry", "Worried"], answer: "Calm" }
+          ],
+          done: "You thought about every situation. Listening helps everyone feel included!" },
+        "4:16": { type: "draw", outline: "puzzle", how: "Draw what YOU love to play inside the big puzzle piece! Tap a colour, then draw with your finger or mouse.",
+          done: "Your puzzle piece is one of a kind — just like you!" },
+        "4:17": { type: "sentences", how: "Finish the sentences! Tap the ending that sounds most like you.",
+          rows: [
+            { start: "I feel happy when…", chips: ["we all play together", "my friend listens to me", "I finish a puzzle"] },
+            { start: "I feel frustrated when…", chips: ["nobody hears my idea", "the game gets too loud", "my tower falls"] },
+            { start: "I feel proud when…", chips: ["I listen to a friend", "we find a fair plan", "I take my turn"] },
+            { start: "I feel left out when…", chips: ["no one asks my idea", "my friends play without me", "everyone talks over me"] },
+            { start: "One thing that matters to me when I play is…", chips: ["taking turns", "being listened to", "playing fair"] }
+          ],
+          done: "Lovely sentences, Friendship Builder!" },
+        "4:22": { type: "multi", how: "Tap all the ideas that could help, then tap Check my ideas.",
+          prompt: "The friends disagree about what to play. Which ideas could help?",
+          options: [
+            { t: "Take turns speaking with the Listening Stone", help: true },
+            { t: "Shout louder so everyone hears you", help: false },
+            { t: "Ask each friend what matters most to them", help: true },
+            { t: "Walk away and never play together again", help: false },
+            { t: "Find a fair plan that uses a bit of every idea", help: true }
+          ],
+          done: "You found every helpful idea! A fair plan uses a bit of every idea." },
+        "4:23": { type: "sentences", how: "Your turn, Little Explorer! What would YOU do? Tap an answer for each one — there are no wrong answers!",
+          rows: [
+            { start: "Your friend wants to play a different game than you. What could you do?", chips: ["Take turns with both games", "Ask what matters to them", "Mix a bit of both ideas"] },
+            { start: "Someone interrupts you while you are speaking. What could you say?", chips: ["“Please let me finish.”", "Hold the Listening Stone", "“I want to hear you next.”"] },
+            { start: "Design a game everyone in your class could join. What would you call it?", chips: ["The Everyone-In Game", "Puzzle Bridge Parade", "The Listening Stone Circle"] }
+          ],
+          done: "Great thinking, Little Explorer! Every voice matters." },
+        "4:29": { type: "pick", need: 3, countLabel: "In your toolbox: {n} of {need}",
+          how: "Tap three things that help you be a good friend when you disagree, and put them in your friendship toolbox.",
+          cards: ["Use the Listening Stone", "Ask what matters to them", "Take turns speaking", "Find a fair plan", "Take a calm breath", "Say “I hear you”", "Ask a grown-up for help", "Use a bit of every idea"],
+          done: "Your friendship toolbox is ready! We can listen and find a way together." },
+        "4:30": { type: "hunt", scene: "park", how: "Treasures are hiding all around the park! Tap each hidden thing when you spot it.",
+          items: [["puzzle", "Puzzle piece"], ["puzzle", "Puzzle piece"], ["puzzle", "Puzzle piece"], ["ribbon", "Striped ribbon"], ["ribbon", "Striped ribbon"], ["bracelet", "Friendship bracelet"], ["kite", "Red kite"], ["ball", "Blue ball"], ["footprint", "Tiny turtle footprint"], ["charm", "Pip's golden star charm", true]],
+          done: "You found every hidden treasure in the park!" },
+        "4:36": { type: "sentences", how: "Now it's your turn! Finish each sentence — tap the ending that sounds most like you.",
+          rows: [
+            { start: "I feel happiest playing with my friends when…", chips: ["we listen to each other", "everyone gets a turn", "we make a fair plan"] },
+            { start: "Something I like to play is…", chips: ["puzzles", "tag in the park", "building towers"] },
+            { start: "One fair idea I can try next time we disagree is…", chips: ["take turns choosing", "use a bit of every idea", "use the Listening Stone"] },
+            { start: "Someone who listens to me is…", chips: ["my grown-up", "my teacher", "my friend"] }
+          ],
+          done: "Wonderful — you know yourself a little better now!" },
+        "4:37": { type: "faces", faces: ["listenedto", "leftout", "proud", "frustrated", "happy", "calm"],
+          how: "Tap the faces that show how you feel today. You can tap more than one!",
+          done: "Thank you for checking in. Every feeling matters, Little Explorer." },
+        "5:10": { type: "sort", how: "Theo is on the trail! Read each trail choice, then tap the pile where it belongs.",
+          piles: [["safe", "Safe"], ["notsure", "Not Sure — Ask a Grown-Up"], ["unsafe", "Unsafe"]],
+          items: [
+            { t: "Stay on the marked path.", pile: "safe" },
+            { t: "Ask a grown-up before crossing somewhere new.", pile: "notsure" },
+            { t: "Help a friend who fell down.", pile: "safe" },
+            { t: "Run ahead where no one can see you.", pile: "unsafe" },
+            { t: "Cross a stream on a wobbly log all by yourself.", pile: "unsafe" },
+            { t: "Follow a path with no signpost and no marks.", pile: "unsafe" }
+          ],
+          done: "Super trail thinking! You sorted every choice, Thoughtful Chooser." },
+        "5:11": { type: "rounds", how: "Look at each picture in your mind. What might happen next?",
+          rounds: [
+            { q: "Theo runs ahead without looking at the path. What might happen next?", options: ["He trips over a root.", "He finds the treasure at once.", "He misses the signpost and takes a wrong turn."], answer: "He trips over a root." },
+            { q: "The friends stop and read the map together. What might happen next?", options: ["They notice a warning on the map.", "They find the right path.", "They get bored and go home."], answer: "They find the right path." },
+            { q: "A friend asks a grown-up before crossing the stream. What might happen next?", options: ["The grown-up shows them the safe stepping stones.", "The grown-up says the stream is too dangerous today.", "The grown-up tells them to run across quickly."], answer: "The grown-up shows them the safe stepping stones." }
+          ],
+          done: "You thought before you leapt — that's what Thoughtful Choosers do!" },
+        "5:16": { type: "order", how: "Help Theo remember his thinking steps — tap them in the right order!",
+          steps: [
+            { t: "STOP", d: "Feet still, take a breath." },
+            { t: "THINK", d: "What is happening? How do I feel?" },
+            { t: "CHOICES", d: "What could I do? Name two choices." },
+            { t: "SAFETY", d: "What might happen? Is it safe?" },
+            { t: "CHOOSE", d: "Pick the thoughtful choice." }
+          ],
+          done: "Stop, think, choose — you remembered every step!" },
+        "5:17": { type: "sentences", how: "Finish the sentences! Tap the ending that sounds most like you.",
+          rows: [
+            { start: "I can pause and think when…", chips: ["I want to rush ahead", "I feel upset", "a choice feels big"] },
+            { start: "Two choices I could make are…", chips: ["stop and breathe, or ask for help", "walk the marked path, or wait", "try again, or take a break"] },
+            { start: "Before I choose, I can ask…", chips: ["“Is it safe?”", "“What might happen?”", "a grown-up for help"] },
+            { start: "Someone who helps me choose well is…", chips: ["my grown-up", "my teacher", "my friend"] }
+          ],
+          done: "Lovely sentences, Thoughtful Chooser!" },
+        "5:22": { type: "multi", how: "Tap all the ideas that could help, then tap Check my ideas.",
+          prompt: "Theo is stuck in the mud! What could he do?",
+          options: [
+            { t: "Say sorry and own the mistake", help: true },
+            { t: "Run even faster to catch up", help: false },
+            { t: "Ask a friend for help", help: true },
+            { t: "Go back to the marked path", help: true },
+            { t: "Blame the map", help: false }
+          ],
+          done: "You found every helpful idea! Owning a mistake is how we fix it." },
+        "5:23": { type: "sentences", how: "Your turn, Little Explorer! What would YOU do? Tap an answer for each one — there are no wrong answers!",
+          rows: [
+            { start: "You want the last cookie, but your friend wants it too. What could you do?", chips: ["Share it — half each", "Take turns choosing", "Ask a grown-up to help decide"] },
+            { start: "You find a ball in a neighbour's garden, and no one is around. What could you do?", chips: ["Leave it and tell a grown-up", "Ask before taking it", "Wait and ask the neighbour later"] },
+            { start: "Your game is not working, and you feel like giving up. What could you do?", chips: ["Stop, think, and try another way", "Take a break and come back", "Ask a friend for ideas"] }
+          ],
+          done: "Great thinking, Little Explorer! You can pause, think, and choose." },
+        "5:28": { type: "maze", how: "Help Theo find the thoughtful path to the Meeting Tree! Tap the glowing square next to the star to move along the path.",
+          grid: [
+            "S..#...",
+            "##.#.#.",
+            ".......",
+            ".###.#.",
+            ".......",
+            "##.###.",
+            "......T"
+          ],
+          done: "Theo made it to the Meeting Tree — thoughtful choices all the way!" },
+        "5:29": { type: "order", how: "Build your own Decision Reminder card — tap the steps in order to add them to your card!",
+          steps: [
+            { t: "STOP", d: "Feet still, take a breath." },
+            { t: "THINK", d: "What is happening? How do I feel?" },
+            { t: "CHOICES", d: "What could I do? Name two choices." },
+            { t: "SAFETY", d: "What might happen? Is it safe?" },
+            { t: "CHOOSE", d: "Pick the thoughtful choice." }
+          ],
+          done: "Your Decision Reminder is ready! Keep it somewhere you can see it." },
+        "5:30": { type: "hunt", scene: "trail", how: "Treasures are hiding along the trail! Tap each hidden thing when you spot it.",
+          items: [["arrow", "Carved wooden arrow"], ["arrow", "Carved wooden arrow"], ["arrow", "Carved wooden arrow"], ["mushroom", "Red mushroom"], ["mushroom", "Red mushroom"], ["map", "Folded map"], ["flag", "Little flag"], ["heartleaf", "Heart-shaped leaf"], ["footprint", "Tiny turtle footprint"], ["charm", "Pip's golden star charm", true]],
+          done: "You found every hidden treasure on the trail!" },
+        "5:36": { type: "sentences", how: "Your Thoughtful Chooser Journal! Finish each sentence — tap the ending that sounds most like you.",
+          rows: [
+            { start: "A choice I made well was…", chips: ["stopping to think first", "asking a grown-up", "owning a mistake"] },
+            { start: "Something I rushed once was…", chips: ["running ahead on the trail", "grabbing the last cookie", "starting before listening"] },
+            { start: "Next time, I will pause and…", chips: ["take a slow breath", "think what might happen", "name my choices"] },
+            { start: "Someone who helps me choose well is…", chips: ["my grown-up", "my teacher", "my friend"] }
+          ],
+          done: "A thoughtful journal, Thoughtful Chooser!" },
+        "5:37": { type: "pick", min: 1, doneLabel: "I'm done", countLabel: "Steps you used today: {n}",
+          how: "How did you choose today? Tap the thinking steps you used — you can tap more than one.",
+          cards: ["STOP — feet still, take a breath", "THINK — what is happening?", "CHOICES — name two choices", "SAFETY — is it safe?", "CHOOSE — pick the thoughtful choice"],
+          done: "Great checking in, Thoughtful Chooser! Every step you used helped you choose well." },
+        "6:10": { type: "bodymap", how: "When you feel overwhelmed, where do you feel it in your body? Tap a place on the body, then tap the word that fits it. There are no wrong answers!",
+          zones: [["head", "Head", 50, 10], ["ears", "Ears", 68, 12], ["shoulders", "Shoulders", 50, 27], ["hands", "Hands", 11, 52], ["tummy", "Tummy", 50, 47], ["legs", "Legs", 50, 78]],
+          words: ["Wiggly", "Tight", "Fast", "Tired", "Full", "Buzzy"],
+          min: 3,
+          done: "Every body tells the story a little differently — thank you for listening to yours." },
+        "6:11": { type: "rounds", how: "Look at each situation. What might they be feeling?",
+          rounds: [
+            { q: "The music is very loud, and you cover your ears. What might you be feeling?", options: ["Overwhelmed", "Happy", "Any of these feelings!"], answer: "Overwhelmed", yes: "Yes — loud and busy can feel overwhelming." },
+            { q: "Your block tower falls, and your hands feel tight. What might you be feeling?", options: ["Frustrated", "Calm", "Sad"], answer: "Frustrated" },
+            { q: "You sit quietly and feel your shoulders relax. What might you be feeling?", options: ["Calm", "Angry", "Worried"], answer: "Calm" }
+          ],
+          done: "You thought about every situation. Bodies give us clues about feelings!" },
+        "6:16": { type: "pick", need: 3, countLabel: "Tools you picked: {n} of {need}",
+          how: "Here are six calm tools from the Quiet Cove. Tap three that you would like to try.",
+          cards: ["Smell the flower, blow the dandelion", "Count to five", "Draw a picture", "Wiggle and stretch", "Quiet time with a book", "Talk with someone you trust"],
+          done: "Lovely choices! Different calm tools work for different people." },
+        "6:17": { type: "draw", outline: null, how: "Draw a place where you feel calm — a real place, like your bedroom or a garden, or a make-believe place of your own. Tap a colour, then draw with your finger or mouse.",
+          done: "What a peaceful place! You can visit it in your mind any time." },
+        "6:22": { type: "experiment", how: "The Calm Experiment! Pick two calm tools, and notice how your body feels before and after each one — just like the explorers do.",
+          tools: ["Smell the flower, blow the dandelion", "Count to five", "Draw a picture", "Wiggle and stretch", "Quiet time with a book", "Talk with someone you trust"],
+          beforeFaces: ["overwhelmed", "frustrated", "restless", "tired"],
+          afterFaces: ["calm", "happy", "tired", "restless"],
+          done: "Experiment complete! Remember: a tool that helps today might not help tomorrow — and that is okay. You can always try another one." },
+        "6:23": { type: "sentences", how: "Your turn, Little Explorer! What could you try? Tap an answer for each one — there are no wrong answers!",
+          rows: [
+            { start: "You feel wiggly and cannot sit still. What could you try?", chips: ["Wiggle and stretch", "Take three slow breaths", "Have a drink of water"] },
+            { start: "A friend's hands are tight and they look frustrated. What could you say or do?", chips: ["“Would a quiet break help?”", "Sit nearby, calm and kind", "Ask what they need"] },
+            { start: "You tried a calm tool and it did not help. What could you try next?", chips: ["Try a different tool", "Ask a grown-up for help", "Rest in a quiet place"] }
+          ],
+          done: "Great thinking, Little Explorer! There is always another calm tool to try." },
+        "6:29": { type: "pick", need: 3, countLabel: "In your toolbox: {n} of {need}",
+          how: "Tap three things that help you when you feel overwhelmed, and put them in your calm toolbox.",
+          cards: ["Smell the flower, blow the dandelion", "Count to five", "Draw a picture", "Wiggle and stretch", "Quiet time with a book", "Talk with someone you trust", "Listen to the Quiet Cove", "Rest under the willow"],
+          done: "Your calm toolbox is ready! You can find a helpful way to pause." },
+        "6:30": { type: "hunt", scene: "cove", how: "Calm treasures are hiding in the Quiet Cove! Tap each hidden thing when you spot it.",
+          items: [["firefly", "Firefly"], ["firefly", "Firefly"], ["firefly", "Firefly"], ["stone", "Smooth stone"], ["stone", "Smooth stone"], ["redflower", "Red flower"], ["book", "Little reading book"], ["dandelion", "Dandelion"], ["footprint", "Tiny turtle footprint"], ["charm", "Pip's golden star charm", true]],
+          done: "You found all the calm treasures in the Quiet Cove!" },
+        "6:36": { type: "sentences", how: "Now it's your turn! Finish each sentence — tap the ending that sounds most like you.",
+          rows: [
+            { start: "I feel calmest when…", chips: ["I sit somewhere quiet", "I listen to soft music", "I cuddle up with a book"] },
+            { start: "My favourite calm tool is…", chips: ["smelling the flower", "counting to five", "wiggling and stretching"] },
+            { start: "When I feel overwhelmed, my body feels…", chips: ["wiggly", "tight", "fast and buzzy"] },
+            { start: "Someone I can talk to is…", chips: ["my grown-up", "my teacher", "my friend"] }
+          ],
+          done: "Wonderful — you know yourself a little better now!" },
+        "6:37": { type: "faces", faces: ["overwhelmed", "frustrated", "restless", "tired", "calm", "happy"],
+          how: "Tap the faces that show how you feel today. You can tap more than one!",
+          done: "Thank you for checking in. Every feeling matters, Little Explorer." }
+      };
+      /* ---------------- The activity player ----------------
+         One shared stage inside the activities panel: tapping an
+         activity swaps the list for the player, and the engine for
+         the activity's type builds the game in #playBody. Finishing
+         shows the "You did it!" card with Play again / More
+         activities. Nothing is saved — like the other Nook games,
+         these are just for playing. */
+      var playCtx = null;
+      function playEl(tag, cls, text){
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+      }
+      function playShuffle(arr){
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        return arr;
+      }
+      function playSetStatus(t){ $("playStatus").textContent = t || ""; }
+      function playFinish(text){
+        playSetStatus("");
+        $("playDoneText").textContent = text;
+        $("playDone").hidden = false;
+        var pd = $("playDone");
+        if (pd.scrollIntoView) pd.scrollIntoView({ block: "nearest" });
+      }
+      function playQuestion(body, text){ var q = playEl("p", "play-q", text); body.appendChild(q); return q; }
+      function openPlayActivity(lb, act){
+        var data = PLAY_ACTIVITIES[lb.n + ":" + act.p];
+        if (!data) return;
+        /* A locked book keeps its activities locked too — the same
+           popup the shelf shows. */
+        if (!lb.free && !isUnlocked(lb.n)) { showBookPopup(lb); return; }
+        playCtx = { lb: lb, act: act, data: data };
+        $("activitiesHome").hidden = true;
+        $("activityPlayer").hidden = false;
+        $("playTitle").textContent = act.name;
+        $("playFrom").textContent = "Book " + lb.n + " \u00B7 " + lb.title + (lb.subtitle ? " \u2014 " + lb.subtitle : "");
+        $("playHow").textContent = data.how || "";
+        startPlayActivity();
+        var pl = $("activityPlayer");
+        if (pl.scrollIntoView) pl.scrollIntoView({ block: "start" });
+      }
+      function closePlayActivity(){
+        playCtx = null;
+        $("activityPlayer").hidden = true;
+        $("activitiesHome").hidden = false;
+      }
+      function startPlayActivity(){
+        if (!playCtx) return;
+        var body = $("playBody");
+        body.innerHTML = "";
+        $("playDone").hidden = true;
+        playSetStatus("");
+        var fn = PLAY_ENGINES[playCtx.data.type];
+        if (fn) fn(body, playCtx.data);
+      }
+      $("playBackBtn").addEventListener("click", closePlayActivity);
+      $("playMoreBtn").addEventListener("click", closePlayActivity);
+      $("playAgainBtn").addEventListener("click", function(){ startPlayActivity(); });
+
+      /* Rounds: one question at a time, one right answer — the
+         face-matching games and the situation questions. A wrong tap
+         is a gentle "try again"; a right tap moves on. */
+      function playRounds(body, d){
+        var i = 0, locked = false;
+        function render(){
+          locked = false;
+          body.innerHTML = "";
+          var r = d.rounds[i];
+          body.appendChild(playEl("p", "play-progress", "Question " + (i + 1) + " of " + d.rounds.length));
+          if (r.face) {
+            var fb = playEl("div", "play-face-big");
+            fb.innerHTML = actFaceSVG(r.face);
+            body.appendChild(fb);
+          }
+          playQuestion(body, r.q);
+          var opts = playEl("div", "play-opts");
+          playShuffle(r.options.slice()).forEach(function(opt){
+            var b = playEl("button", "play-opt", opt);
+            b.type = "button";
+            b.addEventListener("click", function(){
+              if (locked) return;
+              if (opt === r.answer) {
+                locked = true;
+                b.classList.add("is-right");
+                playSetStatus(r.yes || "That's right! \u2605");
+                setTimeout(function(){
+                  i++;
+                  if (i < d.rounds.length) { playSetStatus(""); render(); }
+                  else playFinish(d.done);
+                }, 1150);
+              } else {
+                b.classList.add("is-wrong");
+                b.disabled = true;
+                playSetStatus(r.no || "Good try — have another look and try again!");
+              }
+            });
+            opts.appendChild(b);
+          });
+          body.appendChild(opts);
+        }
+        render();
+      }
+      /* Multi: tap every helpful idea, then check — the "Help X make
+         a choice" pages. */
+      function playMulti(body, d){
+        var picked = {};
+        playQuestion(body, d.prompt);
+        var opts = playEl("div", "play-opts");
+        d.options.forEach(function(o, oi){
+          var b = playEl("button", "play-opt", o.t);
+          b.type = "button";
+          b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", function(){
+            picked[oi] = !picked[oi];
+            b.setAttribute("aria-pressed", String(!!picked[oi]));
+            b.classList.toggle("is-picked", !!picked[oi]);
+          });
+          opts.appendChild(b);
+        });
+        body.appendChild(opts);
+        var actions = playEl("div", "play-actions");
+        var check = playEl("button", "btn btn-primary", "Check my ideas");
+        check.type = "button";
+        check.addEventListener("click", function(){
+          var ok = true;
+          d.options.forEach(function(o, oi){ if (!!picked[oi] !== o.help) ok = false; });
+          if (ok) playFinish(d.done);
+          else playSetStatus("Good try! One of those ideas wouldn't help — or a helpful one is still missing. Have another look and check again.");
+        });
+        actions.appendChild(check);
+        body.appendChild(actions);
+      }
+      /* Sentences: tap an ending chip for each starter — Finish the
+         Sentences, Your Turn, the talk pages and the journals. No
+         wrong answers; finishing every row finishes the activity. */
+      function playSentences(body, d){
+        var chosen = {}, total = d.rows.length, doneCount = 0;
+        d.rows.forEach(function(row, ri){
+          var wrap = playEl("div", "sent-row");
+          var start = playEl("p", "sent-start");
+          start.appendChild(document.createTextNode(row.start + " "));
+          var blank = playEl("span", "sent-blank", "\u2026");
+          start.appendChild(blank);
+          wrap.appendChild(start);
+          var chips = playEl("div", "chip-row");
+          row.chips.forEach(function(chip){
+            var b = playEl("button", "play-chip", chip);
+            b.type = "button";
+            b.setAttribute("aria-pressed", "false");
+            b.addEventListener("click", function(){
+              if (chosen[ri] == null) doneCount++;
+              chosen[ri] = chip;
+              blank.textContent = chip;
+              Array.prototype.forEach.call(chips.children, function(c){ c.setAttribute("aria-pressed", String(c === b)); });
+              if (doneCount === total) setTimeout(function(){ playFinish(d.done); }, 450);
+              else playSetStatus(doneCount + " of " + total + " finished — keep going!");
+            });
+            chips.appendChild(b);
+          });
+          wrap.appendChild(chips);
+          body.appendChild(wrap);
+        });
+      }
+      /* Pick: choose cards — the toolbox builders, the kindness
+         missions, the toolbox cards, and Book 5's steps check-in
+         (min mode: at least N, with an I'm done button). */
+      function playPick(body, d){
+        var picked = [];
+        var need = d.need || 0, min = d.min || 0;
+        var count = playEl("p", "pick-count");
+        body.appendChild(count);
+        var grid = playEl("div", "pick-grid");
+        function refresh(){
+          count.textContent = (d.countLabel || "{n} picked")
+            .replace("{n}", String(picked.length)).replace("{need}", String(need || min));
+          if (doneBtn) doneBtn.disabled = need ? picked.length !== need : picked.length < min;
+        }
+        d.cards.forEach(function(card){
+          var b = playEl("button", "pick-card", card);
+          b.type = "button";
+          b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", function(){
+            var at = picked.indexOf(card);
+            if (at !== -1) { picked.splice(at, 1); b.setAttribute("aria-pressed", "false"); }
+            else if (need && picked.length >= need) { playSetStatus("That's plenty! Tap a picked card to take it out first."); return; }
+            else { picked.push(card); b.setAttribute("aria-pressed", "true"); }
+            playSetStatus("");
+            refresh();
+            if (need && picked.length === need) setTimeout(function(){ playFinish(d.done); }, 450);
+          });
+          grid.appendChild(b);
+        });
+        body.appendChild(grid);
+        var doneBtn = null;
+        if (min) {
+          var actions = playEl("div", "play-actions");
+          doneBtn = playEl("button", "btn btn-primary", d.doneLabel || "I'm done");
+          doneBtn.type = "button";
+          doneBtn.addEventListener("click", function(){ playFinish(d.done); });
+          actions.appendChild(doneBtn);
+          body.appendChild(actions);
+        }
+        refresh();
+      }
+      /* Checklist: tap every step — Become a Listening Detective. */
+      function playChecklist(body, d){
+        var on = {}, total = d.items.length, count = 0;
+        var list = playEl("div", "step-list");
+        d.items.forEach(function(item, ii){
+          var b = playEl("button", "step-row");
+          b.type = "button";
+          b.setAttribute("aria-pressed", "false");
+          var box = playEl("span", "step-box");
+          box.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 L10 18 L19.5 6.5"/></svg>';
+          b.appendChild(box);
+          b.appendChild(playEl("span", null, item));
+          b.addEventListener("click", function(){
+            on[ii] = !on[ii];
+            count += on[ii] ? 1 : -1;
+            b.setAttribute("aria-pressed", String(!!on[ii]));
+            if (count === total) setTimeout(function(){ playFinish(d.done); }, 450);
+            else playSetStatus(count + " of " + total + " steps done.");
+          });
+          list.appendChild(b);
+        });
+        body.appendChild(list);
+      }
+      /* Order: tap the steps in the right order — Stop-Think-Choose
+         and the Decision Reminder card. */
+      function playOrder(body, d){
+        var next = 0;
+        var stage = playEl("div", "order-stage");
+        var slots = d.steps.map(function(s, si){
+          var slot = playEl("div", "order-slot");
+          slot.appendChild(playEl("span", "order-num", String(si + 1)));
+          slot.appendChild(playEl("span", null, "Step " + (si + 1)));
+          stage.appendChild(slot);
+          return slot;
+        });
+        body.appendChild(stage);
+        var chips = playEl("div", "chip-row");
+        chips.style.justifyContent = "center";
+        playShuffle(d.steps.map(function(s, si){ return si; })).forEach(function(si){
+          var s = d.steps[si];
+          var b = playEl("button", "play-chip", s.t);
+          b.type = "button";
+          b.addEventListener("click", function(){
+            if (si === next) {
+              var slot = slots[next];
+              slot.classList.add("is-filled");
+              slot.innerHTML = "";
+              slot.appendChild(playEl("span", "order-num", String(next + 1)));
+              var txt = playEl("span", null, s.t);
+              var small = playEl("span", "order-small", s.d);
+              txt.appendChild(small);
+              slot.appendChild(txt);
+              b.disabled = true;
+              b.style.visibility = "hidden";
+              next++;
+              if (next === d.steps.length) setTimeout(function(){ playFinish(d.done); }, 450);
+              else playSetStatus("That's step " + next + "! Which step comes next?");
+            } else {
+              playSetStatus("Not that one yet — which step comes " + (next === 0 ? "first" : "next") + "?");
+            }
+          });
+          chips.appendChild(b);
+        });
+        body.appendChild(chips);
+      }
+      /* Sort: one card at a time, tap its pile — Safe, Not Sure, or
+         Unsafe on Theo's trail. */
+      function playSort(body, d){
+        var items = playShuffle(d.items.slice()), i = 0;
+        var spot = playEl("div", "sort-card-spot");
+        body.appendChild(spot);
+        var piles = playEl("div", "sort-piles");
+        var counts = {};
+        var pileBtns = d.piles.map(function(p){
+          counts[p[0]] = 0;
+          var b = playEl("button", "sort-pile");
+          b.type = "button";
+          var label = playEl("span", null, p[1]);
+          var c = playEl("span", "sort-pile-count", "0 sorted here");
+          b.appendChild(label);
+          b.appendChild(c);
+          b.addEventListener("click", function(){
+            if (i >= items.length) return;
+            var item = items[i];
+            if (item.pile === p[0]) {
+              counts[p[0]]++;
+              c.textContent = counts[p[0]] + " sorted here";
+              b.classList.add("is-right");
+              setTimeout(function(){ b.classList.remove("is-right"); }, 700);
+              i++;
+              if (i === items.length) { spot.innerHTML = ""; playFinish(d.done); }
+              else { renderCard(); playSetStatus("That's right! " + i + " of " + items.length + " sorted."); }
+            } else {
+              b.classList.add("is-wrong");
+              setTimeout(function(){ b.classList.remove("is-wrong"); }, 700);
+              playSetStatus("Hmm — think about whether that choice is safe. Try another pile!");
+            }
+          });
+          piles.appendChild(b);
+          return b;
+        });
+        body.appendChild(piles);
+        function renderCard(){
+          spot.innerHTML = "";
+          spot.appendChild(playEl("div", "sort-card", items[i].t));
+        }
+        renderCard();
+      }
+      /* Color: colour the feeling flowers — tap a colour, then a
+         flower (or tap a flower, then its colour). */
+      function playFlowerSVG(fill){
+        var petal = fill || "#FFFFFF";
+        return '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="' + petal + '" stroke="#C9A84C" stroke-width="1.6"><circle cx="24" cy="12" r="8"/><circle cx="36" cy="20" r="8"/><circle cx="32" cy="33" r="8"/><circle cx="16" cy="33" r="8"/><circle cx="12" cy="20" r="8"/></g><circle cx="24" cy="22" r="6.5" fill="#F5C542" stroke="#D9A441" stroke-width="1.6"/></svg>';
+      }
+      function playColor(body, d){
+        var current = null, selected = 0, filled = {}, filledCount = 0;
+        var palette = playEl("div", "color-palette");
+        d.colors.forEach(function(c){
+          var b = playEl("button", "color-swatch");
+          b.type = "button";
+          b.style.backgroundColor = c[1];
+          b.setAttribute("aria-label", c[0]);
+          b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", function(){
+            current = c[1];
+            Array.prototype.forEach.call(palette.children, function(s){ s.setAttribute("aria-pressed", String(s === b)); });
+            if (selected != null && filled[selected] == null) paint(selected);
+            else playSetStatus(c[0] + " picked — now tap a flower!");
+          });
+          palette.appendChild(b);
+        });
+        body.appendChild(palette);
+        var grid = playEl("div", "flower-grid");
+        var flowerBtns = d.flowers.map(function(name, fi){
+          var b = playEl("button", "flower-btn");
+          b.type = "button";
+          b.innerHTML = playFlowerSVG(null);
+          b.appendChild(playEl("span", null, name));
+          b.setAttribute("aria-label", name + " flower");
+          b.addEventListener("click", function(){
+            if (filled[fi] != null && current == null) { selected = fi; markNext(); return; }
+            if (current == null) { selected = fi; markNext(); playSetStatus("Now tap the colour that " + name.toLowerCase() + " reminds you of!"); return; }
+            selected = fi;
+            paint(fi);
+          });
+          grid.appendChild(b);
+          return b;
+        });
+        body.appendChild(grid);
+        function markNext(){
+          flowerBtns.forEach(function(b, fi){ b.classList.toggle("is-next", fi === selected && filled[fi] == null); });
+        }
+        function paint(fi){
+          if (filled[fi] == null) filledCount++;
+          filled[fi] = current;
+          flowerBtns[fi].innerHTML = "";
+          flowerBtns[fi].innerHTML = playFlowerSVG(current);
+          flowerBtns[fi].appendChild(playEl("span", null, d.flowers[fi]));
+          var nxt = d.flowers.findIndex(function(_, ix){ return filled[ix] == null; });
+          selected = nxt === -1 ? null : nxt;
+          markNext();
+          if (filledCount === d.flowers.length) setTimeout(function(){ playFinish(d.done); }, 500);
+          else playSetStatus(filledCount + " of " + d.flowers.length + " flowers coloured!");
+        }
+        markNext();
+      }
+      /* Draw: a simple drawing pad — Draw Your Own Puzzle Piece and
+         Draw a Peaceful Place. */
+      var PLAY_DRAW_COLORS = [["Red", "#E23E3E"], ["Orange", "#F08A24"], ["Yellow", "#F5C542"], ["Green", "#57A773"], ["Blue", "#3E7CB1"], ["Purple", "#7C3AED"], ["Pink", "#EF7FB0"], ["Brown", "#8A5A33"], ["Black", "#3D3630"]];
+      function playDraw(body, d){
+        var palette = playEl("div", "color-palette");
+        var color = "#7C3AED";
+        PLAY_DRAW_COLORS.forEach(function(c, ci){
+          var b = playEl("button", "color-swatch");
+          b.type = "button";
+          b.style.backgroundColor = c[1];
+          b.setAttribute("aria-label", c[0]);
+          b.setAttribute("aria-pressed", String(ci === 5));
+          b.addEventListener("click", function(){
+            color = c[1];
+            Array.prototype.forEach.call(palette.children, function(s){ s.setAttribute("aria-pressed", String(s === b)); });
+          });
+          palette.appendChild(b);
+        });
+        body.appendChild(palette);
+        var frame = playEl("div", "draw-frame");
+        var canvas = document.createElement("canvas");
+        frame.appendChild(canvas);
+        if (d.outline === "puzzle") {
+          var ol = playEl("div", "draw-outline");
+          ol.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="9" r="5.5" fill="none" stroke="#7C3AED" stroke-width="1.4"/><rect x="8" y="9" width="32" height="31" rx="3" fill="none" stroke="#7C3AED" stroke-width="1.4"/></svg>';
+          frame.appendChild(ol);
+        }
+        body.appendChild(frame);
+        var rect = canvas.getBoundingClientRect();
+        var scale = 2;
+        canvas.width = Math.max(300, Math.round(rect.width * scale));
+        canvas.height = Math.max(200, Math.round(rect.height * scale));
+        var ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, rect.width, rect.height);
+        ctx.lineWidth = 7;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        var drawing = false, last = null;
+        function pos(e){
+          var r = canvas.getBoundingClientRect();
+          return { x: e.clientX - r.left, y: e.clientY - r.top };
+        }
+        canvas.addEventListener("pointerdown", function(e){
+          e.preventDefault();
+          drawing = true;
+          last = pos(e);
+          ctx.strokeStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(last.x, last.y);
+          ctx.lineTo(last.x + 0.1, last.y + 0.1);
+          ctx.stroke();
+          if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (err) {} }
+        });
+        canvas.addEventListener("pointermove", function(e){
+          if (!drawing) return;
+          var p = pos(e);
+          ctx.strokeStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(last.x, last.y);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          last = p;
+        });
+        ["pointerup", "pointercancel", "pointerleave"].forEach(function(ev){
+          canvas.addEventListener(ev, function(){ drawing = false; });
+        });
+        var actions = playEl("div", "play-actions");
+        var clear = playEl("button", "btn btn-ghost btn-small", "Start over");
+        clear.type = "button";
+        clear.addEventListener("click", function(){
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, rect.width, rect.height);
+        });
+        var done = playEl("button", "btn btn-primary", "I'm done");
+        done.type = "button";
+        done.addEventListener("click", function(){ playFinish(d.done); });
+        actions.appendChild(clear);
+        actions.appendChild(document.createTextNode(" "));
+        actions.appendChild(done);
+        body.appendChild(actions);
+      }
+      /* Bodymap: tap where you feel it, then the word that fits —
+         Book 6's Where Do You Feel It? */
+      var PLAY_BODY_ART = '<svg viewBox="0 0 230 340" aria-hidden="true">'
+        + '<path d="M80 96 Q38 132 24 178" stroke="#F6D98A" stroke-width="17" fill="none" stroke-linecap="round"/>'
+        + '<path d="M150 96 Q192 132 206 178" stroke="#F6D98A" stroke-width="17" fill="none" stroke-linecap="round"/>'
+        + '<circle cx="115" cy="42" r="30" fill="#F6D98A" stroke="#C9A84C" stroke-width="2.5"/>'
+        + '<circle cx="104" cy="40" r="3" fill="#3D3630"/><circle cx="126" cy="40" r="3" fill="#3D3630"/>'
+        + '<path d="M105 52 Q115 57 125 52" stroke="#6E4A33" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+        + '<rect x="78" y="78" width="74" height="120" rx="30" fill="#B388E8" stroke="#7C3AED" stroke-width="2.5"/>'
+        + '<rect x="82" y="196" width="28" height="106" rx="12" fill="#3E7CB1"/>'
+        + '<rect x="120" y="196" width="28" height="106" rx="12" fill="#3E7CB1"/>'
+        + '</svg>';
+      function playBodymap(body, d){
+        var assigned = {}, count = 0, selected = null;
+        var stage = playEl("div", "body-stage");
+        var art = playEl("div", "body-art");
+        art.innerHTML = PLAY_BODY_ART;
+        stage.appendChild(art);
+        var zoneBtns = {};
+        d.zones.forEach(function(z){
+          var b = playEl("button", "body-zone", z[1]);
+          b.type = "button";
+          b.style.left = z[2] + "%";
+          b.style.top = z[3] + "%";
+          b.setAttribute("aria-label", z[1]);
+          b.addEventListener("click", function(){
+            selected = z[0];
+            wordLine.textContent = "How does your " + z[1].toLowerCase() + " feel? Tap a word:";
+          });
+          zoneBtns[z[0]] = b;
+          stage.appendChild(b);
+        });
+        body.appendChild(stage);
+        var wordLine = playEl("p", "body-word", "Tap a place on the body to start!");
+        body.appendChild(wordLine);
+        var chips = playEl("div", "chip-row");
+        chips.style.justifyContent = "center";
+        d.words.forEach(function(w){
+          var b = playEl("button", "play-chip", w);
+          b.type = "button";
+          b.addEventListener("click", function(){
+            if (!selected) { playSetStatus("Tap a place on the body first — head, tummy, legs…"); return; }
+            if (assigned[selected] == null) count++;
+            assigned[selected] = w;
+            var zone = d.zones.filter(function(z){ return z[0] === selected; })[0];
+            zoneBtns[selected].textContent = zone[1] + " \u00B7 " + w;
+            zoneBtns[selected].classList.add("is-done");
+            playSetStatus(count + " place" + (count === 1 ? "" : "s") + " filled in.");
+            doneBtn.disabled = count < (d.min || 3);
+          });
+          chips.appendChild(b);
+        });
+        body.appendChild(chips);
+        var actions = playEl("div", "play-actions");
+        var doneBtn = playEl("button", "btn btn-primary", "I'm done");
+        doneBtn.type = "button";
+        doneBtn.disabled = true;
+        doneBtn.addEventListener("click", function(){ playFinish(d.done); });
+        actions.appendChild(doneBtn);
+        body.appendChild(actions);
+      }
+      /* Hunt: find the hidden things in the scene — the books'
+         hidden-treasure pages, with a checklist that ticks off and
+         a Hint button that sparkles the next unfound thing. */
+      var HUNT_SPOTS = [[10, 16], [30, 10], [50, 18], [70, 10], [88, 20], [16, 44], [38, 38], [58, 46], [78, 40], [92, 56], [24, 70], [46, 64], [66, 74], [84, 66], [52, 88], [90, 86], [8, 84], [32, 90], [70, 90], [58, 26]];
+      function playHunt(body, d){
+        var scene = playEl("div", "hunt-scene");
+        var decor = playEl("div", "hunt-decor");
+        decor.innerHTML = huntSceneSVG(d.scene);
+        scene.appendChild(decor);
+        var spots = playShuffle(HUNT_SPOTS.slice());
+        var totalRegular = 0, foundRegular = 0, bonusFound = false;
+        var groups = {}, groupOrder = [];
+        var itemBtns = [];
+        d.items.forEach(function(item, ii){
+          var glyph = item[0], label = item[1], bonus = !!item[2];
+          if (!bonus) totalRegular++;
+          if (!groups[label]) { groups[label] = { glyph: glyph, total: 0, found: 0, bonus: bonus }; groupOrder.push(label); }
+          groups[label].total++;
+          var b = playEl("button", "hunt-item");
+          b.type = "button";
+          b.style.left = spots[ii % spots.length][0] + "%";
+          b.style.top = spots[ii % spots.length][1] + "%";
+          b.innerHTML = HUNT_GLYPHS[glyph] || "";
+          b.setAttribute("aria-label", "Hidden: " + label);
+          b.addEventListener("click", function(){
+            if (b.classList.contains("is-found")) return;
+            b.classList.add("is-found");
+            groups[label].found++;
+            refreshChips();
+            if (bonus) {
+              bonusFound = true;
+              playSetStatus("You found Pip's golden star charm — bonus! \u2605");
+            } else {
+              foundRegular++;
+              if (foundRegular === totalRegular) {
+                playFinish(d.done + (bonusFound ? " And you found Pip's golden star charm too — bonus! \u2605" : ""));
+                return;
+              }
+              playSetStatus("You found the " + label.toLowerCase() + "! " + (totalRegular - foundRegular) + " more to find.");
+            }
+          });
+          itemBtns.push(b);
+          scene.appendChild(b);
+        });
+        body.appendChild(scene);
+        var list = playEl("div", "hunt-list");
+        body.appendChild(list);
+        function refreshChips(){
+          list.innerHTML = "";
+          groupOrder.forEach(function(label){
+            var g = groups[label];
+            var chip = playEl("span", "hunt-chip" + (g.found === g.total ? " is-found" : ""));
+            chip.innerHTML = HUNT_GLYPHS[g.glyph] || "";
+            chip.appendChild(document.createTextNode(label + (g.total > 1 ? " \u00B7 " + g.found + " of " + g.total : "") + (g.bonus ? " \u00B7 bonus" : "")));
+            list.appendChild(chip);
+          });
+        }
+        refreshChips();
+        var actions = playEl("div", "play-actions");
+        var hint = playEl("button", "btn btn-ghost btn-small", "Hint, please!");
+        hint.type = "button";
+        hint.addEventListener("click", function(){
+          var next = itemBtns.filter(function(b){ return !b.classList.contains("is-found"); })[0];
+          if (!next) return;
+          next.classList.add("is-hint");
+          setTimeout(function(){ next.classList.remove("is-hint"); }, 2300);
+        });
+        actions.appendChild(hint);
+        body.appendChild(actions);
+      }
+      /* Faces: the feelings check-in pages — tap every face that
+         shows how you feel, then I'm done. */
+      function playFaces(body, d){
+        var picked = {};
+        var grid = playEl("div", "feelings-grid");
+        d.faces.forEach(function(id){
+          var b = playEl("button", "feeling-btn");
+          b.type = "button";
+          b.setAttribute("aria-pressed", "false");
+          b.innerHTML = actFaceSVG(id) + "<span>" + ACT_FACES[id].label + "</span>";
+          b.addEventListener("click", function(){
+            picked[id] = !picked[id];
+            b.setAttribute("aria-pressed", String(!!picked[id]));
+            doneBtn.disabled = !Object.keys(picked).some(function(k){ return picked[k]; });
+          });
+          grid.appendChild(b);
+        });
+        body.appendChild(grid);
+        var actions = playEl("div", "play-actions");
+        var doneBtn = playEl("button", "btn btn-primary", "I'm done");
+        doneBtn.type = "button";
+        doneBtn.disabled = true;
+        doneBtn.addEventListener("click", function(){ playFinish(d.done); });
+        actions.appendChild(doneBtn);
+        body.appendChild(actions);
+      }
+      /* Ladder: build a courage ladder — pick the big try, then tap
+         small steps to fill the rungs from the easiest up. */
+      function playLadder(body, d){
+        var goal = null, filled = 0;
+        playQuestion(body, "What is your big try?");
+        var goalRow = playEl("div", "chip-row");
+        goalRow.style.justifyContent = "center";
+        goalRow.style.marginBottom = "16px";
+        d.goals.forEach(function(g){
+          var b = playEl("button", "play-chip", g);
+          b.type = "button";
+          b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", function(){
+            goal = g;
+            Array.prototype.forEach.call(goalRow.children, function(c){ c.setAttribute("aria-pressed", String(c === b)); });
+            playSetStatus("Now build your ladder — tap a small step for rung 1!");
+          });
+          goalRow.appendChild(b);
+        });
+        body.appendChild(goalRow);
+        var stage = playEl("div", "order-stage");
+        var slots = [];
+        for (var s = 0; s < 5; s++) {
+          var slot = playEl("div", "order-slot");
+          slot.appendChild(playEl("span", "order-num", String(s + 1)));
+          slot.appendChild(playEl("span", null, s === 4 ? "Step 5 — your big try!" : "Step " + (s + 1) + (s === 0 ? " — the easiest first step" : "")));
+          stage.appendChild(slot);
+          slots.push(slot);
+        }
+        body.appendChild(stage);
+        var chips = playEl("div", "chip-row");
+        chips.style.justifyContent = "center";
+        playShuffle(d.steps.slice()).forEach(function(step){
+          var b = playEl("button", "play-chip", step);
+          b.type = "button";
+          b.addEventListener("click", function(){
+            if (!goal) { playSetStatus("Pick your big try first — it's at the top!"); return; }
+            if (filled >= 5) return;
+            var slot = slots[filled];
+            slot.classList.add("is-filled");
+            slot.innerHTML = "";
+            slot.appendChild(playEl("span", "order-num", String(filled + 1)));
+            slot.appendChild(playEl("span", null, step));
+            b.disabled = true;
+            b.style.visibility = "hidden";
+            filled++;
+            if (filled === 5) setTimeout(function(){ playFinish(d.done); }, 450);
+            else playSetStatus("Rung " + filled + " done — " + (5 - filled) + " to go!");
+          });
+          chips.appendChild(b);
+        });
+        body.appendChild(chips);
+      }
+      /* Experiment: Book 6's Calm Experiment — pick a tool, notice
+         how your body feels before and after, then a second tool,
+         then say which helped more today. */
+      function playExperiment(body, d){
+        var tool1 = null, tool2 = null;
+        function facePick(qText, faceIds, cb){
+          body.innerHTML = "";
+          playQuestion(body, qText);
+          var grid = playEl("div", "feelings-grid");
+          faceIds.forEach(function(id){
+            var b = playEl("button", "feeling-btn");
+            b.type = "button";
+            b.setAttribute("aria-pressed", "false");
+            b.innerHTML = actFaceSVG(id) + "<span>" + ACT_FACES[id].label + "</span>";
+            b.addEventListener("click", function(){
+              Array.prototype.forEach.call(grid.children, function(c){ c.setAttribute("aria-pressed", String(c === b)); });
+              setTimeout(cb, 500);
+            });
+            grid.appendChild(b);
+          });
+          body.appendChild(grid);
+        }
+        function toolPick(qText, exclude, cb){
+          body.innerHTML = "";
+          playQuestion(body, qText);
+          var grid = playEl("div", "pick-grid");
+          d.tools.forEach(function(t){
+            if (t === exclude) return;
+            var b = playEl("button", "pick-card", t);
+            b.type = "button";
+            b.addEventListener("click", function(){ cb(t); });
+            grid.appendChild(b);
+          });
+          body.appendChild(grid);
+        }
+        function step1(){ toolPick("Pick your first calm tool to try.", null, function(t){
+          tool1 = t;
+          playSetStatus("");
+          facePick("Before you try it — how does your body feel?", d.beforeFaces, function(){
+            facePick("Now imagine you tried it: " + t + ". How does your body feel now?", d.afterFaces, function(){
+              playSetStatus("Noticed! One more tool to try.");
+              step2();
+            });
+          });
+        }); }
+        function step2(){ toolPick("Pick a second calm tool — a different one!", tool1, function(t){
+          tool2 = t;
+          facePick("Before you try it — how does your body feel?", d.beforeFaces, function(){
+            facePick("Now imagine you tried it: " + t + ". How does your body feel now?", d.afterFaces, function(){
+              body.innerHTML = "";
+              playQuestion(body, "Which tool helped you more today?");
+              var opts = playEl("div", "play-opts");
+              [tool1, tool2].forEach(function(tool){
+                var b = playEl("button", "play-opt", tool);
+                b.type = "button";
+                b.addEventListener("click", function(){ playFinish(d.done); });
+                opts.appendChild(b);
+              });
+              body.appendChild(opts);
+            });
+          });
+        }); }
+        step1();
+      }
+      /* Maze: Book 5's Decision-Path Maze — tap the glowing square
+         next to Theo's star to walk the thoughtful path. */
+      function playMaze(body, d){
+        var rows = d.grid.length, cols = d.grid[0].length;
+        var hero = null, goal = null, cells = [];
+        var gridEl = playEl("div", "maze-grid");
+        gridEl.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
+        for (var r = 0; r < rows; r++) {
+          cells.push([]);
+          for (var c = 0; c < cols; c++) {
+            var ch = d.grid[r][c];
+            if (ch === "S") hero = { r: r, c: c };
+            if (ch === "T") goal = { r: r, c: c };
+            var b = playEl("button", "maze-cell");
+            b.type = "button";
+            b.disabled = true;
+            (function(rr, cc){
+              b.addEventListener("click", function(){
+                hero = { r: rr, c: cc };
+                if (rr === goal.r && cc === goal.c) { render(); playFinish(d.done); }
+                else { playSetStatus(""); render(); }
+              });
+            })(r, c);
+            cells[r].push(b);
+            gridEl.appendChild(b);
+          }
+        }
+        body.appendChild(gridEl);
+        body.appendChild(playEl("p", "maze-legend", "The star is Theo \u00B7 the tree is the Meeting Tree"));
+        function render(){
+          for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+            var ch = d.grid[r][c], b = cells[r][c];
+            var isHero = hero.r === r && hero.c === c;
+            var isGoal = goal.r === r && goal.c === c;
+            var adjacent = Math.abs(hero.r - r) + Math.abs(hero.c - c) === 1 && ch !== "#";
+            b.className = "maze-cell" + (ch === "#" ? " is-wall" : " is-path") + (isHero ? " is-hero" : "") + (adjacent && !isGoal ? " is-next" : "");
+            b.disabled = !adjacent;
+            b.innerHTML = isHero
+              ? '<span style="font-size:1.35rem;color:#C99700;line-height:1">\u2605</span>'
+              : isGoal
+                ? '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="21" y="27" width="6" height="14" fill="#8A5A33"/><circle cx="24" cy="19" r="14" fill="#3E7D55"/><circle cx="13" cy="26" r="9" fill="#3E7D55"/><circle cx="35" cy="26" r="9" fill="#3E7D55"/></svg>'
+                : (ch === "S" ? HUNT_GLYPHS.flag : "");
+            b.setAttribute("aria-label", isGoal ? "The Meeting Tree" : isHero ? "Theo is here" : ch === "#" ? "Bushes" : "Path");
+          }
+        }
+        render();
+      }
+      var PLAY_ENGINES = {
+        rounds: playRounds, multi: playMulti, sentences: playSentences,
+        pick: playPick, checklist: playChecklist, order: playOrder,
+        sort: playSort, color: playColor, draw: playDraw,
+        bodymap: playBodymap, hunt: playHunt, faces: playFaces,
+        ladder: playLadder, experiment: playExperiment, maze: playMaze
+      };
+
+      /* The activities list: one block per book (numbered medallion,
+         like the shelf), one pill per remade activity. Only
+         activities with a remake in PLAY_ACTIVITIES are listed, so
+         the instruction-only pages never appear. */
       function renderActivities(){
         var wrap = $("activitiesList");
         if (!wrap) return;
+        /* Rebuilding the shelf closes any activity in progress, so
+           the panel never shows a game for a book that has changed. */
+        var player = $("activityPlayer"), home = $("activitiesHome");
+        if (player && home) { player.hidden = true; home.hidden = false; playCtx = null; }
         wrap.innerHTML = "";
         LIBRARY_BOOKS.forEach(function(lb){
-          var acts = BOOK_ACTIVITIES[lb.n];
-          if (!acts || !acts.length) return;
+          var acts = (BOOK_ACTIVITIES[lb.n] || []).filter(function(a){ return !!PLAY_ACTIVITIES[lb.n + ":" + a.p]; });
+          if (!acts.length) return;
           /* A book a grown-up hid from the kids' shelf keeps its
              activities off the kids' Play Nook too. */
           if (appMode === "kids" && !shownToKids("brightminds-" + lb.n)) return;
@@ -4880,12 +6346,12 @@
             var label = document.createElement("span");
             label.textContent = a.name;
             var pg = document.createElement("span");
-            pg.className = "act-page";
-            pg.textContent = a.p2 ? ("Pages " + a.p + "\u2013" + a.p2) : ("Page " + a.p);
+            pg.className = "act-play";
+            pg.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.9C8 3.4 7 4 7 4.8z"/></svg>Play';
             b.appendChild(label);
             b.appendChild(pg);
-            b.setAttribute("aria-label", a.name + " \u2014 from Book " + lb.n + ", \u201C" + lb.title + "\u201D. Opens the book at page " + a.p + ".");
-            b.addEventListener("click", function(){ openBookActivity(lb, a.p); });
+            b.setAttribute("aria-label", a.name + " \u2014 from Book " + lb.n + ", \u201C" + lb.title + "\u201D. Play the activity here.");
+            b.addEventListener("click", function(){ openPlayActivity(lb, a); });
             list.appendChild(b);
           });
           block.appendChild(list);
