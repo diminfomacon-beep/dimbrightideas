@@ -141,6 +141,18 @@
         text-shadow: 0 3px 0 rgba(59, 29, 107, 0.5), 0 12px 28px rgba(24, 6, 56, 0.55);
       }
       .hero-flourish { width: clamp(140px, 26vw, 210px); height: auto; margin-top: 8px; display: block; }
+      /* Kids mode marker: a chunky gold pill under the golden accent
+         line, shown only in Kids mode, so the mode reads at a glance.
+         Adult mode never shows it. */
+      .hero-kids-tag {
+        margin: 12px 0 0; padding: 5px 26px 7px;
+        font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 800;
+        font-size: clamp(1.35rem, 3.4vw, 1.9rem); letter-spacing: 0.22em; text-indent: 0.22em;
+        color: #3B1D6B; background: linear-gradient(180deg, #FFD968, #F5B82E);
+        border: 3px solid #FFF7E0; border-radius: 999px;
+        box-shadow: 0 6px 18px rgba(24, 6, 56, 0.55), inset 0 -3px 0 rgba(146, 90, 10, 0.35);
+        transform: rotate(-2deg);
+      }
       .hero-star { animation: heroTwinkle 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
       @keyframes heroTwinkle {
         0%, 100% { opacity: 0.35; transform: scale(0.75); }
@@ -1096,6 +1108,7 @@
               <path d="M124 10 H196" stroke="#F5C04E" stroke-width="3" stroke-linecap="round" />
               <path d="M100 1.5 L102.7 7.3 L108.5 10 L102.7 12.7 L100 18.5 L97.3 12.7 L91.5 10 L97.3 7.3 Z" fill="#F5C04E" />
             </svg>
+            <p class="hero-kids-tag" id="heroKidsTag" hidden>KIDS</p>
           </div>
         </div>
         <p id="libMsg" class="lib-msg" role="status"></p>
@@ -4692,6 +4705,9 @@
         var kidsOn = kidsModeEnabled();
         $("accountRow").hidden = !adult;
         $("accountMsg").hidden = !adult;
+        /* The hero card wears a big KIDS pill under its golden accent
+           line in Kids mode only — Adult mode's card stays as it was. */
+        $("heroKidsTag").hidden = adult;
         /* The shelf-footer credit links to the D.I.M. site in Adult
            mode; in Kids mode it is plain text, nothing tappable. */
         $("creditAdult").hidden = !adult;
