@@ -15,41 +15,57 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <style>
       :root {
-        --bg: #FAF7F2;
-        --bg-deep: #EFE8DD;
-        --panel: #FFFDF8;
-        --ink: #3D3630;
-        --ink-soft: #7D7264;
-        --accent: #8A7A68;
-        --accent-dark: #6F6151;
-        --accent-soft: #E8DFD3;
-        --line: #D9CDBB;
+        color-scheme: light;
+        --bg: #EFE9FF;
+        --bg-mid: #FFF4E8;
+        --bg-deep: #FFE8D6;
+        --panel: #FFFFFF;
+        --ink: #2E2145;
+        --ink-soft: #6F5F92;
+        --accent: #7C3AED;
+        --accent-dark: #5B21B6;
+        --accent-soft: #EDE9FE;
+        --accent-pink: #DB2777;
+        --accent-teal: #0F766E;
+        --line: #D9CFF7;
         --paper: #fffdf6;
         --paper-edge: #efe6d8;
         --danger: #b3372f;
-        --shadow: 0 18px 45px rgba(84, 70, 55, 0.25);
-        --wood: #9A6B4F;
-        --wood-light: #C79F78;
-        --wood-dark: #6E4A33;
-        --shelf-back: #E7DCC8;
+        --shadow: 0 18px 45px rgba(91, 33, 182, 0.18);
+        --shadow-soft: 0 10px 28px rgba(91, 33, 182, 0.12);
+        --wood: #8A5A36;
+        --wood-light: #C68B4E;
+        --wood-dark: #5F3A1E;
+        --shelf-back: #FFF7E8;
+        --shelf-stripe: rgba(124, 58, 237, 0.05);
+        --plate: #FFF3D6;
+        --plate-ink: #5F3A1E;
         --page-ratio: 1;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #211D19;
-          --bg-deep: #171410;
-          --panel: #2E2924;
-          --ink: #F2ECE3;
-          --ink-soft: #BCAF9F;
-          --accent: #C9B79C;
-          --accent-dark: #DCCBB2;
-          --accent-soft: #3A342C;
-          --line: #4A4238;
+          color-scheme: dark;
+          --bg: #1D1733;
+          --bg-mid: #241B40;
+          --bg-deep: #171126;
+          --panel: #2C2347;
+          --ink: #F6F1FF;
+          --ink-soft: #C9BCEC;
+          --accent: #A78BFA;
+          --accent-dark: #C4B5FD;
+          --accent-soft: #3B2D63;
+          --accent-pink: #F472B6;
+          --accent-teal: #2DD4BF;
+          --line: #4E3F7A;
           --shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
-          --wood: #77543B;
-          --wood-light: #97714F;
-          --wood-dark: #503827;
-          --shelf-back: #262019;
+          --shadow-soft: 0 10px 28px rgba(0, 0, 0, 0.4);
+          --wood: #6E4525;
+          --wood-light: #9A6A38;
+          --wood-dark: #3F2712;
+          --shelf-back: #2A2145;
+          --shelf-stripe: rgba(167, 139, 250, 0.07);
+          --plate: #3B2D1E;
+          --plate-ink: #FDE9C4;
         }
       }
       * { box-sizing: border-box; }
@@ -57,7 +73,10 @@
       html, body { margin: 0; }
       body {
         font-family: "Nunito", system-ui, sans-serif;
-        background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        background:
+          radial-gradient(circle at 12% 0%, rgba(219, 39, 119, 0.10) 0 90px, transparent 91px),
+          radial-gradient(circle at 88% 8%, rgba(15, 118, 110, 0.10) 0 110px, transparent 111px),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-mid) 52%, var(--bg-deep) 100%);
         color: var(--ink);
         min-height: 100vh;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
@@ -79,11 +98,11 @@
         background: var(--panel); transition: transform 0.08s ease, background 0.15s ease;
       }
       .btn:active { transform: scale(0.97); }
-      .btn-primary { background: var(--accent); color: #fff; }
+      .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 8px 20px rgba(124, 58, 237, 0.32); }
       .btn-primary:hover { background: var(--accent-dark); }
-      @media (prefers-color-scheme: dark) { .btn-primary { color: #2A241D; } .btn-primary:hover { background: var(--accent-dark); } }
+      @media (prefers-color-scheme: dark) { .btn-primary { color: #1D1733; } .btn-primary:hover { background: var(--accent-dark); } }
       .btn-ghost { border-color: var(--line); background: var(--panel); color: var(--ink); }
-      .btn-ghost:hover { background: var(--accent-soft); }
+      .btn-ghost:hover { background: var(--accent-soft); border-color: var(--accent); }
       .btn-ghost[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
       @media (prefers-color-scheme: dark) { .btn-ghost[aria-pressed="true"] { color: var(--accent-dark); } }
       .btn-small { min-height: 44px; padding: 8px 16px; font-size: 0.95rem; }
@@ -99,32 +118,40 @@
       .lib-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
       .upload-btn {
         min-height: 56px; padding: 12px 26px; border-radius: 999px; cursor: pointer; border: 0;
-        background: var(--accent); color: #fff; font-weight: 800; font-size: 1.08rem;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-pink) 130%); color: #fff; font-weight: 800; font-size: 1.08rem;
         display: inline-flex; align-items: center; gap: 10px;
-        box-shadow: 0 8px 22px rgba(138, 122, 104, 0.35);
+        box-shadow: 0 10px 24px rgba(124, 58, 237, 0.38);
       }
-      @media (prefers-color-scheme: dark) { .upload-btn { color: #2A241D; } }
+      @media (prefers-color-scheme: dark) { .upload-btn { color: #1D1733; background: var(--accent); } }
       .upload-btn:active { transform: scale(0.97); }
       .upload-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
       .lib-msg { min-height: 1.4em; color: var(--accent-dark); font-weight: 700; margin: 10px 2px; }
       .lib-msg.error { color: var(--danger); }
 
-      /* ---------- Bookshelf ---------- */
+      /* ---------- Bookshelf: ONE shelf, one stack per series ---------- */
       .shelf-heading {
-        font-family: "Baloo 2", sans-serif; font-size: 1.3rem; line-height: 1.15;
-        margin: 26px 2px 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+        font-family: "Baloo 2", sans-serif; font-size: 1.45rem; line-height: 1.15;
+        margin: 28px 2px 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+        color: var(--ink);
       }
-      .shelf-heading span { font-family: "Nunito", sans-serif; font-size: 0.92rem; font-weight: 800; color: var(--ink-soft); }
-      .shelf-heading:first-of-type { margin-top: 6px; }
+      .shelf-heading span { font-family: "Nunito", sans-serif; font-size: 0.95rem; font-weight: 800; color: var(--ink-soft); }
       .shelf {
-        margin-top: 20px; padding: 24px 18px 16px; border-radius: 16px;
-        background: var(--shelf-back); border: 3px solid var(--wood-dark);
-        box-shadow: inset 0 12px 26px rgba(80, 55, 30, 0.16), var(--shadow);
+        margin-top: 14px; padding: 26px 22px 20px; border-radius: 22px;
+        background:
+          repeating-linear-gradient(90deg, var(--shelf-stripe) 0 22px, transparent 22px 44px),
+          linear-gradient(180deg, var(--shelf-back) 0%, var(--shelf-back) 100%);
+        border: 4px solid var(--wood-dark);
+        box-shadow: inset 0 14px 30px rgba(95, 58, 30, 0.14), inset 0 -6px 0 rgba(95, 58, 30, 0.10), var(--shadow);
       }
+      .shelf-stacks {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 30px 36px; align-items: start;
+      }
+      @media (max-width: 900px) { .shelf-stacks { grid-template-columns: 1fr; } }
+      .shelf-stack { min-width: 0; }
       .shelf-books {
         --book-h: 198px; --plank-h: 18px;
         display: flex; flex-wrap: wrap; align-items: flex-end;
-        column-gap: 9px; row-gap: var(--plank-h); padding: 0 4px;
+        column-gap: 8px; row-gap: var(--plank-h); padding: 0 4px;
         background-image: linear-gradient(180deg,
           rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) var(--book-h),
           var(--wood-light) var(--book-h),
@@ -133,7 +160,28 @@
         background-size: 100% calc(var(--book-h) + var(--plank-h));
         background-repeat: repeat-y; background-position: 0 0;
       }
-      @media (max-width: 560px) { .shelf-books { --book-h: 172px; } }
+      @media (max-width: 560px) { .shelf-books { --book-h: 172px; } .shelf { padding: 20px 14px 16px; } }
+      /* Nameplate under each stack: series name + age group */
+      .stack-label {
+        margin-top: 14px; background: var(--plate); color: var(--plate-ink);
+        border: 2px solid var(--wood); border-radius: 14px;
+        padding: 10px 14px 11px; text-align: center;
+        box-shadow: 0 4px 10px rgba(95, 58, 30, 0.18);
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
+      }
+      .stack-label strong { font-family: "Baloo 2", sans-serif; font-size: 1.12rem; line-height: 1.15; }
+      .stack-age {
+        background: var(--accent); color: #fff; border-radius: 999px;
+        font-size: 0.78rem; font-weight: 800; letter-spacing: 0.03em; padding: 3px 10px; white-space: nowrap;
+      }
+      @media (prefers-color-scheme: dark) { .stack-age { color: #1D1733; } }
+      .stack-sub { width: 100%; font-size: 0.88rem; font-weight: 700; opacity: 0.82; }
+      /* Your own books + the sample live on the same shelf, on the row below */
+      .shelf-extra { margin-top: 30px; padding-top: 26px; border-top: 3px dashed color-mix(in srgb, var(--wood) 55%, transparent); }
+      .shelf-books--extra { --book-h: 168px; }
+      @media (max-width: 560px) { .shelf-books--extra { --book-h: 150px; } }
+      .stack-label--extra { background: var(--panel); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow-soft); }
+      .stack-label--extra .stack-sub { color: var(--ink-soft); opacity: 1; }
       .shelf-item { position: relative; height: var(--book-h); flex: none; }
       .shelf-book {
         position: relative; height: 100%; display: flex; justify-content: center;
@@ -187,9 +235,9 @@
       @media (hover: none) { .spine-remove { opacity: 0.85; pointer-events: auto; } }
       .spine-remove.armed { background: var(--danger); color: #fff; border-color: var(--danger); opacity: 1; pointer-events: auto; }
       .empty-state {
-        border: 2px dashed var(--line); border-radius: 18px; padding: 30px 20px;
-        text-align: center; color: var(--ink-soft); font-weight: 600; margin-top: 18px;
-        background: color-mix(in srgb, var(--panel) 55%, transparent);
+        border: 2px dashed var(--line); border-radius: 18px; padding: 22px 20px;
+        text-align: center; color: var(--ink-soft); font-weight: 600; margin-top: 16px;
+        background: color-mix(in srgb, var(--panel) 72%, transparent);
       }
 
       /* ---------- Reader ---------- */
@@ -267,9 +315,9 @@
       .nav-btn {
         width: 60px; height: 60px; min-height: 60px; border-radius: 50%; border: 0;
         background: var(--accent); color: #fff; display: grid; place-items: center;
-        box-shadow: 0 8px 20px rgba(138, 122, 104, 0.35); padding: 0;
+        box-shadow: 0 8px 20px rgba(124, 58, 237, 0.35); padding: 0;
       }
-      @media (prefers-color-scheme: dark) { .nav-btn { color: #2A241D; } }
+      @media (prefers-color-scheme: dark) { .nav-btn { color: #1D1733; } }
       .nav-btn svg { width: 26px; height: 26px; }
       .page-label { font-weight: 800; font-size: 1.05rem; min-width: 9.5em; text-align: center; }
       .no-words-note { text-align: center; color: var(--ink-soft); font-weight: 700; margin: 10px auto 0; max-width: 40em; }
@@ -367,7 +415,7 @@
       body.bedtime-on { background: linear-gradient(180deg,#2B241C 0%,#1E1913 100%); color:#EDE6D8; }
       body.bedtime-on .stage { filter: brightness(0.78) sepia(0.18); }
       body.bedtime-on .narrate-bar, body.bedtime-on .words-panel { background:#2E2820; border-color:#4A4238; }
-      .section-card { margin-top:22px; background:var(--panel); border:2px solid var(--line); border-radius:20px; padding:18px; }
+      .section-card { margin-top:22px; background:var(--panel); border:2px solid var(--line); border-radius:20px; padding:18px; box-shadow: var(--shadow-soft); }
       .section-card h2 { font-family:"Baloo 2",sans-serif; margin:0 0 6px; font-size:1.35rem; line-height:1.15; }
       .section-card p.lead { margin:0 0 14px; color:var(--ink-soft); font-weight:600; }
       .stats-row { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
@@ -397,7 +445,9 @@
       /* ---------- Account (sign-in) ---------- */
       .account-row {
         margin-top: 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-        background: var(--panel); border: 2px solid var(--line); border-radius: 20px; padding: 12px 16px;
+        background: linear-gradient(135deg, var(--accent-soft) 0%, var(--panel) 62%);
+        border: 2px solid var(--line); border-radius: 20px; padding: 12px 16px;
+        box-shadow: var(--shadow-soft);
       }
       .account-status { margin: 0; font-weight: 700; flex: 1 1 240px; }
       .account-status .who { color: var(--accent-dark); font-weight: 800; }
@@ -517,13 +567,33 @@
           <button id="signOutBtn" class="btn btn-ghost btn-small" type="button" hidden>Sign out</button>
         </div>
         <p id="accountMsg" class="account-msg" role="status"></p>
-        <h2 class="shelf-heading" id="brightMindsHeading">D.I.M. Bright Minds <span>Ages 4&ndash;8</span></h2>
+        <h2 class="shelf-heading">Kids&rsquo; bookshelf <span>Every children&rsquo;s book lives on this one shelf &mdash; each series is its own stack</span></h2>
         <div class="shelf">
-          <div id="shelfBooks" class="shelf-books"></div>
-        </div>
-        <h2 class="shelf-heading" id="littleHeartsHeading">Little Hearts Big Feelings <span>Ages 2&ndash;4</span></h2>
-        <div class="shelf">
-          <div id="shelfBooksLH" class="shelf-books"></div>
+          <div class="shelf-stacks">
+            <div class="shelf-stack">
+              <div id="shelfBooks" class="shelf-books"></div>
+              <div class="stack-label" id="brightMindsHeading">
+                <strong>D.I.M. Bright Minds</strong>
+                <span class="stack-age">Ages 4&ndash;8</span>
+                <span class="stack-sub">Feelings adventures in Brightwood</span>
+              </div>
+            </div>
+            <div class="shelf-stack">
+              <div id="shelfBooksLH" class="shelf-books"></div>
+              <div class="stack-label" id="littleHeartsHeading">
+                <strong>Little Hearts Big Feelings</strong>
+                <span class="stack-age">Ages 2&ndash;4</span>
+                <span class="stack-sub">Gentle first feelings for little ones</span>
+              </div>
+            </div>
+          </div>
+          <div class="shelf-extra">
+            <div id="shelfBooksExtra" class="shelf-books shelf-books--extra"></div>
+            <div class="stack-label stack-label--extra">
+              <strong>Your own books &amp; the sample story</strong>
+              <span class="stack-sub">Books you add yourself, plus &ldquo;The Little Lantern&rdquo; to try</span>
+            </div>
+          </div>
         </div>
         <div id="emptyState" class="empty-state">No books of your own yet — tap “Add a book (PDF)” above and it will stand here on the shelf, ready to read.</div>
 
@@ -1537,7 +1607,7 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "shelf-book" + ((opts.sample || opts.tag) ? " has-tag" : "") + (opts.ribbon ? " has-ribbon" : "") + (opts.locked ? " is-locked" : "");
-        var w = Math.max(48, Math.min(88, Math.round(42 + (opts.pageCount || 6) * 0.9)));
+        var w = Math.max(48, Math.min(84, Math.round(40 + (opts.pageCount || 6) * 0.82)));
         btn.style.width = w + "px";
         btn.style.backgroundColor = opts.color;
         btn.setAttribute("aria-label", "Open " + opts.name);
@@ -1592,6 +1662,8 @@
         shelf.innerHTML = "";
         var shelfLH = $("shelfBooksLH");
         if (shelfLH) shelfLH.innerHTML = "";
+        var shelfExtra = $("shelfBooksExtra");
+        if (shelfExtra) shelfExtra.innerHTML = "";
         $("emptyState").hidden = books.length > 0;
         books.sort(function (a, b) { return (b.addedAt || 0) - (a.addedAt || 0); });
         LIBRARY_BOOKS.forEach(function (lb) {
@@ -1662,7 +1734,11 @@
             }
           });
         }
-        shelf.appendChild(makeShelfItem({
+        /* The sample story and Dana's own uploads share the bottom row
+           of the same single kids' shelf — they are not part of either
+           series stack above them. */
+        var extraShelf = shelfExtra || shelf;
+        extraShelf.appendChild(makeShelfItem({
           name: "The Little Lantern",
           pageCount: 6,
           color: "#B08D57",
@@ -1675,7 +1751,7 @@
              sent it there when uploading; everything else is Adult-mode
              only. Removing a book is a grown-up job too. */
           if (appMode === "kids" && rec.kidsShelf !== true) return;
-          shelf.appendChild(makeShelfItem({
+          extraShelf.appendChild(makeShelfItem({
             name: rec.name,
             pageCount: rec.pageCount,
             color: spineColorFor(rec.name || ""),
