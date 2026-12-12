@@ -137,22 +137,26 @@
       }
       .shelf-heading span { font-family: "Nunito", sans-serif; font-size: 0.95rem; font-weight: 800; color: var(--ink-soft); }
       .shelf {
-        margin-top: 14px; padding: 26px 22px 20px; border-radius: 22px;
+        margin-top: 14px; padding: 20px 16px 16px; border-radius: 22px;
         background:
           repeating-linear-gradient(90deg, var(--shelf-stripe) 0 22px, transparent 22px 44px),
           linear-gradient(180deg, var(--shelf-back) 0%, var(--shelf-back) 100%);
         border: 4px solid var(--wood-dark);
         box-shadow: inset 0 14px 30px rgba(95, 58, 30, 0.14), inset 0 -6px 0 rgba(95, 58, 30, 0.10), var(--shadow);
       }
+      /* The shelf row is spaced for FOUR stacks side by side, so a new
+         series joins as another stack instead of needing a new shelf.
+         Narrower screens wrap the stacks rather than squeezing them. */
       .shelf-stacks {
-        display: grid; grid-template-columns: 1fr 1fr; gap: 30px 36px; align-items: start;
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; align-items: start;
       }
-      @media (max-width: 900px) { .shelf-stacks { grid-template-columns: 1fr; } }
+      @media (max-width: 1020px) { .shelf-stacks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (max-width: 520px) { .shelf-stacks { grid-template-columns: minmax(0, 1fr); } }
       .shelf-stack { min-width: 0; }
       /* Each series is a flat pile: the books lie on top of each other and
          each title runs straight across its spine, wrapping to two lines. */
       .shelf-books {
-        --plank-h: 18px;
+        --plank-h: 13px;
         display: flex; flex-direction: column; gap: 3px; padding: 0 4px;
       }
       .shelf-books::after {
@@ -161,45 +165,45 @@
         background: linear-gradient(180deg, var(--wood-light) 0, var(--wood) 5px, var(--wood-dark) var(--plank-h));
         box-shadow: 0 4px 8px rgba(60, 40, 20, 0.28);
       }
-      @media (max-width: 560px) { .shelf { padding: 20px 14px 16px; } }
+      @media (max-width: 560px) { .shelf { padding: 16px 10px 12px; } }
       /* Nameplate under each stack: series name + age group */
       .stack-label {
-        margin-top: 14px; background: var(--plate); color: var(--plate-ink);
+        margin-top: 10px; background: var(--plate); color: var(--plate-ink);
         border: 2px solid var(--wood); border-radius: 14px;
-        padding: 10px 14px 11px; text-align: center;
+        padding: 8px 10px 9px; text-align: center;
         box-shadow: 0 4px 10px rgba(95, 58, 30, 0.18);
         display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
       }
-      .stack-label strong { font-family: "Baloo 2", sans-serif; font-size: 1.12rem; line-height: 1.15; }
+      .stack-label strong { font-family: "Baloo 2", sans-serif; font-size: 0.98rem; line-height: 1.15; }
       .stack-age {
         background: var(--accent); color: #fff; border-radius: 999px;
-        font-size: 0.78rem; font-weight: 800; letter-spacing: 0.03em; padding: 3px 10px; white-space: nowrap;
+        font-size: 0.7rem; font-weight: 800; letter-spacing: 0.03em; padding: 2px 8px; white-space: nowrap;
       }
       @media (prefers-color-scheme: dark) { .stack-age { color: #1D1733; } }
-      .stack-sub { width: 100%; font-size: 0.88rem; font-weight: 700; opacity: 0.82; }
-      /* Your own books + the sample live on the same shelf, on the row below */
-      .shelf-extra { margin-top: 30px; padding-top: 26px; border-top: 3px dashed color-mix(in srgb, var(--wood) 55%, transparent); }
+      .stack-sub { width: 100%; font-size: 0.8rem; font-weight: 700; opacity: 0.82; }
+      /* Your own books + the sample stand as a stack in the same shelf
+         row as the series stacks (see the markup) — no separate row. */
 
       .stack-label--extra { background: var(--panel); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow-soft); }
       .stack-label--extra .stack-sub { color: var(--ink-soft); opacity: 1; }
       .shelf-item { position: relative; width: 100%; }
       /* A real pile is never perfectly squared up — nudge alternate books. */
-      .shelf-item:nth-child(odd) { padding-right: 9px; }
-      .shelf-item:nth-child(even) { padding-left: 9px; }
+      .shelf-item:nth-child(odd) { padding-right: 5px; }
+      .shelf-item:nth-child(even) { padding-left: 5px; }
       .shelf-book {
         position: relative; width: 100%; display: flex; align-items: center; justify-content: center;
-        padding: 4px 26px; cursor: pointer;
+        padding: 3px 14px; cursor: pointer;
         border: 1px solid rgba(50, 32, 16, 0.45); border-radius: 5px 6px 6px 5px;
         transition: transform 0.5s cubic-bezier(.25, .8, .35, 1.15), box-shadow 0.5s ease;
         box-shadow: inset 0 4px 8px rgba(255, 255, 255, 0.22), inset 0 -7px 10px rgba(0, 0, 0, 0.28), 2px 3px 5px rgba(60, 40, 20, 0.30);
       }
       .shelf-book::before, .shelf-book::after {
-        content: ""; position: absolute; top: 5px; bottom: 5px; width: 7px;
+        content: ""; position: absolute; top: 4px; bottom: 4px; width: 5px;
         border-left: 2px solid rgba(255, 247, 234, 0.55); border-right: 2px solid rgba(255, 247, 234, 0.55);
         pointer-events: none;
       }
-      .shelf-book::before { left: 9px; }
-      .shelf-book::after { right: 9px; }
+      .shelf-book::before { left: 6px; }
+      .shelf-book::after { right: 6px; }
       .shelf-item.pulled { z-index: 5; }
       .shelf-item.pulled .shelf-book {
         transform: translateY(-12px) scale(1.03);
@@ -209,20 +213,20 @@
       .spine-title {
         display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
         overflow: hidden; text-align: center; line-height: 1.15;
-        font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 1rem; letter-spacing: 0.02em;
+        font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 0.84rem; letter-spacing: 0.02em;
         color: #FFF7EA; text-shadow: 0 1px 2px rgba(40, 24, 8, 0.45);
       }
-      .shelf-book.has-tag { padding-right: 76px; }
-      .shelf-book.has-ribbon { padding-left: 42px; }
+      .shelf-book.has-tag { padding-right: 56px; }
+      .shelf-book.has-ribbon { padding-left: 32px; }
       .spine-tag {
-        position: absolute; right: 24px; top: 50%; transform: translateY(-50%);
+        position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
         background: rgba(255, 247, 234, 0.88); color: #6E4A33; border-radius: 999px;
-        font-size: 0.58rem; font-weight: 800; letter-spacing: 0.06em; padding: 2px 6px;
+        font-size: 0.52rem; font-weight: 800; letter-spacing: 0.06em; padding: 2px 5px;
         text-transform: uppercase; pointer-events: none; white-space: nowrap;
       }
       .spine-ribbon {
-        position: absolute; top: 0; left: 22px;
-        width: 13px; height: 26px; background: #B3372F; pointer-events: none;
+        position: absolute; top: 0; left: 12px;
+        width: 10px; height: 20px; background: #B3372F; pointer-events: none;
         clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
       }
       .spine-remove {
@@ -589,13 +593,15 @@
                 <span class="stack-sub">Gentle first feelings for little ones</span>
               </div>
             </div>
-          </div>
-          <div class="shelf-extra">
-            <div id="shelfBooksExtra" class="shelf-books shelf-books--extra"></div>
-            <div class="stack-label stack-label--extra">
-              <strong>Your own books &amp; the sample story</strong>
-              <span class="stack-sub">Books you add yourself, plus &ldquo;The Little Lantern&rdquo; to try</span>
+            <div class="shelf-stack">
+              <div id="shelfBooksExtra" class="shelf-books shelf-books--extra"></div>
+              <div class="stack-label stack-label--extra">
+                <strong>Your own books &amp; the sample story</strong>
+                <span class="stack-sub">Books you add yourself, plus &ldquo;The Little Lantern&rdquo; to try</span>
+              </div>
             </div>
+            <!-- The row is spaced for four stacks: a future series
+                 joins here as a fourth stack on this same shelf. -->
           </div>
         </div>
         <div id="emptyState" class="empty-state">No books of your own yet — tap “Add a book (PDF)” above and it will be stacked here on the shelf, ready to read.</div>
@@ -1243,6 +1249,10 @@
       }
       function applyGateAccess(data) {
         if (!data) return;
+        /* A payment the gate just verified — a live subscription, a
+           purchase, or a code — means uploads are open again, so any
+           note that a past subscription had ended is cleared. */
+        lsDel("dim_sub_lapsed");
         /* /api/verify says which series a token unlocked. No series
            field (older responses) means Bright Minds, exactly as
            before — existing stored access keeps working unchanged. */
@@ -1258,7 +1268,7 @@
         if (data.subscriptionId) lsSet("dim_subscription_id", data.subscriptionId);
       }
       function clearGateKeys() {
-        ["dim_gate_token", "dim_gate_books", "dim_gate_expires", "dim_subscription_id", "dim_gate_kind",
+        ["dim_gate_token", "dim_gate_books", "dim_gate_expires", "dim_subscription_id", "dim_gate_kind", "dim_sub_lapsed",
          "dim_gate_token_lh", "dim_gate_books_lh", "dim_gate_expires_lh", "dim_gate_kind_lh"].forEach(lsDel);
       }
       function clearGateToken() {
@@ -1290,6 +1300,9 @@
         }).then(function (res) {
           if (res.status === 402) {
             clearGateToken();
+            /* The subscription has ended: remember it on this device
+               so uploads close too (books already added stay put). */
+            lsSet("dim_sub_lapsed", "1");
             var dead = gateErr("Your subscription is no longer active.");
             dead.subscriptionDead = true;
             throw dead;
@@ -1367,6 +1380,9 @@
         }).then(function (res) {
           if (res.status === 402) {
             clearGateToken();
+            /* The subscription has ended: remember it on this device
+               so uploads close too (books already added stay put). */
+            lsSet("dim_sub_lapsed", "1");
             var dead = gateErr("Your subscription is no longer active.");
             dead.subscriptionDead = true;
             throw dead;
@@ -1611,8 +1627,9 @@
         btn.type = "button";
         btn.className = "shelf-book" + ((opts.sample || opts.tag) ? " has-tag" : "") + (opts.ribbon ? " has-ribbon" : "") + (opts.locked ? " is-locked" : "");
         /* Books lie flat in the pile, so the page count sets the book's
-           thickness (its height) instead of a standing spine's width. */
-        var t = Math.max(40, Math.min(62, Math.round(30 + (opts.pageCount || 6) * 0.75)));
+           thickness (its height) instead of a standing spine's width.
+           Kept slim so four stacks share one shelf row comfortably. */
+        var t = Math.max(30, Math.min(46, Math.round(22 + (opts.pageCount || 6) * 0.55)));
         btn.style.height = t + "px";
         btn.style.backgroundColor = opts.color;
         btn.setAttribute("aria-label", "Open " + opts.name);
@@ -1739,9 +1756,8 @@
             }
           });
         }
-        /* The sample story and Dana's own uploads share the bottom row
-           of the same single kids' shelf — they are not part of either
-           series stack above them. */
+        /* The sample story and Dana's own uploads stand as their own
+           stack on the same shelf row as the series stacks. */
         var extraShelf = shelfExtra || shelf;
         extraShelf.appendChild(makeShelfItem({
           name: "The Little Lantern",
@@ -2341,24 +2357,53 @@
          (which unlocks books too). Signing out clears those keys, so a
          signed-out visitor is back on the free limit, exactly like the
          paid books locking again. Deleting a book frees its slot,
-         because the count is just the books stored on this device. */
+         because the count is just the books stored on this device.
+         If a subscription ends, the books already on the shelf stay
+         right where they are — they live on this device — but no new
+         books can be added until the reader pays again (resubscribes,
+         buys a book, or uses a code). The gate checks PayPal live:
+         the moment it answers that a subscription is no longer active,
+         this device remembers (dim_sub_lapsed) and uploads close, and
+         any later payment the gate verifies clears that note. Before
+         an upload is allowed on a stored subscription id, the id is
+         checked with the gate first, so a cancellation is caught even
+         if the reader never tried to open a library book after it. */
       var FREE_BOOK_LIMIT = 3;
       var LIMIT_MSG = "Free readers can keep 3 books of their own on the shelf. Subscribing, buying a book, or using an access code removes the limit \u2014 or take a book off the shelf to make room for a new one.";
+      var LAPSED_MSG = "Your subscription has ended, so new books can\u2019t be added right now. The books you already added stay on your shelf \u2014 subscribe again any time to add more.";
+      function subscriptionLapsed() { return lsGet("dim_sub_lapsed") === "1"; }
       function hasUnlimitedUploads() {
+        if (subscriptionLapsed()) return false;
         if (lsGet("dim_subscription_id")) return true;
         return gateBooks().length > 0 || gateBooksLH().length > 0;
       }
+      /* Check a stored subscription id with the gate (which checks
+         PayPal live). A dead subscription sets the lapsed note inside
+         the refresh; a connection hiccup just falls back to what this
+         device last knew, so a subscriber is never blocked by a bad
+         connection. */
+      function verifySubscriptionLive() {
+        if (!authUser || !lsGet("dim_subscription_id")) return Promise.resolve();
+        return refreshSubscriptionToken().catch(function () {});
+      }
+      /* Resolves true (a book may be added), false (free shelf full),
+         or "lapsed" (subscription ended — existing books stay, no new
+         ones). */
       function uploadSlotFree() {
-        if (hasUnlimitedUploads()) return Promise.resolve(true);
-        return dbGetAll().then(function (books) {
-          return books.length < FREE_BOOK_LIMIT;
-        }).catch(function () { return true; });
+        return verifySubscriptionLive().then(function () {
+          if (subscriptionLapsed()) return "lapsed";
+          if (hasUnlimitedUploads()) return true;
+          return dbGetAll().then(function (books) {
+            return books.length < FREE_BOOK_LIMIT;
+          }).catch(function () { return true; });
+        });
       }
       function handleFile(file) {
         if (!file) return;
         if (appMode !== "adult") return;
         if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
         uploadSlotFree().then(function (slotFree) {
+          if (slotFree === "lapsed") { setLibMsg(LAPSED_MSG); return; }
           if (!slotFree) { setLibMsg(LIMIT_MSG); return; }
           setLibMsg("Adding your book\u2026");
           addFile(file);
@@ -2394,8 +2439,10 @@
         $("choiceOverlay").hidden = true;
         if (!up) return;
         /* Count again at save time, so two adds started together can't
-           slip a free reader past the limit. */
+           slip a free reader past the limit — and a subscription that
+           ended while the shelf choice was open closes the add too. */
         uploadSlotFree().then(function (slotFree) {
+          if (slotFree === "lapsed") { setLibMsg(LAPSED_MSG); return; }
           if (!slotFree) { setLibMsg(LIMIT_MSG); return; }
           saveUpload(up, toKids);
         });
