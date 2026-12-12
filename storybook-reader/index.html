@@ -918,6 +918,43 @@
       }
       .buy-close-row { margin-top: 18px; }
 
+      /* ---------- Printed-book pre-order ---------- */
+      .preorder-card {
+        margin-top: 16px; background: var(--paper); border: 2px solid var(--line);
+        border-radius: 16px; padding: 16px;
+      }
+      .preorder-card h3 { font-family: "Baloo 2", sans-serif; margin: 8px 0 4px; font-size: 1.2rem; line-height: 1.2; }
+      .preorder-card p { margin: 0 0 12px; font-weight: 600; color: var(--ink-soft); line-height: 1.55; }
+      .preorder-card p.preorder-fine { margin: 10px 0 0; font-size: 0.92rem; }
+      .preorder-pill {
+        display: inline-block; background: var(--accent-teal); color: #fff; border-radius: 999px;
+        font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; padding: 3px 10px;
+        text-transform: uppercase;
+      }
+      @media (prefers-color-scheme: dark) { .preorder-pill { color: #10201D; } }
+      .reader-preorder {
+        margin-top: 14px; background: var(--panel); border: 2px solid var(--line);
+        border-radius: 20px; padding: 14px 16px; display: flex; flex-wrap: wrap;
+        align-items: center; gap: 10px 14px;
+      }
+      .reader-preorder-text { flex: 1 1 240px; display: flex; flex-direction: column; gap: 2px; }
+      .reader-preorder-text strong { font-size: 1.02rem; }
+      .reader-preorder-text span { color: var(--ink-soft); font-weight: 600; font-size: 0.95rem; line-height: 1.5; }
+      .popup-preorder { margin-top: 14px; border-top: 2px dashed var(--line); padding-top: 14px; }
+      .dialog.book-popup .popup-preorder > p { margin: 0 0 10px; }
+      .preorder-dialog { width: min(480px, 100%); }
+      .preorder-book-line { font-weight: 800; color: var(--ink) !important; }
+      .form-field { margin-bottom: 12px; }
+      .form-field label { display: block; font-weight: 800; margin-bottom: 6px; }
+      .form-field input, .form-field select, .form-field textarea {
+        width: 100%; min-height: 48px; border-radius: 12px; border: 2px solid var(--line);
+        background: var(--bg); padding: 10px 12px; font-weight: 600; color: var(--ink);
+      }
+      .form-field textarea { min-height: 96px; resize: vertical; line-height: 1.45; }
+      .preorder-sent { background: var(--bg); border: 2px dashed var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
+      .preorder-sent p { margin: 0 0 8px; }
+      .preorder-sent p:last-child { margin-bottom: 0; }
+
       /* ---------- Buy page ---------- */
       .buy-top { display: flex; align-items: center; gap: 10px; }
       #buyView .section-card { margin-top: 14px; }
@@ -1376,6 +1413,13 @@
               <button class="btn btn-ghost buy-btn" type="button" data-buy="series">Buy the series</button>
             </div>
           </div>
+          <div class="preorder-card" id="preorderCard" hidden>
+            <span class="preorder-pill">Pre-order &middot; Printed book</span>
+            <h3 id="preorderCardTitle">Want this story as a printed book?</h3>
+            <p id="preorderCardText">Pre-order the printed book for <strong>$12.99 + shipping</strong>. This is a pre-order for a paper copy to hold and keep &mdash; it is separate from the digital book above.</p>
+            <button class="btn btn-primary" id="preorderBtnBuyPage" type="button">Pre-order the printed book</button>
+            <p class="preorder-fine">This is a pre-order, not an instant buy. No payment is taken today &mdash; Dana will email you to confirm your shipping total and payment before your copy is mailed.</p>
+          </div>
           <p class="buy-note" id="buyNote" role="status"></p>
           <form class="code-box" id="codeForm">
             <label for="codeInput">Have an access code?</label>
@@ -1476,6 +1520,14 @@
           <p id="narrateMsg" class="narrate-msg" role="status"></p>
         </div>
 
+        <div class="reader-preorder" id="readerPreorder" hidden>
+          <div class="reader-preorder-text">
+            <strong>Love this story? Get it in print.</strong>
+            <span id="readerPreorderText">Pre-order the printed book for $12.99 + shipping. This is a pre-order &mdash; no payment is taken today.</span>
+          </div>
+          <button id="readerPreorderBtn" class="btn btn-primary" type="button">Pre-order the printed book</button>
+        </div>
+
         <div id="wordsPanel" class="words-panel" hidden>
           <h2>Words for these pages</h2>
           <p>If a page is a picture with no words in the PDF, type or paste its words here. They are saved with the book, and “Read to me” will read yours instead.</p>
@@ -1548,6 +1600,12 @@
               <button class="btn btn-primary" id="bookPopupBuy" type="button">Buy or subscribe</button>
               <button class="btn btn-ghost" id="bookPopupLater" type="button">Not right now</button>
             </div>
+            <div class="popup-preorder">
+              <p>Prefer paper? Pre-order the printed book for <strong>$12.99 + shipping</strong>. This is a pre-order &mdash; no payment is taken today.</p>
+              <div class="dialog-actions">
+                <button class="btn btn-ghost" id="bookPopupPreorder" type="button">Pre-order the printed book</button>
+              </div>
+            </div>
           </div>
           <div class="book-popup-foot" id="bookPopupKidsFoot" hidden>
             <p class="kid-lock-note">This book is locked. Ask a grown-up to unlock it for you &mdash; they can open it in Adult mode.</p>
@@ -1557,6 +1615,45 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- ============ Printed-book pre-order form ============ -->
+    <div class="overlay" id="preorderOverlay" hidden>
+      <form class="dialog preorder-dialog" id="preorderForm">
+        <h2>Pre-order the printed book</h2>
+        <p class="preorder-book-line" id="preorderBookLine"></p>
+        <p>This is a <strong>pre-order</strong>, not an instant buy. The printed book is <strong>$12.99 + shipping</strong>. No payment is taken now &mdash; fill in this form and your email app will open with your order addressed to Dana. Tap Send in your email app to send it, and Dana will reply to confirm your shipping total and payment before she mails your copy by hand.</p>
+        <div class="form-field">
+          <label for="preorderBookSelect">Which book?</label>
+          <select id="preorderBookSelect"></select>
+        </div>
+        <div class="form-field">
+          <label for="preorderName">Your name</label>
+          <input id="preorderName" type="text" autocomplete="name" placeholder="Your full name" />
+        </div>
+        <div class="form-field">
+          <label for="preorderEmail">Your email</label>
+          <input id="preorderEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+        </div>
+        <div class="form-field">
+          <label for="preorderAddress">Shipping address</label>
+          <textarea id="preorderAddress" autocomplete="street-address" placeholder="Street address, city, state, and ZIP code"></textarea>
+        </div>
+        <p class="dialog-msg" id="preorderMsg" role="status"></p>
+        <div class="dialog-actions">
+          <button class="btn btn-primary" id="preorderSend" type="submit">Send my pre-order to Dana</button>
+          <button class="btn btn-ghost" id="preorderCancel" type="button">Cancel</button>
+        </div>
+        <div class="preorder-sent" id="preorderSent" hidden>
+          <p><strong>Almost done!</strong> Your email app should have opened with your pre-order ready to send to Dana. If it didn&rsquo;t open, use the link below &mdash; or copy your order details and email them to Dana yourself.</p>
+          <p><a id="preorderMailLink" href="#">Open my pre-order email again</a></p>
+          <div class="dialog-actions">
+            <button class="btn btn-ghost btn-small" id="preorderCopy" type="button">Copy order details</button>
+            <button class="btn btn-ghost btn-small" id="preorderDone" type="button">Done</button>
+          </div>
+          <p class="dialog-msg" id="preorderCopyMsg" role="status"></p>
+        </div>
+      </form>
     </div>
 
     <script>
@@ -1860,6 +1957,11 @@
         $("buyOptions").hidden = kids;
         $("buyNote").hidden = kids;
         $("codeForm").hidden = kids;
+        /* Printed-book pre-order: all twelve books (both series) can be
+           pre-ordered in print. Grown-ups only, like every other price. */
+        $("preorderCard").hidden = kids;
+        $("preorderCardTitle").textContent = "Want \u201C" + lb.title + "\u201D as a printed book?";
+        $("preorderCardText").textContent = "Pre-order the printed book for $12.99 + shipping. This is a pre-order for a paper copy of \u201C" + lb.title + "\u201D (" + (isLH ? "Little Hearts Big Feelings" : "D.I.M. Bright Minds") + ") to hold and keep \u2014 it is separate from the digital book above.";
         $("buyBookTitle").textContent = "Buy \u201C" + lb.title + "\u201D \u2014 $2.99";
         $("buyNote").textContent = authUser ? "" :
           "Please sign in with Google before paying \u2014 the sign-in button is at the top of the bookshelf page. That is how your books stay saved to you.";
@@ -1910,6 +2012,9 @@
         $("buyOptions").hidden = false;
         $("buyNote").hidden = false;
         $("codeForm").hidden = false;
+        $("preorderCard").hidden = appMode === "kids";
+        $("preorderCardTitle").textContent = "Want a story as a printed book?";
+        $("preorderCardText").textContent = "Every book in both series \u2014 all six D.I.M. Bright Minds books and all six Little Hearts Big Feelings books \u2014 can be pre-ordered in print for $12.99 + shipping. Pick your book in the pre-order form.";
         $("buyNote").textContent = authUser ? "" :
           "Please sign in with Google before paying \u2014 the sign-in button is at the top of the bookshelf page. That is how your books stay saved to you.";
         $("codeNote").textContent = "";
@@ -2001,6 +2106,179 @@
       });
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && !$("bookPopupOverlay").hidden) closeBookPopup();
+      });
+
+      /* ---------------- Printed-book pre-order ----------------
+         All twelve library books — the six D.I.M. Bright Minds books
+         and the six Little Hearts Big Feelings books — can be
+         pre-ordered as printed books for $12.99 + shipping. This is a
+         pre-order, never an instant buy: no payment is taken here.
+         The form opens the reader's own email app with the order
+         addressed to Dana, who confirms the shipping total and
+         payment by reply and then fulfils the order by hand. The
+         entry points are the buy page card, the locked-book popup,
+         and a bar in the reader itself (so free Book 1 of each
+         series, which never visits the buy page, has one too). All
+         of them live in Adult mode only — no ordering where a child
+         can reach it. */
+      var PREORDER_EMAIL = "diminfo.macon@gmail.com";
+      var preorderOrderText = "";
+      var preorderMailUrl = "";
+      var preorderBooksReady = false;
+      function preorderCatalog() {
+        var out = [];
+        LIBRARY_BOOKS.forEach(function (lb) {
+          out.push({ key: "brightminds-" + lb.n, series: "bright-minds", seriesLabel: "D.I.M. Bright Minds", n: lb.n, title: lb.title });
+        });
+        LITTLE_HEARTS_BOOKS.forEach(function (lb) {
+          out.push({ key: "littlehearts-" + lb.n, series: "little-hearts", seriesLabel: "Little Hearts Big Feelings", n: lb.n, title: lb.title });
+        });
+        return out;
+      }
+      function populatePreorderBooks() {
+        if (preorderBooksReady) return;
+        var sel = $("preorderBookSelect");
+        var groups = {};
+        preorderCatalog().forEach(function (b) {
+          var g = groups[b.seriesLabel];
+          if (!g) {
+            g = document.createElement("optgroup");
+            g.label = b.seriesLabel;
+            groups[b.seriesLabel] = g;
+            sel.appendChild(g);
+          }
+          var opt = document.createElement("option");
+          opt.value = b.key;
+          opt.textContent = b.title + " (Book " + b.n + ")";
+          opt.setAttribute("data-title", b.title);
+          opt.setAttribute("data-series-label", b.seriesLabel);
+          g.appendChild(opt);
+        });
+        preorderBooksReady = true;
+      }
+      function preorderSelected() {
+        var sel = $("preorderBookSelect");
+        var opt = sel.options[sel.selectedIndex];
+        if (!opt) return null;
+        return { key: sel.value, title: opt.getAttribute("data-title") || opt.textContent, seriesLabel: opt.getAttribute("data-series-label") || "" };
+      }
+      function updatePreorderBookLine() {
+        var b = preorderSelected();
+        $("preorderBookLine").textContent = b
+          ? "\u201C" + b.title + "\u201D \u00B7 " + b.seriesLabel + " \u00B7 $12.99 + shipping"
+          : "";
+      }
+      function setPreorderMsg(text, isError) {
+        var m = $("preorderMsg");
+        m.textContent = text || "";
+        m.className = "dialog-msg" + (isError ? " error" : "");
+      }
+      function openPreorderForm(ref) {
+        populatePreorderBooks();
+        if (ref && ref.key) $("preorderBookSelect").value = ref.key;
+        updatePreorderBookLine();
+        setPreorderMsg("");
+        $("preorderCopyMsg").textContent = "";
+        $("preorderSent").hidden = true;
+        preorderOrderText = "";
+        preorderMailUrl = "";
+        $("preorderOverlay").hidden = false;
+        setTimeout(function () { $("preorderName").focus(); }, 30);
+      }
+      function closePreorderForm() { $("preorderOverlay").hidden = true; }
+      function preorderRefForLocked(lb) {
+        if (!lb) return null;
+        return lb.series === "little-hearts"
+          ? { key: "littlehearts-" + lb.n }
+          : { key: "brightminds-" + lb.n };
+      }
+      function preorderRefForCurrent() {
+        if (!current || !current.record || !current.record.builtinId) return null;
+        var id = current.record.builtinId;
+        if (id.indexOf("brightminds-") === 0 || id.indexOf("littlehearts-") === 0) return { key: id };
+        return null;
+      }
+      function updateReaderPreorder() {
+        var bar = $("readerPreorder");
+        if (!bar) return;
+        var ref = preorderRefForCurrent();
+        var show = !!ref && appMode === "adult" && !readerView.hidden;
+        bar.hidden = !show;
+        if (show) {
+          var found = null;
+          preorderCatalog().forEach(function (b) { if (b.key === ref.key) found = b; });
+          if (found) {
+            $("readerPreorderText").textContent = "Pre-order the printed \u201C" + found.title + "\u201D (" + found.seriesLabel + ") for $12.99 + shipping. This is a pre-order \u2014 no payment is taken today, and Dana will email you to confirm shipping and payment.";
+          }
+        }
+      }
+      $("preorderBookSelect").addEventListener("change", updatePreorderBookLine);
+      $("preorderBtnBuyPage").addEventListener("click", function () {
+        openPreorderForm(lockedBook ? preorderRefForLocked(lockedBook) : null);
+      });
+      $("readerPreorderBtn").addEventListener("click", function () {
+        openPreorderForm(preorderRefForCurrent());
+      });
+      $("bookPopupPreorder").addEventListener("click", function () {
+        var lb = popupBook;
+        closeBookPopup();
+        openPreorderForm(lb ? preorderRefForLocked(lb) : null);
+      });
+      $("preorderCancel").addEventListener("click", closePreorderForm);
+      $("preorderDone").addEventListener("click", closePreorderForm);
+      $("preorderOverlay").addEventListener("click", function (e) {
+        if (e.target === $("preorderOverlay")) closePreorderForm();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !$("preorderOverlay").hidden) closePreorderForm();
+      });
+      $("preorderCopy").addEventListener("click", function () {
+        var done = function (ok) {
+          $("preorderCopyMsg").textContent = ok
+            ? "Copied \u2014 paste it into an email to Dana at " + PREORDER_EMAIL + "."
+            : "Copy didn\u2019t work here \u2014 your order is in the email that opened; if no email opened, use the link above.";
+          $("preorderCopyMsg").className = "dialog-msg" + (ok ? "" : " error");
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(preorderOrderText).then(function () { done(true); }, function () { done(false); });
+        } else { done(false); }
+      });
+      $("preorderForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var book = preorderSelected();
+        var name = $("preorderName").value.trim();
+        var email = $("preorderEmail").value.trim();
+        var address = $("preorderAddress").value.trim();
+        if (!book) { setPreorderMsg("Pick which book you\u2019d like to pre-order.", true); return; }
+        if (!name) { setPreorderMsg("Please add your name so Dana knows who the book is for.", true); $("preorderName").focus(); return; }
+        if (!email || email.indexOf("@") === -1 || email.indexOf(".") === -1) { setPreorderMsg("Please add an email Dana can reply to \u2014 she\u2019ll confirm your shipping total there.", true); $("preorderEmail").focus(); return; }
+        if (!address) { setPreorderMsg("Please add the shipping address for your printed book.", true); $("preorderAddress").focus(); return; }
+        setPreorderMsg("");
+        var lines = [
+          "Printed book PRE-ORDER",
+          "",
+          "Book: " + book.title + " (" + book.seriesLabel + ")",
+          "Price: $12.99 + shipping (pre-order \u2014 no payment taken yet; please confirm my shipping total and how to pay)",
+          "",
+          "Name: " + name,
+          "Email: " + email,
+          "Shipping address:",
+          address,
+          "",
+          "Sent from the Storybook Reader pre-order form."
+        ];
+        preorderOrderText = lines.join("\n");
+        var subject = "Printed book pre-order: " + book.title;
+        preorderMailUrl = "mailto:" + PREORDER_EMAIL
+          + "?subject=" + encodeURIComponent(subject)
+          + "&body=" + encodeURIComponent(preorderOrderText);
+        $("preorderMailLink").href = preorderMailUrl;
+        $("preorderSent").hidden = false;
+        var mailAnchor = document.createElement("a");
+        mailAnchor.href = preorderMailUrl;
+        document.body.appendChild(mailAnchor);
+        mailAnchor.click();
+        mailAnchor.remove();
       });
       /* The buy buttons and the access-code box talk to the payment gate
          (see the "Payment gate" section below): buying sends the reader to
@@ -2544,7 +2822,11 @@
             sessionStorage.setItem("dim_pending_book", String(bookN));
             sessionStorage.setItem("dim_pending_series", bookSeries);
           } catch (e) {}
-          window.location.href = data.approveUrl;
+          var approveAnchor = document.createElement("a");
+          approveAnchor.href = data.approveUrl;
+          document.body.appendChild(approveAnchor);
+          approveAnchor.click();
+          approveAnchor.remove();
         }).catch(function (err) {
           setBuyBusy(false);
           $("buyNote").textContent = err && err.message ? err.message : "Something went wrong \u2014 please try again in a minute.";
@@ -2973,6 +3255,7 @@
         $("lockedPanel").hidden = true;
         readerView.hidden = false;
         $("bookTitle").textContent = rec ? rec.name : "Book";
+        updateReaderPreorder();
         var fb=$("finishBanner"); if(fb) fb.hidden=true;
         $("wordsPanel").hidden = true;
         $("wordsBtn").setAttribute("aria-expanded", "false");
@@ -4751,6 +5034,9 @@
            in the new mode's shape. */
         closeBuyPage();
         $("bookPopupOverlay").hidden = true;
+        var preorderOverlayEl = $("preorderOverlay");
+        if (preorderOverlayEl) preorderOverlayEl.hidden = true;
+        updateReaderPreorder();
       }
       function enterAdultMode() {
         setLeftInKidsMode(false);
