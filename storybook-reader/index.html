@@ -785,7 +785,7 @@
       }
       .buy-text { flex: 1 1 230px; display: flex; flex-direction: column; gap: 2px; }
       .buy-text strong { font-size: 1.06rem; }
-      .buy-text span { color: var(--ink-soft); font-weight: 600; font-size: 0.95rem; }
+      .buy-text > span { color: var(--ink-soft); font-weight: 600; font-size: 0.95rem; }
       .save-pill {
         display: inline-block; background: var(--accent); color: #fff; border-radius: 999px;
         font-size: 0.72rem; font-weight: 800; letter-spacing: 0.03em; padding: 2px 8px;
@@ -1712,8 +1712,16 @@
         $("bookPopupAdultFoot").hidden = kids;
         $("bookPopupKidsFoot").hidden = !kids;
         $("bookPopupOverlay").hidden = false;
+        /* The dialog scrolls on its own; focusing a button inside it
+           would scroll the portrait band at the top out of view, so
+           pin the dialog to the top and focus without scrolling. */
+        var dlg = $("bookPopupBand").parentNode;
+        dlg.scrollTop = 0;
         var first = kids ? $("bookPopupOk") : $("bookPopupBuy");
-        setTimeout(function () { first.focus(); }, 30);
+        setTimeout(function () {
+          try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); }
+          dlg.scrollTop = 0;
+        }, 30);
       }
       function closeBookPopup() {
         $("bookPopupOverlay").hidden = true;
