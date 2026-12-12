@@ -148,19 +148,19 @@
       }
       @media (max-width: 900px) { .shelf-stacks { grid-template-columns: 1fr; } }
       .shelf-stack { min-width: 0; }
+      /* Each series is a flat pile: the books lie on top of each other and
+         each title runs straight across its spine, wrapping to two lines. */
       .shelf-books {
-        --book-h: 198px; --plank-h: 18px;
-        display: flex; flex-wrap: wrap; align-items: flex-end;
-        column-gap: 8px; row-gap: var(--plank-h); padding: 0 4px;
-        background-image: linear-gradient(180deg,
-          rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) var(--book-h),
-          var(--wood-light) var(--book-h),
-          var(--wood) calc(var(--book-h) + 5px),
-          var(--wood-dark) calc(var(--book-h) + var(--plank-h)));
-        background-size: 100% calc(var(--book-h) + var(--plank-h));
-        background-repeat: repeat-y; background-position: 0 0;
+        --plank-h: 18px;
+        display: flex; flex-direction: column; gap: 3px; padding: 0 4px;
       }
-      @media (max-width: 560px) { .shelf-books { --book-h: 172px; } .shelf { padding: 20px 14px 16px; } }
+      .shelf-books::after {
+        content: ""; display: block; height: var(--plank-h); margin-top: 3px;
+        border-radius: 3px 3px 6px 6px;
+        background: linear-gradient(180deg, var(--wood-light) 0, var(--wood) 5px, var(--wood-dark) var(--plank-h));
+        box-shadow: 0 4px 8px rgba(60, 40, 20, 0.28);
+      }
+      @media (max-width: 560px) { .shelf { padding: 20px 14px 16px; } }
       /* Nameplate under each stack: series name + age group */
       .stack-label {
         margin-top: 14px; background: var(--plate); color: var(--plate-ink);
@@ -178,49 +178,50 @@
       .stack-sub { width: 100%; font-size: 0.88rem; font-weight: 700; opacity: 0.82; }
       /* Your own books + the sample live on the same shelf, on the row below */
       .shelf-extra { margin-top: 30px; padding-top: 26px; border-top: 3px dashed color-mix(in srgb, var(--wood) 55%, transparent); }
-      .shelf-books--extra { --book-h: 168px; }
-      @media (max-width: 560px) { .shelf-books--extra { --book-h: 150px; } }
+
       .stack-label--extra { background: var(--panel); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow-soft); }
       .stack-label--extra .stack-sub { color: var(--ink-soft); opacity: 1; }
-      .shelf-item { position: relative; height: var(--book-h); flex: none; }
+      .shelf-item { position: relative; width: 100%; }
+      /* A real pile is never perfectly squared up — nudge alternate books. */
+      .shelf-item:nth-child(odd) { padding-right: 9px; }
+      .shelf-item:nth-child(even) { padding-left: 9px; }
       .shelf-book {
-        position: relative; height: 100%; display: flex; justify-content: center;
-        padding: 0; cursor: pointer;
-        border: 1px solid rgba(50, 32, 16, 0.45); border-radius: 4px 5px 2px 2px;
-        transform-origin: 50% 100%;
+        position: relative; width: 100%; display: flex; align-items: center; justify-content: center;
+        padding: 4px 26px; cursor: pointer;
+        border: 1px solid rgba(50, 32, 16, 0.45); border-radius: 5px 6px 6px 5px;
         transition: transform 0.5s cubic-bezier(.25, .8, .35, 1.15), box-shadow 0.5s ease;
-        box-shadow: inset 4px 0 9px rgba(255, 255, 255, 0.20), inset -6px 0 10px rgba(0, 0, 0, 0.30), 3px 4px 6px rgba(60, 40, 20, 0.35);
+        box-shadow: inset 0 4px 8px rgba(255, 255, 255, 0.22), inset 0 -7px 10px rgba(0, 0, 0, 0.28), 2px 3px 5px rgba(60, 40, 20, 0.30);
       }
       .shelf-book::before, .shelf-book::after {
-        content: ""; position: absolute; left: 5px; right: 5px; height: 7px;
-        border-top: 2px solid rgba(255, 247, 234, 0.55); border-bottom: 2px solid rgba(255, 247, 234, 0.55);
+        content: ""; position: absolute; top: 5px; bottom: 5px; width: 7px;
+        border-left: 2px solid rgba(255, 247, 234, 0.55); border-right: 2px solid rgba(255, 247, 234, 0.55);
         pointer-events: none;
       }
-      .shelf-book::before { top: 10px; }
-      .shelf-book::after { bottom: 10px; }
+      .shelf-book::before { left: 9px; }
+      .shelf-book::after { right: 9px; }
       .shelf-item.pulled { z-index: 5; }
       .shelf-item.pulled .shelf-book {
-        transform: translateY(-16px) scale(1.14) rotate(-4deg);
-        box-shadow: inset 4px 0 9px rgba(255, 255, 255, 0.20), inset -6px 0 10px rgba(0, 0, 0, 0.30), 0 24px 34px rgba(60, 40, 20, 0.45);
+        transform: translateY(-12px) scale(1.03);
+        box-shadow: inset 0 4px 8px rgba(255, 255, 255, 0.22), inset 0 -7px 10px rgba(0, 0, 0, 0.28), 0 22px 30px rgba(60, 40, 20, 0.42);
       }
       @media (prefers-reduced-motion: reduce) { .shelf-book { transition: none; } }
       .spine-title {
-        display: block; height: 100%; padding: 24px 0;
-        writing-mode: vertical-rl; white-space: nowrap; overflow: hidden;
-        font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 0.98rem; letter-spacing: 0.02em;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+        overflow: hidden; text-align: center; line-height: 1.15;
+        font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 1rem; letter-spacing: 0.02em;
         color: #FFF7EA; text-shadow: 0 1px 2px rgba(40, 24, 8, 0.45);
       }
-      .shelf-book.has-tag .spine-title { padding-bottom: 48px; }
-      .shelf-book.has-ribbon .spine-title { padding-top: 38px; }
+      .shelf-book.has-tag { padding-right: 76px; }
+      .shelf-book.has-ribbon { padding-left: 42px; }
       .spine-tag {
-        position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
+        position: absolute; right: 24px; top: 50%; transform: translateY(-50%);
         background: rgba(255, 247, 234, 0.88); color: #6E4A33; border-radius: 999px;
-        font-size: 0.55rem; font-weight: 800; letter-spacing: 0.06em; padding: 2px 5px;
-        text-transform: uppercase; pointer-events: none;
+        font-size: 0.58rem; font-weight: 800; letter-spacing: 0.06em; padding: 2px 6px;
+        text-transform: uppercase; pointer-events: none; white-space: nowrap;
       }
       .spine-ribbon {
-        position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-        width: 13px; height: 30px; background: #B3372F; pointer-events: none;
+        position: absolute; top: 0; left: 22px;
+        width: 13px; height: 26px; background: #B3372F; pointer-events: none;
         clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
       }
       .spine-remove {
@@ -595,7 +596,7 @@
             </div>
           </div>
         </div>
-        <div id="emptyState" class="empty-state">No books of your own yet — tap “Add a book (PDF)” above and it will stand here on the shelf, ready to read.</div>
+        <div id="emptyState" class="empty-state">No books of your own yet — tap “Add a book (PDF)” above and it will be stacked here on the shelf, ready to read.</div>
 
         <div class="section-card" id="lockedPanel" hidden aria-labelledby="lockedTitle">
           <h2 id="lockedTitle"></h2>
@@ -1607,8 +1608,10 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "shelf-book" + ((opts.sample || opts.tag) ? " has-tag" : "") + (opts.ribbon ? " has-ribbon" : "") + (opts.locked ? " is-locked" : "");
-        var w = Math.max(48, Math.min(84, Math.round(40 + (opts.pageCount || 6) * 0.82)));
-        btn.style.width = w + "px";
+        /* Books lie flat in the pile, so the page count sets the book's
+           thickness (its height) instead of a standing spine's width. */
+        var t = Math.max(40, Math.min(62, Math.round(30 + (opts.pageCount || 6) * 0.75)));
+        btn.style.height = t + "px";
         btn.style.backgroundColor = opts.color;
         btn.setAttribute("aria-label", "Open " + opts.name);
         btn.title = opts.hint || ("Open \u201C" + opts.name + "\u201D");
@@ -2972,7 +2975,7 @@
       var KIDS_LEAD = "Tap a book on the shelf to open it — drag the pages to turn them, and tap \u201CRead to me\u201D to hear it read aloud.";
       var ADULT_LEAD = "Add any PDF and it opens like a real storybook — drag the pages to turn them, and tap \u201CRead to me\u201D to hear it read aloud. On a computer, you can also drag a PDF file onto this page to add it.";
       var KIDS_EMPTY = "No books of your own on this shelf yet — a grown-up can add books in Adult mode.";
-      var ADULT_EMPTY = "No books of your own yet — tap \u201CAdd a book (PDF)\u201D above and it will stand here on the shelf, ready to read.";
+      var ADULT_EMPTY = "No books of your own yet — tap \u201CAdd a book (PDF)\u201D above and it will be stacked here on the shelf, ready to read.";
       function storedPin() { try { return localStorage.getItem(PIN_KEY) || ""; } catch (e) { return ""; } }
       function applyMode() {
         var adult = appMode === "adult";
