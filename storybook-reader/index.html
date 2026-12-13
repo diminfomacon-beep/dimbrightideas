@@ -2612,8 +2612,8 @@
         if (isAdultBookUnlocked(book.slug)) openPaidBookAdult(book);
         else openAdultPreview(book);
       }
-      /* The shelf cards are static markup; this just keeps each card's
-         pill honest about whether the book is already the reader's. */
+      /* Static cards; keep each pill and price line honest about
+         whether the book is already the reader's. */
       function renderAdultShelf() {
         ADULT_BOOKS.forEach(function (book) {
           var state = document.querySelector('[data-adult-state="' + book.slug + '"]');
@@ -2622,9 +2622,15 @@
           state.textContent = owned ? "Yours \u2014 tap to read the whole book" : "Read the free preview";
           state.classList.toggle("is-owned", owned);
           var btn = document.querySelector('[data-adult-open="' + book.slug + '"]');
-          if (btn) btn.setAttribute("aria-label", owned
-            ? "Open " + book.title + " \u2014 yours to read"
-            : "Open " + book.title + " \u2014 free preview");
+          if (btn) {
+            btn.setAttribute("aria-label", owned
+              ? "Open " + book.title + " \u2014 yours to read"
+              : "Open " + book.title + " \u2014 free preview");
+            var price = btn.querySelector(".adult-book-price");
+            if (price) price.textContent = owned
+              ? "Full book unlocked \u00B7 Tap to read"
+              : "Free preview \u00B7 Included with a subscription \u00B7 $4.99 to read";
+          }
         });
       }
       document.querySelectorAll("[data-adult-open]").forEach(function (btn) {
@@ -3158,6 +3164,9 @@
       function updateSubscribeBtn() {
         var btn = $("subscribeBtn");
         if (btn) btn.hidden = !(authUser && !hasActiveSubscription());
+        /* Access changes pass through here; keep the Adult shelf
+           line matching what the reader can open. */
+        renderAdultShelf();
       }
       function renderAccount() {
         var status = $("accountStatus");
