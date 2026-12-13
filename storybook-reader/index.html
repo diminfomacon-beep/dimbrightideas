@@ -1645,7 +1645,7 @@
                   <span class="adult-book-title">How to Start a Personalized Gift Business from Home</span>
                   <span class="adult-book-author">by Dana Lindo</span>
                   <span class="adult-book-meta">182 pages</span>
-                  <span class="adult-book-price">Free preview &middot; $4.99 to read the whole book</span>
+                  <span class="adult-book-price">Free preview &middot; Included with a subscription &middot; $4.99 to read</span>
                   <span class="adult-book-state" data-adult-state="gift-business">Read the free preview</span>
                 </span>
               </button>
@@ -1657,7 +1657,7 @@
                   <span class="adult-book-title">How to Make Personalized Gifts at Home</span>
                   <span class="adult-book-author">by Dana Lindo</span>
                   <span class="adult-book-meta">122 pages</span>
-                  <span class="adult-book-price">Free preview &middot; $4.99 to read the whole book</span>
+                  <span class="adult-book-price">Free preview &middot; Included with a subscription &middot; $4.99 to read</span>
                   <span class="adult-book-state" data-adult-state="make-gifts">Read the free preview</span>
                 </span>
               </button>
@@ -1669,7 +1669,7 @@
                   <span class="adult-book-title">Lead with Purpose</span>
                   <span class="adult-book-author">by Dana Lindo</span>
                   <span class="adult-book-meta">122 pages</span>
-                  <span class="adult-book-price">Free preview &middot; $4.99 to read the whole book</span>
+                  <span class="adult-book-price">Free preview &middot; Included with a subscription &middot; $4.99 to read</span>
                   <span class="adult-book-state" data-adult-state="lead-with-purpose">Read the free preview</span>
                 </span>
               </button>
@@ -2133,6 +2133,7 @@
           </div>
         </div>
         <p class="adult-offer-summary" id="adultOfferSummary"></p>
+        <p class="dialog-msg">Included free with a subscription.</p>
         <p class="dialog-msg adult-offer-note" id="adultOfferNote" role="status"></p>
         <div class="adult-offer-actions">
           <button class="btn btn-primary buy-btn" id="adultOfferReadBtn" type="button" data-buy="book">Read in the reader &mdash; $4.99</button>
@@ -2545,9 +2546,10 @@
          in Adult mode only — never on the kids' shelf, never with a
          Kids switch, and never in the printed-book pre-order list.
          Each opens as a free 3-page preview (cover + first two
-         pages) from the public R2 bucket; the whole book is $4.99
-         to read in the reader (per book, for life, never part of
-         the subscription), or $9.99 to own the file, requested by
+         pages) from the public R2 bucket; the whole book is
+         included with a subscription (or a full-access code), or
+         $4.99 to read in the reader per book for life, or $9.99
+         to own the file, requested by
          email. Finishing a full adult book earns a star only —
          these books have no badge wording (noBadge). */
       var ADULT_BOOKS = [
@@ -2603,10 +2605,11 @@
           setLibMsg("\u201C" + book.title + "\u201D could not be opened just now. Close the app, open it again, and try once more.", true);
         });
       }
-      /* Tapping an adult book on the shelf: a book already bought
-         opens whole; anything else opens the free preview. */
+      /* Tapping an adult book on the shelf: a book already bought,
+         or included with the reader's subscription or full-access
+         code, opens whole; anything else opens the free preview. */
       function openAdultBook(book) {
-        if (isUnlockedAd(book.slug)) openPaidBookAdult(book);
+        if (isAdultBookUnlocked(book.slug)) openPaidBookAdult(book);
         else openAdultPreview(book);
       }
       /* The shelf cards are static markup; this just keeps each card's
@@ -2615,7 +2618,7 @@
         ADULT_BOOKS.forEach(function (book) {
           var state = document.querySelector('[data-adult-state="' + book.slug + '"]');
           if (!state) return;
-          var owned = isUnlockedAd(book.slug);
+          var owned = isAdultBookUnlocked(book.slug);
           state.textContent = owned ? "Yours \u2014 tap to read the whole book" : "Read the free preview";
           state.classList.toggle("is-owned", owned);
           var btn = document.querySelector('[data-adult-open="' + book.slug + '"]');
@@ -2833,7 +2836,7 @@
         $("lockedSub").textContent = "Subscribe to read them all, buy a whole series to keep, or use an access code.";
         $("lockedBadgeRow").hidden = true;
         $("lockedBadge").textContent = "";
-        $("lockedSummary").textContent = "A subscription opens every book in both series for as long as it lasts. Buying a series instead keeps those six books forever, with no subscription needed.";
+        $("lockedSummary").textContent = "A subscription opens every book in both series and the three adult books for as long as it lasts. Buying a series instead keeps those six books forever, with no subscription needed.";
         $("lockedSummary").hidden = false;
         $("kidLockNote").hidden = true;
         $("buySeriesDesc").textContent = "All six Brightwood books, yours to keep \u2014 about $4 less than buying the five paid books one by one.";
@@ -3292,11 +3295,16 @@
         var ms = gateExpiresMsLH();
         return !!ms && ms <= Date.now();
       }
-      /* Adult books track their unlocks in parallel under their own
-         keys, exactly like Little Hearts. Their books list holds
-         slugs ("gift-business", …), not numbers, and an adult token
-         is never a subscription token — a bought adult book stays
-         unlocked for life. */
+      /* Adult books track their purchases in parallel under their
+         own keys, exactly like Little Hearts. Their books list
+         holds slugs ("gift-business", …), not numbers, and an
+         adult purchase token is never a subscription token — a
+         bought adult book stays unlocked for life. The adult books
+         are also included with a subscription or full-access code:
+         that "both" token (stored under the Bright Minds and
+         Little Hearts keys) opens all three for as long as it
+         lasts, so a lapsed subscription re-locks them exactly
+         like the children's books. */
       function gateTokenAd() { return lsGet("dim_gate_token_ad") || ""; }
       function gateBooksAd() {
         try {
@@ -3316,6 +3324,38 @@
       function gateTokenExpiredAd() {
         var ms = gateExpiresMsAd();
         return !!ms && ms <= Date.now();
+      }
+      /* The stored "both" token, if this device holds one. It is
+         normally the same token under both children's key sets;
+         recovery can also fill just one side when the other side
+         already holds a purchase token, so a subscription or code
+         kind on either side counts too. A single-series purchase
+         token (kind "book" or "series", one side only) never does. */
+      function bothGateToken() {
+        var bm = gateToken(), lh = gateTokenLH();
+        if (bm && bm === lh) return bm;
+        var bmKind = lsGet("dim_gate_kind"), lhKind = lsGet("dim_gate_kind_lh");
+        if (bm && (bmKind === "subscription" || bmKind === "code")) return bm;
+        if (lh && (lhKind === "subscription" || lhKind === "code")) return lh;
+        return "";
+      }
+      function bothGateTokenExpired() {
+        var t = bothGateToken();
+        if (!t) return false;
+        var held = [];
+        if (gateToken() === t) held.push(gateTokenExpired());
+        if (gateTokenLH() === t) held.push(gateTokenExpiredLH());
+        return held.length > 0 && held.every(function (x) { return x; });
+      }
+      /* An adult book is unlocked by its own purchase grant, or by
+         an unexpired "both" token. An expired subscription token
+         with a saved subscription id still counts, exactly like
+         the children's shelf: opening the book refreshes it, and
+         a lapsed subscription re-locks it then. */
+      function isAdultBookUnlocked(slug) {
+        if (isUnlockedAd(slug)) return true;
+        if (!bothGateToken()) return false;
+        return !bothGateTokenExpired() || !!lsGet("dim_subscription_id");
       }
       function applyGateAccessTo(prefix, data) {
         if (data.token) lsSet("dim_gate_token" + prefix, data.token);
@@ -3363,10 +3403,14 @@
          "dim_gate_token_lh", "dim_gate_books_lh", "dim_gate_expires_lh", "dim_gate_kind_lh",
          "dim_gate_token_ad", "dim_gate_books_ad", "dim_gate_expires_ad", "dim_gate_kind_ad"].forEach(lsDel);
       }
+      /* Called when a subscription lapses: the children's gate
+         tokens go (which re-locks the adult books that were only
+         open through the subscription), but adult purchase grants
+         (_ad keys) stay — a bought adult book is kept for life.
+         Signing out (clearGateKeys above) still forgets everything. */
       function clearGateToken() {
         ["dim_gate_token", "dim_gate_books", "dim_gate_expires", "dim_gate_kind",
-         "dim_gate_token_lh", "dim_gate_books_lh", "dim_gate_expires_lh", "dim_gate_kind_lh",
-         "dim_gate_token_ad", "dim_gate_books_ad", "dim_gate_expires_ad", "dim_gate_kind_ad"].forEach(lsDel);
+         "dim_gate_token_lh", "dim_gate_books_lh", "dim_gate_expires_lh", "dim_gate_kind_lh"].forEach(lsDel);
       }
       function gatePost(path, body) {
         return fetch(GATE_URL + path, {
@@ -3645,26 +3689,83 @@
           setLibMsg(err && err.message ? err.message : "That book could not be opened just now. Please try again in a minute.", true);
         });
       }
-      /* Adult paid books mirror the children's paid flow, but fetch
-         from the gate's adult route with the adult token. There is
-         no subscription-refresh path: adult books are never in the
-         subscription, so a bought book is never re-locked when a
-         subscription lapses. Reading is in the reader only — no
-         download button is offered for the full book. */
+      /* Adult books mirror the children's paid flow, fetching from
+         the gate's adult route. The adult purchase token is
+         preferred when both are held, so a bought book never
+         depends on a subscription; otherwise the "both" token
+         (subscription or full-access code) opens the book. A 401
+         on the "both" token trades a fresh Firebase ID token plus
+         the saved subscription id (X-Subscription-Id) for a live
+         subscription check at the gate, exactly like the
+         children's route: active serves the book and hands back a
+         fresh token in X-Gate-Token, lapsed answers 402 and
+         re-locks. Reading is in the reader only — no download
+         button is offered for the full book. */
       function fetchPaidBookBytesAdult(slug) {
-        return fetch(GATE_URL + "/api/book/adult/" + slug, {
-          headers: { "Authorization": "Bearer " + gateTokenAd() }
-        }).then(function (r) {
-          if (r.status === 401) throw gateErr(MSG_SIGNIN);
-          if (r.status === 502) throw gateErr(MSG_PAYPAL);
-          if (!r.ok) throw gateErr("That book could not be opened just now. Please try again in a minute.");
-          return r.arrayBuffer();
+        function attempt(token, subId) {
+          var headers = { "Authorization": "Bearer " + token };
+          if (subId) headers["X-Subscription-Id"] = subId;
+          return fetch(GATE_URL + "/api/book/adult/" + slug, {
+            headers: headers
+          }).then(function (r) {
+            try {
+              var fresh = r.headers && r.headers.get("X-Gate-Token");
+              if (fresh) {
+                var grant = { token: fresh, books: [2, 3, 4, 5, 6], kind: "subscription",
+                              expiresAt: new Date(Date.now() + 3600000).toISOString() };
+                applyGateAccessTo("", grant);
+                applyGateAccessTo("_lh", grant);
+              }
+            } catch (e) {}
+            if (r.status === 401) { var e401 = gateErr(MSG_SIGNIN); e401.status = 401; throw e401; }
+            if (r.status === 402 && subId) {
+              clearGateToken();
+              lsSet("dim_sub_lapsed", "1");
+              updateSubscribeBtn();
+              var dead = gateErr("Your subscription is no longer active.");
+              dead.subscriptionDead = true;
+              throw dead;
+            }
+            if (r.status === 502) throw gateErr(MSG_PAYPAL);
+            if (!r.ok) throw gateErr("That book could not be opened just now. Please try again in a minute.");
+            return r.arrayBuffer();
+          });
+        }
+        function subscriptionAttempt() {
+          var subId = lsGet("dim_subscription_id");
+          if (!subId || !authUser) return Promise.reject(gateErr(MSG_SIGNIN));
+          return authUser.getIdToken().then(function (idToken) {
+            return attempt(idToken, subId);
+          });
+        }
+        function trySubscription(err) {
+          if (!err || err.status !== 401) throw err;
+          return subscriptionAttempt();
+        }
+        var purchaseToken = isUnlockedAd(slug) ? gateTokenAd() : "";
+        var bothToken = bothGateToken();
+        if (!purchaseToken && !bothToken) return subscriptionAttempt();
+        return attempt(purchaseToken || bothToken).catch(function (err) {
+          if (err && err.status === 401 && purchaseToken && bothToken && bothToken !== purchaseToken) {
+            return attempt(bothToken).catch(trySubscription);
+          }
+          if (!purchaseToken && bothToken) return trySubscription(err);
+          throw err;
         });
       }
       function openPaidBookAdult(lb, startPage) {
         if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
         setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
-        fetchPaidBookBytesAdult(lb.slug).then(function (buf) {
+        /* Opening through the subscription with an expired token
+           refreshes it first, exactly like the children's books;
+           a purchase grant never needs refreshing. */
+        var prep = Promise.resolve();
+        if (!isUnlockedAd(lb.slug) && bothGateToken() && bothGateTokenExpired() && lsGet("dim_subscription_id")) {
+          prep = refreshSubscriptionToken();
+        }
+        prep.then(function () {
+          return fetchPaidBookBytesAdult(lb.slug);
+        }).then(function (buf) {
           return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
         }).then(function (pdf) {
           setLibMsg("");
@@ -3680,6 +3781,13 @@
             lastPage: startPage || builtinLastPage("adult-" + lb.slug)
           }, pdf);
         }).catch(function (err) {
+          if (err && err.subscriptionDead) {
+            setLibMsg("");
+            loadLibrary();
+            showAdultOffer(lb);
+            $("adultOfferNote").textContent = "Your subscription is no longer active.";
+            return;
+          }
           setLibMsg(err && err.message ? err.message : "That book could not be opened just now. Please try again in a minute.", true);
         });
       }
@@ -3779,7 +3887,7 @@
               note.textContent = "Your code worked \u2014 the whole library is open. Happy reading!";
               $("codeInput").value = "";
               loadLibrary();
-              if (lockedBook && lockedBook.series === "adult" && isUnlockedAd(lockedBook.slug)) {
+              if (lockedBook && lockedBook.series === "adult" && isAdultBookUnlocked(lockedBook.slug)) {
                 var lbAd = adultBookBySlug(lockedBook.slug);
                 $("lockedPanel").hidden = true;
                 closeAdultOffer();
@@ -3855,7 +3963,7 @@
                bought book whole as soon as it verifies unlocked. */
             var slug = targetSlug || (res.data && res.data.books && res.data.books.length === 1 ? String(res.data.books[0]) : "");
             var adultLb = slug ? adultBookBySlug(slug) : null;
-            if (adultLb && isUnlockedAd(adultLb.slug)) openPaidBookAdult(adultLb);
+            if (adultLb && isAdultBookUnlocked(adultLb.slug)) openPaidBookAdult(adultLb);
             return;
           }
           if (!target && res.data && res.data.books && res.data.books.length === 1) target = res.data.books[0];
