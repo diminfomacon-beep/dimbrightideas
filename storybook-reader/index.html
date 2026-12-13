@@ -2353,6 +2353,65 @@
         return (current.texts[page] || "").trim();
       }
       function pageText(page) { return customWords(page) || pdfWords(page); }
+      /* Printed page numbers (folios) are part of the PDF's words, so
+         Read to me used to speak them — "…says Leo. fourteen". The
+         numbers stay printed in the books; narration just skips them.
+         In the assembled page text a folio is a bare number sitting at
+         the very start or very end of the page: on its own line (its
+         own block, joined with a newline), or space-joined to the last
+         sentence when it sat close under the words ("…says Leo. 14").
+         A space-joined number is only skipped when it matches the page
+         it sits on (Little Hearts prints the PDF page number; the adult
+         books print one less), so counting words at the edge of a page
+         ("Elephant counted: 1, 2, 3.") are never eaten, and numbers
+         inside sentences are never touched at all. One adult book,
+         How to Start a Personalized Gift Business from Home, prints
+         its folio immediately before its running footer instead of at
+         the end of the page, so a bare number right before that exact
+         footer is skipped too. This runs on extracted PDF words only —
+         hand-typed words are read exactly as typed. It covers every
+         book the same way (library series, adult books, uploads, the
+         sample story), because they all share this one narration path;
+         series whose pages carry no printed numbers simply never match. */
+      function stripPrintedPageNumber(text, page) {
+        var t = (text || "").trim();
+        if (!t) return t;
+        function isFolioValue(n) { return n === page || n === page - 1; }
+        if (/^\d{1,4}$/.test(t)) return isFolioValue(+t) ? "" : t;
+        var footer = "How to Start a Personalized Gift Business from Home | D.I.M. Bright Ideas";
+        if (t.slice(-footer.length) === footer) {
+          var before = t.slice(0, t.length - footer.length);
+          var fm = before.match(/(^|\n)[ \t]*\d{1,4}[ \t]+$/);
+          if (!fm) {
+            var sm = before.match(/[ \t](\d{1,4})[ \t]+$/);
+            if (sm && isFolioValue(+sm[1])) fm = sm;
+          }
+          if (fm) {
+            var head = before.slice(0, before.length - fm[0].length);
+            t = (head + (head ? (fm[1] === "\n" ? "\n" : " ") : "") + footer).trim();
+          }
+        }
+        var m = t.match(/\n[ \t]*\d{1,4}[ \t]*$/);
+        if (m) {
+          t = t.slice(0, t.length - m[0].length).trim();
+        } else {
+          m = t.match(/[ \t](\d{1,4})$/);
+          if (m && isFolioValue(+m[1])) t = t.slice(0, t.length - m[0].length).trim();
+        }
+        m = t.match(/^\d{1,4}[ \t]*\n/);
+        if (m) {
+          t = t.slice(m[0].length).trim();
+        } else {
+          m = t.match(/^(\d{1,4})[ \t]+/);
+          if (m && isFolioValue(+m[1])) t = t.slice(m[0].length).trim();
+        }
+        return t;
+      }
+      function narrationText(page) {
+        var custom = customWords(page);
+        if (custom) return custom;
+        return stripPrintedPageNumber(pdfWords(page), page);
+      }
 
       /* ---------------- D.I.M. Bright Minds library ----------------
          Book 1 is free and fully readable: its PDF is stored in
@@ -5104,7 +5163,7 @@
            title page, not a copyright page, so it is read normally. */
         var isLibrary = !!builtinIdForSkip && builtinIdForSkip.indexOf("adult-") !== 0;
         var speakable = isLibrary ? pages.filter(function (p) { return p !== 2; }) : pages;
-        var parts = speakable.map(pageText).filter(function (t) { return t; });
+        var parts = speakable.map(narrationText).filter(function (t) { return t; });
         if (!parts.length) {
           if (speakable.length < pages.length && current && nextStart() <= current.numPages) {
             turn("next").then(function (moved) {
