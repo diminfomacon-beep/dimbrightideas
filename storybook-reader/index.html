@@ -2312,6 +2312,9 @@
       var mode = "spread"; // or "single"
       var flipping = false;
       var renderCache = new Map();
+      var renderPending = new Map();
+      var renderGen = 0;
+      var prewarmTimer = null;
       var lastStageWidth = 0;
 
       function isSingle() { return window.innerWidth <= 720; }
@@ -4662,7 +4665,9 @@
       function startReading(rec, pdf) {
         stopNarration();
         current = { record: rec, pdf: pdf, numPages: pdf.numPages, texts: null, start: 1 };
-        renderCache.clear();
+        clearRenderCache();
+        flipping = false;
+        sheet.hidden = true;
         mode = isSingle() ? "single" : "spread";
         bookEl.classList.toggle("single", mode === "single");
         var startPage = rec && rec.lastPage ? rec.lastPage : 1;
@@ -4688,6 +4693,11 @@
           document.documentElement.style.setProperty("--page-ratio", (vp.width / vp.height).toFixed(4));
           return renderSpread().then(function () {
             showStageMsg("");
+            /* Neighbouring pages render before the word-extraction sweep
+               starts, so the first turns land on ready pages instead of
+               queueing behind text extraction in the PDF worker. */
+            return prewarmAdjacent();
+          }).then(function () {
             extractAllText();
           });
         }).catch(function () {
@@ -4843,8 +4853,15 @@
         var i;
         var queue = [];
         for (i = 1; i <= n; i++) queue.push(i);
+        /* Page renders come first: the sweep pauses while a turn is
+           moving or a neighbouring page is rendering, so text
+           extraction never queues ahead of the next scene. */
+        function waitForRenders() {
+          if (current !== book || (!flipping && !renderPending.size)) return Promise.resolve();
+          return new Promise(function (resolve) { setTimeout(resolve, 150); }).then(waitForRenders);
+        }
         queue.forEach(function (num) {
-          chain = chain.then(function () {
+          chain = chain.then(waitForRenders).then(function () {
             return book.pdf.getPage(num).then(function (page) {
               return page.getTextContent().then(function (tc) {
                 texts[num] = pageTextFromItems(tc.items);
@@ -4862,9 +4879,22 @@
         var w = slotR.getBoundingClientRect().width;
         return Math.max(200, Math.round(w));
       }
+      function clearRenderCache() {
+        renderCache.clear();
+        renderPending.clear();
+        renderGen++;
+        if (prewarmTimer) { clearTimeout(prewarmTimer); prewarmTimer = null; }
+      }
       function renderPage(num) {
-        if (renderCache.has(num)) return Promise.resolve(renderCache.get(num));
-        return current.pdf.getPage(num).then(function (page) {
+        if (renderCache.has(num)) {
+          var hit = renderCache.get(num);
+          renderCache.delete(num);
+          renderCache.set(num, hit);
+          return Promise.resolve(hit);
+        }
+        if (renderPending.has(num)) return renderPending.get(num);
+        var book = current, gen = renderGen;
+        var job = book.pdf.getPage(num).then(function (page) {
           var vp = page.getViewport({ scale: 1 });
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
           var scale = (slotPixelWidth() * dpr) / vp.width;
@@ -4874,29 +4904,115 @@
           cv.width = Math.round(viewport.width);
           cv.height = Math.round(viewport.height);
           return page.render({ canvasContext: cv.getContext("2d"), viewport: viewport }).promise.then(function () {
-            renderCache.set(num, cv);
-            if (renderCache.size > 10) {
-              var firstKey = renderCache.keys().next().value;
-              renderCache.delete(firstKey);
-            }
+            /* Only cache if this is still the open book at the same
+               size — a late render from a closed book or an old stage
+               width must not pollute the cache. */
+            if (current === book && gen === renderGen) renderCache.set(num, cv);
             return cv;
           });
         });
+        renderPending.set(num, job);
+        job.then(function () {
+          if (renderPending.get(num) === job) renderPending.delete(num);
+        }, function () {
+          if (renderPending.get(num) === job) renderPending.delete(num);
+        });
+        return job;
+      }
+      function pagesForStart(start) {
+        if (!current || start < 1 || start > current.numPages) return [];
+        if (mode === "single" || start === 1) return [start];
+        var pages = [start];
+        if (start + 1 <= current.numPages) pages.push(start + 1);
+        return pages;
+      }
+      function ensurePages(pages) {
+        return Promise.all(pages.map(function (num) { return renderPage(num); }));
+      }
+      /* Keep only the showing pages and the spreads either side of
+         them rendered — enough for the next turn in either direction
+         without holding a whole book of big canvases on a phone. */
+      function neighbourWindow() {
+        var keep = [];
+        [prevStart(), current.start, nextStart()].forEach(function (start) {
+          pagesForStart(start).forEach(function (num) {
+            if (keep.indexOf(num) === -1) keep.push(num);
+          });
+        });
+        return keep;
+      }
+      function pruneRenderCache() {
+        if (!current) return;
+        var keep = neighbourWindow();
+        Array.from(renderCache.keys()).forEach(function (num) {
+          if (keep.indexOf(num) === -1) renderCache.delete(num);
+        });
+      }
+      /* Pre-render the next spread, then the previous one, one page at
+         a time in the background after a page settles, so a turn lands
+         on a page that is already drawn. Stops the moment a turn or
+         drag starts — rendering must never compete with the flip. */
+      function prewarmAdjacent() {
+        if (!current || readerView.hidden || flipping) return Promise.resolve();
+        var book = current, start = current.start, gen = renderGen;
+        pruneRenderCache();
+        var queue = [];
+        [nextStart(), prevStart()].forEach(function (s) {
+          pagesForStart(s).forEach(function (num) {
+            if (queue.indexOf(num) === -1) queue.push(num);
+          });
+        });
+        var chain = Promise.resolve();
+        queue.forEach(function (num) {
+          chain = chain.then(function () {
+            if (current !== book || current.start !== start || gen !== renderGen ||
+                flipping || (typeof drag !== "undefined" && drag)) return null;
+            return renderPage(num).catch(function () { return null; });
+          });
+        });
+        return chain.then(function () {
+          if (current === book && current.start === start && gen === renderGen && !flipping) {
+            pruneRenderCache();
+          }
+        });
+      }
+      function schedulePrewarm() {
+        if (prewarmTimer) clearTimeout(prewarmTimer);
+        prewarmTimer = setTimeout(function () {
+          prewarmTimer = null;
+          prewarmAdjacent();
+        }, 40);
+      }
+      function blankPageEl(num) {
+        var blank = document.createElement("div");
+        blank.className = "blank-page";
+        if (current && num === current.numPages + 1 && current.start > 1) blank.textContent = "The End";
+        return blank;
       }
       function fillSlot(slot, num) {
-        slot.innerHTML = "";
+        slot._want = num;
+        var book = current;
         if (!current || num < 1 || num > current.numPages) {
-          var blank = document.createElement("div");
-          blank.className = "blank-page";
-          if (current && num === current.numPages + 1 && current.start > 1) blank.textContent = "The End";
-          slot.appendChild(blank);
+          slot.innerHTML = "";
+          slot.appendChild(blankPageEl(num));
           return Promise.resolve(null);
         }
-        return renderPage(num).then(function (cv) {
-          var clone = cv.cloneNode(false);
-          clone.getContext("2d").drawImage(cv, 0, 0);
+        /* A ready page swaps in synchronously, in the same frame the
+           turning sheet is hidden — the old page never shows through
+           underneath for a frame (or longer) after the turn lands. */
+        if (renderCache.has(num)) {
+          var clone = copyCanvas(renderCache.get(num));
+          slot.innerHTML = "";
           slot.appendChild(clone);
-          return clone;
+          return Promise.resolve(clone);
+        }
+        slot.innerHTML = "";
+        return renderPage(num).then(function (cv) {
+          if (slot._want !== num || current !== book) return null;
+          var ready = copyCanvas(cv);
+          slot.innerHTML = "";
+          slot.appendChild(ready);
+          return ready;
         });
       }
       function renderSpread() {
@@ -4905,14 +5021,19 @@
         var cover = isCoverView();
         bookEl.classList.toggle("cover", cover);
         if (mode === "single") {
+          slotL._want = 0;
           jobs = [fillSlot(slotR, current.start)];
         } else if (cover) {
+          slotL._want = 0;
           slotL.innerHTML = "";
           jobs = [fillSlot(slotR, 1)];
         } else {
           jobs = [fillSlot(slotL, current.start), fillSlot(slotR, current.start + 1)];
         }
-        return Promise.all(jobs).then(updateReaderUI);
+        return Promise.all(jobs).then(function () {
+          updateReaderUI();
+          schedulePrewarm();
+        });
       }
       function updateReaderUI() {
         if (!current) return;
@@ -4995,27 +5116,38 @@
       /* ---------------- Page flip ---------------- */
       function faceContent(num) {
         if (!current || num < 1 || num > current.numPages) {
-          var blank = document.createElement("div");
-          blank.className = "blank-page";
-          if (current && num === current.numPages + 1) blank.textContent = "The End";
-          return Promise.resolve(blank);
+          return Promise.resolve(blankPageEl(num));
         }
-        return renderPage(num).then(function (cv) {
-          var clone = cv.cloneNode(false);
-          clone.getContext("2d").drawImage(cv, 0, 0);
-          return clone;
-        });
+        if (renderCache.has(num)) return Promise.resolve(copyCanvas(renderCache.get(num)));
+        return renderPage(num).then(function (cv) { return copyCanvas(cv); });
+      }
+      /* Wait until the browser has actually painted once (with a cap, so
+         a hidden tab can never wedge a turn), so freshly cloned page
+         canvases are uploaded before the sheet starts moving instead
+         of popping in part-way through the flip. */
+      function painted() {
+        return Promise.race([
+          new Promise(function (resolve) {
+            requestAnimationFrame(function () { requestAnimationFrame(resolve); });
+          }),
+          new Promise(function (resolve) { setTimeout(resolve, 180); })
+        ]);
+      }
+      function showSheet(vis, angle) {
+        sheet.hidden = false;
+        sheet.style.transition = "none";
+        applyDragAngle(angle, vis);
       }
       /* Animate the sheet from one angle to the other frame by frame, so the
          fold shading, rolled edge and cast shadow (applyDragAngle — the same
          shading the drag turn uses) stay in step with the rotation the whole
          way across: the page visibly bends and peels over instead of
-         flipping as one stiff sheet. */
+         flipping as one stiff sheet. The landing swap (after) runs while
+         the sheet still covers the book, before it is hidden, so the page
+         underneath is already the new page in the frame the sheet goes. */
       function animateSheet(vis, fromAngle, toAngle, after) {
         return new Promise(function (resolve) {
-          sheet.hidden = false;
-          sheet.style.transition = "none";
-          applyDragAngle(fromAngle, vis);
+          showSheet(vis, fromAngle);
           var startTs = null;
           function easeInOut(t) {
             return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -5025,12 +5157,12 @@
             var t = Math.min(1, (ts - startTs) / FLIP_MS);
             applyDragAngle(fromAngle + (toAngle - fromAngle) * easeInOut(t), vis);
             if (t < 1) { requestAnimationFrame(frame); return; }
+            if (after) after();
             sheet.hidden = true;
             sheet.style.transition = "none";
             sheet.style.transform = "";
             curlShadow.hidden = true;
             curlShadow.style.opacity = "0";
-            if (after) after();
             resolve();
           }
           requestAnimationFrame(frame);
@@ -5044,62 +5176,97 @@
         stopNarration();
         playChime();
         var from = current.start;
+        var book = current;
+        var landed = null;
+        function land() {
+          current.start = target;
+          landed = renderSpread();
+        }
         var job;
         /* Turns to or from the cover swap without the flip sheet: the
            book itself changes width there (one page wide for the cover,
-           two for the spreads), which would stretch the sheet mid-turn. */
+           two for the spreads), which would stretch the sheet mid-turn.
+           The target spread renders first (usually pre-rendered), so
+           the swap itself is instant and clean. */
         if (FLIP_MS === 0 || (mode === "spread" && (from === 1 || target === 1))) {
-          current.start = target;
-          job = renderSpread();
-        } else if (mode === "single") {
-          /* The page underneath keeps showing the page being left for the
-             whole turn — the sheet's own faces carry the old page (front)
-             and the new page (back). current.start only moves once the
-             sheet has landed, so the next page can never show before the
-             turn is physically over. */
+          job = ensurePages(pagesForStart(target)).then(function () {
+            if (current !== book) return null;
+            land();
+            return landed;
+          });
+        } else if (mode === "single" && dir === "next") {
+          /* The sheet turns around the left edge, revealing the page
+             underneath as it lifts — so underneath must already be the
+             new page. Leaving the old page there showed it twice (once
+             turning, once still sitting underneath) and then jumped to
+             the new scene when the sheet landed. The sheet is shown
+             flat first, covering the book, the underneath page swaps
+             to the (pre-rendered) target under that cover, and only
+             then does the turn start. If the target is not ready yet
+             the flip simply waits for it, chime already played, rather
+             than flipping over a stale image. */
           var visS = { target: target, shadeF: null, shadeB: null, edgeF: null, edgeB: null };
           sheet.className = "sheet-full";
-          var animS = dir === "next"
-            ? fillSheetFaces(visS, from, target).then(function () { return animateSheet(visS, 0, -180); })
-            : fillSheetFaces(visS, target, from).then(function () { return animateSheet(visS, -180, 0); });
-          job = animS.then(function () {
-            current.start = target;
-            return renderSpread();
-          });
+          job = fillSheetFaces(visS, from, target).then(function () {
+            showSheet(visS, 0);
+            return fillSlot(slotR, target);
+          }).then(painted).then(function () {
+            return animateSheet(visS, 0, -180, land);
+          }).then(function () { return landed; });
+        } else if (mode === "single") {
+          /* Going back, the incoming sheet's front is the target page
+             and the page underneath stays the page being left until
+             the sheet lands on it — then the landing swap puts the
+             same target page underneath before the sheet is hidden. */
+          var visB = { target: target, shadeF: null, shadeB: null, edgeF: null, edgeB: null };
+          sheet.className = "sheet-full";
+          job = fillSheetFaces(visB, target, from).then(function () {
+            showSheet(visB, -180);
+            return painted();
+          }).then(function () {
+            return animateSheet(visB, -180, 0, land);
+          }).then(function () { return landed; });
         } else if (dir === "next") {
           var visN = { target: target, shadeF: null, shadeB: null, edgeF: null, edgeB: null };
           sheet.className = "sheet-right";
           job = fillSheetFaces(visN, from + 1, target).then(function () {
-            /* Underneath the turning sheet: the left page stays the old
-               left page until the sheet lands on it; only the right page
-               changes, because the lifting sheet reveals it as it goes. */
+            /* Sheet shown flat over the right page first; only then
+               does the right page underneath change, because the
+               lifting sheet reveals it as it goes. The left page stays
+               the old left page until the sheet lands on it. */
+            showSheet(visN, 0);
             return renderFlipUnder(from, target + 1);
-          }).then(function () {
-            return animateSheet(visN, 0, -180);
-          }).then(function () {
-            current.start = target;
-            return renderSpread();
-          });
+          }).then(painted).then(function () {
+            return animateSheet(visN, 0, -180, land);
+          }).then(function () { return landed; });
         } else {
           var visP = { target: target, shadeF: null, shadeB: null, edgeF: null, edgeB: null };
           sheet.className = "sheet-right";
           job = fillSheetFaces(visP, target + 1, from).then(function () {
-            /* Mirror image going back: the left page changes (the sheet
-               uncovers it as it lifts off), the right page stays the old
-               right page until the sheet lands on it. */
+            /* Mirror image going back: the sheet starts flat over the
+               left page, the left page underneath changes under that
+               cover (the sheet uncovers it as it lifts off), and the
+               right page stays the old right page until landing. */
+            showSheet(visP, -180);
             return renderFlipUnder(target, from + 1);
-          }).then(function () {
-            return animateSheet(visP, -180, 0);
-          }).then(function () {
-            current.start = target;
-            return renderSpread();
-          });
+          }).then(painted).then(function () {
+            return animateSheet(visP, -180, 0, land);
+          }).then(function () { return landed; });
         }
-        return job.then(function () { flipping = false; return true; })
+        return job.then(function () {
+            flipping = false;
+            schedulePrewarm();
+            return true;
+          })
           .catch(function () {
             flipping = false;
             sheet.hidden = true;
-            renderSpread();
+            curlShadow.hidden = true;
+            curlShadow.style.opacity = "0";
+            if (current === book) {
+              current.start = from;
+              renderSpread();
+            }
             return false;
           });
       }
@@ -5107,13 +5274,59 @@
       /* ---------------- Narration ---------------- */
       var synth = window.speechSynthesis || null;
       var speakToken = 0, narrationPaused = false, narrationActive = false, keepReading = false;
-      var selectedVoiceURI = "";
+      var VOICE_KEY = "storybook-voice-v1";
+      /* A voice picked by hand in the picker is saved and always wins.
+         Until then (or if the saved voice is not on this device) the
+         friendliest available voice is picked automatically — and
+         re-picked every time the device's voice list changes, because
+         phones often hand over a short robotic list first and the
+         good voices only arrive a moment later. Settling on that
+         first list is how a robot voice used to get stuck. */
+      var manualVoiceURI = "";
+      try { manualVoiceURI = localStorage.getItem(VOICE_KEY) || ""; } catch (e) {}
+      var selectedVoiceURI = manualVoiceURI;
       function setNarrateMsg(t) { narrateMsg.textContent = t || ""; }
+      /* Friendliness score for one device voice. Google voices sound
+         the most natural, so they rank first (US English highest);
+         voices that name themselves natural/neural/premium and the
+         network voices phones offer come next; plain Microsoft and
+         other known robotic defaults rank last, below everything
+         else, so they are only ever chosen when nothing better
+         exists on the device. */
+      function voiceScore(v) {
+        var name = (v.name || "").toLowerCase();
+        var lang = (v.lang || "").toLowerCase().replace(/_/g, "-");
+        var score = 0;
+        if (/google/.test(name)) score += 100;
+        if (/-network\b/.test(name) || /\bnetwork\b/.test(name)) score += 70;
+        if (/natural|neural|wavenet|studio|journey/.test(name)) score += 60;
+        if (/premium|enhanced/.test(name)) score += 45;
+        if (/samantha|ava|allison|susan|karen|daniel|moira|tessa|siri/.test(name)) score += 40;
+        if (/microsoft/.test(name)) score -= 40;
+        if (/\b(david|zira|mark|espeak|festival|pico|eloquence)\b/.test(name) ||
+            /compact/.test(name)) score -= 60;
+        if (lang === "en-us") score += 30;
+        else if (/^en-(gb|au|ca|ie|nz)/.test(lang)) score += 12;
+        else if (/^en/.test(lang)) score += 8;
+        else score -= 50;
+        if (v.localService === false) score += 15;
+        if (v.default) score += 5;
+        return score;
+      }
+      function rankedVoices(list) {
+        return list.map(function (v, i) { return { v: v, i: i, s: voiceScore(v) }; })
+          .sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); })
+          .map(function (x) { return x.v; });
+      }
       function chosenVoice() {
         if (!synth) return null;
+        /* Refresh first, in case the good voices arrived without a
+           voiceschanged the reader heard about. */
+        populateVoices();
         var voices = synth.getVoices();
         for (var i = 0; i < voices.length; i++) if (voices[i].voiceURI === selectedVoiceURI) return voices[i];
-        return null;
+        var ranked = rankedVoices(voices);
+        return ranked.length ? ranked[0] : null;
       }
       function populateVoices() {
         if (!synth) return;
@@ -5121,29 +5334,25 @@
         var voices = synth.getVoices();
         if (!voices.length) return;
         var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
-        var list = en.length ? en : voices;
-        // Google voices sound the most natural, so they go at the top of
-        // the picker and become the default. Every other voice (Microsoft
-        // included) just stays in the list as usual.
-        var google = list.filter(function (v) { return /google/i.test(v.name); });
-        var natural = google;
-        var rest = list.filter(function (v) { return natural.indexOf(v) === -1; });
-        var ordered = natural.concat(rest);
+        var list = en.length ? en.slice() : voices.slice();
+        var manual = null;
+        voices.forEach(function (v) { if (v.voiceURI === manualVoiceURI) manual = v; });
+        if (manual && list.indexOf(manual) === -1) list.push(manual);
+        var ordered = rankedVoices(list);
         sel.innerHTML = "";
-        ordered.forEach(function (v) {
+        ordered.forEach(function (v, i) {
           var opt = document.createElement("option");
           opt.value = v.voiceURI;
           opt.textContent = v.name + " (" + v.lang + ")" +
-            (natural.indexOf(v) !== -1 ? " — most natural" : "");
+            (i === 0 ? " — most natural" : "");
           sel.appendChild(opt);
         });
-        if (!selectedVoiceURI) {
-          // Prefer the most natural voice: Google first, otherwise fall
-          // back to the device's default voice.
-          var def = google[0] ||
-            list.filter(function (v) { return v.default; })[0] || list[0];
-          selectedVoiceURI = def.voiceURI;
-        }
+        /* Hand-picked wins whenever it exists on this device. Otherwise
+           re-rank from scratch on every list, so a friendly voice that
+           arrives late replaces a robotic early pick. A saved voice
+           missing from this list is kept saved — it may still arrive —
+           while the best available voice reads in the meantime. */
+        selectedVoiceURI = manual ? manual.voiceURI : ordered[0].voiceURI;
         sel.value = selectedVoiceURI;
       }
       function speakCurrent(autoContinue) {
@@ -5420,6 +5629,9 @@
         overviewToken++;
         $("overviewPanel").hidden = true;
         $("gridBtn").setAttribute("aria-expanded", "false");
+        clearRenderCache();
+        flipping = false;
+        sheet.hidden = true;
         current = null;
         readerView.hidden = true;
         libraryView.hidden = false;
@@ -5516,7 +5728,7 @@
         return Promise.all([fillSlot(slotL, leftNum), fillSlot(slotR, rightNum)]);
       }
       function fillSheetFaces(d, frontNum, backNum) {
-        return Promise.all([faceContent(frontNum), faceContent(backNum)]).then(function (fc) {
+        function put(fc) {
           sheetFront.innerHTML = "";
           sheetFront.appendChild(fc[0]);
           d.shadeF = makeShade();
@@ -5530,7 +5742,16 @@
           d.edgeB = makeEdge();
           sheetBack.appendChild(d.edgeB);
           return null;
-        });
+        }
+        /* Ready pages go on the sheet synchronously, so a drag (or a
+           turn) never waits a frame longer than it has to. */
+        function readyEl(num) {
+          if (!current || num < 1 || num > current.numPages) return blankPageEl(num);
+          return renderCache.has(num) ? copyCanvas(renderCache.get(num)) : null;
+        }
+        var front = readyEl(frontNum), back = readyEl(backNum);
+        if (front && back) { put([front, back]); return Promise.resolve(null); }
+        return Promise.all([faceContent(frontNum), faceContent(backNum)]).then(put);
       }
       function beginDrag(d) {
         flipping = true;
@@ -5539,35 +5760,43 @@
         playChime();
         var from = d.from;
         var job;
-        if (mode === "single") {
-          /* Single page: the page underneath stays the page being left
-             for the whole drag; only the sheet's faces change. */
+        /* The sheet is shown at the finger's current angle before any
+           page underneath swaps, and the underneath page is always the
+           one the lifting sheet reveals — in single-page view going
+           next that is the target page, not the page being left
+           (leaving the old page underneath showed it twice, then
+           jumped). Going back, underneath stays the page being left
+           until the incoming sheet lands on it. If the target is not
+           rendered yet the sheet waits for it instead of dragging
+           over a stale image; neighbouring pages are pre-rendered,
+           so this is normally instant. */
+        function reveal(swap) {
+          showSheet(d, dragAngle(d.lastX, d.geo));
+          return swap ? swap() : null;
+        }
+        if (mode === "single" && d.dir === "next") {
           sheet.className = "sheet-full";
-          job = d.dir === "next"
-            ? fillSheetFaces(d, from, d.target)
-            : fillSheetFaces(d, d.target, from);
+          job = fillSheetFaces(d, from, d.target).then(function () {
+            return reveal(function () { return fillSlot(slotR, d.target); });
+          });
+        } else if (mode === "single") {
+          sheet.className = "sheet-full";
+          job = fillSheetFaces(d, d.target, from).then(function () {
+            return reveal(null);
+          });
         } else if (d.dir === "next") {
-          /* Only the right page swaps underneath — the lifting sheet
-             reveals it as it goes. The left page stays the old left page
-             until the sheet lands on it. */
           sheet.className = "sheet-right";
           job = fillSheetFaces(d, from + 1, d.target).then(function () {
-            return fillSlot(slotR, d.target + 1);
+            return reveal(function () { return fillSlot(slotR, d.target + 1); });
           });
         } else {
-          /* Going back: only the left page swaps underneath — the sheet
-             uncovers it as it lifts. The right page stays until the
-             sheet lands on it. */
           sheet.className = "sheet-right";
           job = fillSheetFaces(d, d.target + 1, from).then(function () {
-            return fillSlot(slotL, d.target);
+            return reveal(function () { return fillSlot(slotL, d.target); });
           });
         }
         d.ready = job.then(function () {
-          if (drag !== d) return;
-          sheet.hidden = false;
-          sheet.style.transition = "none";
-          applyDragAngle(dragAngle(d.lastX, d.geo), d);
+          showSheet(d, dragAngle(d.lastX, d.geo));
         }, function () {
           renderSpread();
         });
@@ -5588,6 +5817,11 @@
           startX: e.clientX, lastX: e.clientX,
           active: false, ready: null, shadeF: null, shadeB: null, edgeF: null, edgeB: null
         };
+        /* A touch on the page is the earliest sign of a turn: make
+           sure the target spread is rendering already (it usually is,
+           from the background pre-render) so the drag can start the
+           moment the finger moves. */
+        ensurePages(pagesForStart(target)).catch(function () {});
       });
       window.addEventListener("pointermove", function (e) {
         if (!drag) return;
@@ -5611,19 +5845,21 @@
         var complete = d.dir === "next" ? progress > 0.5 : progress < 0.5;
         var finalAngle = complete ? (d.dir === "next" ? -180 : 0) : (d.dir === "next" ? 0 : -180);
         function finish() {
+          if (complete) current.start = d.target;
+          /* The landing (or, for a cancelled drag, restoring) swap
+             happens while the sheet still covers the book, and the
+             pages involved are already rendered, so it lands in the
+             same frame the sheet is hidden — no stale page showing
+             through, no jump after the sheet settles. */
+          renderSpread();
           sheet.hidden = true;
           sheet.style.transition = "none";
           sheet.style.transform = "";
           curlShadow.hidden = true;
           curlShadow.style.opacity = "0";
           bookEl.classList.remove("dragging");
-          if (complete) current.start = d.target;
-          /* A completed turn lands the book on the new spread here, at
-             the moment the sheet settles. A cancelled turn puts back the
-             spread that was showing before the drag (one side may have
-             been swapped underneath the sheet while it was lifted). */
-          renderSpread();
           flipping = false;
+          schedulePrewarm();
         }
         if (d.ready) {
           d.ready.then(function () {
@@ -5679,7 +5915,9 @@
         $("keepBtn").setAttribute("aria-pressed", String(keepReading));
       });
       $("voiceSel").addEventListener("change", function (e) {
-        selectedVoiceURI = e.target.value;
+        manualVoiceURI = e.target.value;
+        selectedVoiceURI = manualVoiceURI;
+        try { localStorage.setItem(VOICE_KEY, manualVoiceURI); } catch (err) {}
         if (narrationActive) { stopNarration(); speakCurrent(true); }
       });
       $("wordsBtn").addEventListener("click", function () {
@@ -5715,14 +5953,32 @@
         return c;
       }
       function jumpToPage(page) {
-        if (!current || flipping) return;
+        if (!current || flipping) return Promise.resolve(false);
         var target = Math.min(spreadStartFor(Math.max(1, page)), current.numPages);
-        if (target === current.start) { updateReaderUI(); return; }
+        if (target === current.start) { updateReaderUI(); return Promise.resolve(false); }
+        flipping = true;
         stopNarration();
         playChime();
-        current.start = target;
-        renderSpread();
-        if (!$("overviewPanel").hidden) buildOverview();
+        var book = current;
+        /* A far jump renders its target first, then swaps in one
+           clean step — the old page stays until the new one is
+           ready, so there is no blank frame and no stale page left
+           sitting there after the jump. */
+        return ensurePages(pagesForStart(target)).then(function () {
+          if (current !== book) return false;
+          current.start = target;
+          return renderSpread().then(function () {
+            if (!$("overviewPanel").hidden) buildOverview();
+            return true;
+          });
+        }).catch(function () {
+          if (current === book) updateReaderUI();
+          return false;
+        }).then(function (moved) {
+          flipping = false;
+          schedulePrewarm();
+          return moved;
+        });
       }
       $("pageSlider").addEventListener("change", function (e) {
         jumpToPage(parseInt(e.target.value, 10) || 1);
@@ -5733,6 +5989,7 @@
         panel.hidden = !open;
         $("gridBtn").setAttribute("aria-expanded", String(open));
         if (open) buildOverview();
+        else overviewToken++;
       });
       function buildOverview() {
         if (!current) return;
@@ -5753,6 +6010,7 @@
           btn.appendChild(holder);
           btn.appendChild(label);
           btn.addEventListener("click", function () {
+            overviewToken++;
             $("overviewPanel").hidden = true;
             $("gridBtn").setAttribute("aria-expanded", "false");
             jumpToPage(p);
@@ -5797,10 +6055,10 @@
             mode = newMode;
             bookEl.classList.toggle("single", mode === "single");
             current.start = Math.min(spreadStartFor(anchor), current.numPages);
-            renderCache.clear();
+            clearRenderCache();
             renderSpread();
           } else if (Math.abs(w - lastStageWidth) > 40) {
-            renderCache.clear();
+            clearRenderCache();
             renderSpread();
           }
           lastStageWidth = slotR.getBoundingClientRect().width;
