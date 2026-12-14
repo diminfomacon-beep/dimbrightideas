@@ -5403,29 +5403,62 @@
         sel.value = selectedVoiceURI;
       }
       /* ---------------- Recorded narration ----------------
-         "Sharing is Caring" (Little Hearts Book 1) carries a recorded
-         reading for the testing phase: one MP3 in the same public R2
-         bucket as the free books, holding one segment per story page
-         (cover title, then pages 3–27; page 2 is the copyright page
-         and pages 28+ have no recording). The file is only fetched
-         when this book is opened (metadata) or Read to me is pressed,
-         never on the shelf, so the reader itself stays light. Every
-         other book — and this book's pages 28+, and any moment the
-         recording cannot load — reads with the device voice exactly
-         as before. The voice picker therefore has no effect on the
-         recorded pages; it still governs the device-voice fallback. */
-      var RECORDED_BOOK_ID = "littlehearts-1";
-      var RECORDED_AUDIO_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-hearts-book-1-narration-test.mp3";
-      var RECORDED_SEGMENTS = {
-        1: [0.0, 1.84], 3: [2.19, 4.11], 4: [4.46, 7.02], 5: [7.37, 9.53],
-        6: [9.88, 13.27], 7: [13.62, 15.06], 8: [15.41, 18.96], 9: [19.31, 21.23],
-        10: [21.58, 24.06], 11: [24.41, 27.13], 12: [27.48, 30.71], 13: [31.06, 35.3],
-        14: [35.65, 37.09], 15: [37.44, 39.92], 16: [40.27, 41.79], 17: [42.14, 43.34],
-        18: [43.69, 46.57], 19: [46.92, 49.88], 20: [50.23, 53.27], 21: [53.62, 55.14],
-        22: [55.49, 57.49], 23: [57.84, 59.2], 24: [59.55, 60.91], 25: [61.26, 63.26],
-        26: [63.61, 65.85], 27: [66.2, 71.08]
+         The three free Book 1s carry a recorded reading: one MP3 per
+         book in the same public R2 bucket as the free books, holding
+         one segment per story page (the cover title, then the story
+         pages; page 2 is the copyright page, and activity, badge and
+         grown-ups' pages have no recording). A book's file is only
+         fetched when that book is opened (metadata) or Read to me is
+         pressed, never on the shelf, so the reader itself stays
+         light. Read to me plays the showing view's segments, then
+         turns and keeps reading; pages the recording skips are
+         turned past, and the reading ends at the last recorded page
+         rather than turning into pages it has no voice for. Pressing
+         Read to me on a page with no recording reads that page with
+         the device voice, then the recorded reading resumes at the
+         nearest recorded page after it; past the last recorded page
+         the device voice reads as it always has, and it also takes
+         over if a recording cannot load. Every other book reads with
+         the device voice exactly as before. The voice picker
+         therefore has no effect on the recorded pages; it still
+         governs the device-voice fallback. */
+      var RECORDED_BOOKS = {
+        "littlehearts-1": {
+          url: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-hearts-book-1-narration.mp3",
+          lastPage: 27,
+          segments: {
+            1: [0.0, 1.76], 3: [2.11, 4.03], 4: [4.38, 6.94], 5: [7.29, 9.53],
+            6: [9.88, 13.35], 7: [13.7, 15.14], 8: [15.49, 19.2], 9: [19.55, 21.39],
+            10: [21.74, 24.3], 11: [24.65, 27.29], 12: [27.64, 30.87], 13: [31.22, 35.38],
+            14: [35.73, 37.09], 15: [37.44, 39.84], 16: [40.19, 41.71], 17: [42.06, 43.18],
+            18: [43.53, 46.57], 19: [46.92, 50.04], 20: [50.39, 53.43], 21: [53.78, 55.3],
+            22: [55.65, 57.57], 23: [57.92, 59.28], 24: [59.63, 60.99], 25: [61.34, 63.18],
+            26: [63.53, 65.77], 27: [66.12, 71.08]
+          }
+        },
+        "brightminds-1": {
+          url: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/brightwood-book-1-narration.mp3",
+          lastPage: 35,
+          segments: {
+            1: [0.0, 3.44], 3: [3.79, 20.01], 4: [20.36, 47.5], 5: [47.85, 65.59],
+            6: [65.94, 81.01], 7: [81.36, 95.5], 8: [95.85, 108.37], 9: [108.72, 122.59],
+            12: [122.94, 135.21], 13: [135.56, 146.4], 14: [146.75, 161.83], 15: [162.18, 176.91],
+            18: [177.26, 188.92], 19: [189.27, 206.77], 20: [207.12, 216.6], 21: [216.95, 237.6],
+            24: [237.95, 251.63], 25: [251.98, 273.06], 26: [273.41, 285.65], 30: [286.0, 299.68],
+            31: [300.03, 303.71], 32: [304.06, 311.37], 33: [311.72, 335.65], 34: [336.0, 347.52],
+            35: [347.87, 364.38]
+          }
+        },
+        "littlelearningtools-1": {
+          url: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-learning-tools-book-1-narration.mp3",
+          lastPage: 13,
+          segments: {
+            1: [0.0, 2.08], 4: [2.43, 6.19], 5: [6.54, 9.98], 6: [10.33, 12.49],
+            7: [12.84, 16.12], 8: [16.47, 19.51], 9: [19.86, 22.66], 10: [23.01, 25.89],
+            11: [26.24, 29.04], 12: [29.39, 32.03], 13: [32.38, 34.86]
+          }
+        }
       };
-      var RECORDED_LAST_PAGE = 27;
       var recordedAudio = null;
       var recordedActive = false;   // a recorded sequence is playing or paused
       var recordedFailed = false;   // recording would not load; device voice until the next fresh tap
@@ -5435,33 +5468,55 @@
       var recordedGapTimer = null;  // short breath between the two pages of a spread
       var recordedPending = null;   // next step, held while paused
       var recordedAutoContinue = true;
-      function isRecordedBook() {
-        return !!(current && current.record && current.record.builtinId === RECORDED_BOOK_ID);
+      var recordedCfg = null;       // config of the recording now playing
+      var recordedAudioUrl = "";    // file the shared audio element holds
+      var deviceResumeToRecorded = false; // device page read first, recording resumes after it
+      function recordedConfigFor(rec) {
+        return (rec && RECORDED_BOOKS[rec.builtinId]) || null;
       }
-      function ensureRecordedAudio() {
-        if (recordedAudio) return recordedAudio;
-        var audio = new Audio();
-        audio.preload = "metadata";
-        audio.playbackRate = 1;
-        audio.addEventListener("error", function () {
-          if (recordedActive) recordedFallback(speakToken);
-          else recordedFailed = true;
-        });
-        audio.addEventListener("ended", function () {
-          if (recordedActive && recordedSegment) finishRecordedSegment(recordedSegment.token);
-        });
-        audio.src = RECORDED_AUDIO_URL;
-        recordedAudio = audio;
-        return audio;
+      function recordedConfig() {
+        return current ? recordedConfigFor(current.record) : null;
+      }
+      function isRecordedBook() {
+        return !!recordedConfig();
+      }
+      function hasRecordedAfter(cfg, page) {
+        for (var p in cfg.segments) if (+p > page) return true;
+        return false;
+      }
+      /* One shared audio element for every recorded book; opening or
+         reading a different recorded book swaps the file it holds. */
+      function ensureRecordedAudio(cfg) {
+        cfg = cfg || recordedConfig();
+        if (!recordedAudio) {
+          var audio = new Audio();
+          audio.preload = "metadata";
+          audio.playbackRate = 1;
+          audio.addEventListener("error", function () {
+            if (recordedActive) recordedFallback(speakToken);
+            else recordedFailed = true;
+          });
+          audio.addEventListener("ended", function () {
+            if (recordedActive && recordedSegment) finishRecordedSegment(recordedSegment.token);
+          });
+          recordedAudio = audio;
+        }
+        if (cfg && recordedAudioUrl !== cfg.url) {
+          recordedAudio.pause();
+          recordedAudioUrl = cfg.url;
+          recordedAudio.src = cfg.url;
+        }
+        return recordedAudio;
       }
       /* Opening the book warms up the recording's metadata only, so the
          first tap on Read to me starts promptly; nothing is fetched
          while the book is still on the shelf. Reopening the book also
          gives a recording that failed earlier another chance. */
       function preloadRecordedNarration(rec) {
-        if (!rec || rec.builtinId !== RECORDED_BOOK_ID) return;
+        var cfg = recordedConfigFor(rec);
+        if (!cfg) return;
         recordedFailed = false;
-        ensureRecordedAudio();
+        ensureRecordedAudio(cfg);
       }
       function clearRecordedTimers() {
         if (recordedTimer) { clearInterval(recordedTimer); recordedTimer = null; }
@@ -5499,13 +5554,14 @@
       function recordedFallback(token) {
         if (token !== speakToken || !recordedActive) return;
         recordedFailed = true;
+        deviceResumeToRecorded = false;
         stopRecordedNarration();
         narrationActive = false; narrationPaused = false;
         $("playLabel").textContent = "Read to me";
         speakCurrentDevice(recordedAutoContinue);
       }
       function playRecordedAudio(token) {
-        var audio = ensureRecordedAudio();
+        var audio = ensureRecordedAudio(recordedCfg);
         audio.playbackRate = 1;
         var promise = audio.play();
         if (promise && promise.catch) {
@@ -5534,8 +5590,8 @@
         }, 50);
       }
       function playRecordedSegment(page, token) {
-        var audio = ensureRecordedAudio();
-        var seg = RECORDED_SEGMENTS[page];
+        var audio = ensureRecordedAudio(recordedCfg);
+        var seg = recordedCfg.segments[page];
         recordedSegment = { page: page, start: seg[0], end: seg[1], token: token, armed: false, started: false };
         function seekAndPlay() {
           if (token !== speakToken || !recordedActive) return;
@@ -5589,16 +5645,19 @@
         recordedActive = false;
         narrationActive = false; narrationPaused = false;
         $("playLabel").textContent = "Read to me";
-        /* The recording ends at page 27 even though the book runs on
-           (grown-ups' pages), so narration stops there rather than
-           turning into pages it has no voice for. Before that, each
-           finished view turns to the next and keeps reading — cover
-           to the 2–3 spread (page 2 itself is never read), spread to
-           spread, page to page in single view. The turn stops
-           narration like any manual turn, so the restart is guarded
-           by the token the turn leaves behind: pressing Stop or
-           turning by hand during the flip cancels the restart. */
-        if (finishedPage >= RECORDED_LAST_PAGE || !current || nextStart() > current.numPages) return;
+        /* The recording ends at its last story page even though the
+           book runs on (badge and grown-ups' pages), so narration
+           stops there rather than turning into pages it has no voice
+           for. Before that, each finished view turns to the next and
+           keeps reading — cover to the 2–3 spread (page 2 itself is
+           never read), spread to spread, page to page in single
+           view, turning past any activity pages the recording skips.
+           The turn stops narration like any manual turn, so the
+           restart is guarded by the token the turn leaves behind:
+           pressing Stop or turning by hand during the flip cancels
+           the restart. */
+        var lastPage = recordedCfg ? recordedCfg.lastPage : 0;
+        if (finishedPage >= lastPage || !current || nextStart() > current.numPages) return;
         var job = turn("next");
         var seq = speakToken;
         job.then(function (moved) {
@@ -5608,9 +5667,11 @@
           }, 300);
         });
       }
-      function startRecordedNarration(pages, autoContinue) {
-        var audio = ensureRecordedAudio();
-        if (audio.error) { audio.src = RECORDED_AUDIO_URL; audio.load(); }
+      function startRecordedNarration(pages, autoContinue, cfg) {
+        recordedCfg = cfg;
+        deviceResumeToRecorded = false;
+        var audio = ensureRecordedAudio(cfg);
+        if (audio.error) { audio.src = cfg.url; audio.load(); }
         if (synth) synth.cancel();
         var token = ++speakToken;
         recordedAutoContinue = autoContinue;
@@ -5627,36 +5688,56 @@
            in this sitting; automatic page-to-page restarts do not, so
            a missing file is not chased on every page. */
         if (manual) recordedFailed = false;
-        if (isRecordedBook() && !recordedFailed) {
+        var cfg = recordedConfig();
+        if (cfg && !recordedFailed) {
           var pages = visiblePages();
-          var recordedPages = pages.filter(function (p) { return !!RECORDED_SEGMENTS[p]; });
+          var recordedPages = pages.filter(function (p) { return !!cfg.segments[p]; });
           if (recordedPages.length) {
-            startRecordedNarration(recordedPages, autoContinue);
+            startRecordedNarration(recordedPages, autoContinue, cfg);
             return;
           }
-          if (pages.length === 1 && pages[0] === 2 && current && nextStart() <= current.numPages) {
-            /* Single-page view of the copyright page: move on to the
-               first story page, exactly as device narration does. */
-            var job = turn("next");
-            var seq = speakToken;
-            job.then(function (moved) {
-              if (moved) {
-                setTimeout(function () {
-                  if (seq === speakToken) speakCurrent(autoContinue);
-                }, 300);
-              } else {
-                narrationActive = false;
-                $("playLabel").textContent = "Read to me";
-              }
-            });
-            return;
+          if (hasRecordedAfter(cfg, pages[pages.length - 1])) {
+            if (manual && !(pages.length === 1 && pages[0] === 2)) {
+              /* Read to me pressed on a page the recording skips (an
+                 activity page, say): the device voice reads the
+                 showing pages, then the recorded reading resumes at
+                 the nearest recorded page after them. Starting
+                 mid-book therefore begins at the showing page, never
+                 back at the cover. */
+              deviceResumeToRecorded = true;
+              speakCurrentDevice(autoContinue);
+              return;
+            }
+            /* The copyright page, and — while a recorded reading is
+               under way — the activity and "this book belongs to"
+               pages the recording skips: turn past them to the next
+               recorded page instead of reading them in the device
+               voice mid-story. */
+            if (current && nextStart() <= current.numPages) {
+              var job = turn("next");
+              var seq = speakToken;
+              job.then(function (moved) {
+                if (moved) {
+                  setTimeout(function () {
+                    if (seq === speakToken) speakCurrent(autoContinue, manual);
+                  }, 300);
+                } else {
+                  narrationActive = false;
+                  $("playLabel").textContent = "Read to me";
+                }
+              });
+              return;
+            }
           }
-          /* Pages 28+ have no recording — the device voice reads them. */
+          /* No recorded page at or after the showing pages (the
+             badge, grown-ups' and back pages): the device voice
+             reads them, exactly as it did before the recording. */
         }
+        deviceResumeToRecorded = false;
         speakCurrentDevice(autoContinue);
       }
       function speakCurrentDevice(autoContinue) {
-        if (!synth) { setNarrateMsg("Sorry — this device has no reading voice built in."); return; }
+        if (!synth) { deviceResumeToRecorded = false; setNarrateMsg("Sorry — this device has no reading voice built in."); return; }
         var pages = visiblePages();
         /* Library books (all three children's series — their reading
            records carry a builtinId) have their copyright page as page 2.
@@ -5674,9 +5755,17 @@
         var speakable = isLibrary ? pages.filter(function (p) { return p !== 2; }) : pages;
         var parts = speakable.map(narrationText).filter(function (t) { return t; });
         if (!parts.length) {
-          if (speakable.length < pages.length && current && nextStart() <= current.numPages) {
-            turn("next").then(function (moved) {
-              if (moved) setTimeout(function () { speakCurrent(autoContinue); }, 300);
+          /* A wordless page the recording skips (a coloring page
+             pressed by hand, say) turns on toward the next recorded
+             page rather than stopping the reading with a message. */
+          var cfg = recordedConfig();
+          var towardRecorded = cfg && !recordedFailed &&
+            hasRecordedAfter(cfg, pages[pages.length - 1]);
+          if ((speakable.length < pages.length || towardRecorded) && current && nextStart() <= current.numPages) {
+            var skipJob = turn("next");
+            var skipSeq = speakToken;
+            skipJob.then(function (moved) {
+              if (moved) setTimeout(function () { if (skipSeq === speakToken) speakCurrent(autoContinue); }, 300);
               else { narrationActive = false; $("playLabel").textContent = "Read to me"; }
             });
             return;
@@ -5695,10 +5784,18 @@
           if (token !== speakToken) return;
           narrationActive = false; narrationPaused = false;
           $("playLabel").textContent = "Read to me";
-          if (autoContinue && (keepReading || bedtimeOn) && current) {
+          /* A device-voice page read inside a recorded book hands
+             back to the recording at the next recorded page, even
+             without Keep reading — the recorded reading always turns
+             its own pages. */
+          var resumeRecorded = deviceResumeToRecorded;
+          deviceResumeToRecorded = false;
+          if (autoContinue && (keepReading || bedtimeOn || resumeRecorded) && current) {
             if (nextStart() <= current.numPages) {
-              turn("next").then(function (moved) {
-                if (moved) setTimeout(function () { speakCurrent(true); }, 300);
+              var job = turn("next");
+              var seq = speakToken;
+              job.then(function (moved) {
+                if (moved) setTimeout(function () { if (seq === speakToken) speakCurrent(true); }, 300);
               });
             } else {
               setNarrateMsg("That's the end of the book.");
@@ -5707,6 +5804,7 @@
         };
         utter.onerror = function () {
           if (token !== speakToken) return;
+          deviceResumeToRecorded = false;
           narrationActive = false; narrationPaused = false;
           $("playLabel").textContent = "Read to me";
         };
@@ -5720,6 +5818,7 @@
       function stopNarration() {
         speakToken++;
         if (synth) synth.cancel();
+        deviceResumeToRecorded = false;
         stopRecordedNarration();
         narrationActive = false; narrationPaused = false;
         $("playLabel").textContent = "Read to me";
