@@ -346,6 +346,19 @@
         font-size: 0.52rem; font-weight: 800; letter-spacing: 0.06em; padding: 2px 5px;
         text-transform: uppercase; pointer-events: none; white-space: nowrap;
       }
+      /* Light spines (the star-yellow sample book) take dark lettering
+         so the title and Sample tag stay readable against the yellow. */
+      .shelf-book.is-light .spine-title {
+        color: #5B3413; text-shadow: 0 1px 0 rgba(255, 247, 234, 0.45);
+      }
+      .shelf-book.is-light::before, .shelf-book.is-light::after {
+        border-left-color: rgba(91, 52, 19, 0.38);
+        border-right-color: rgba(91, 52, 19, 0.38);
+      }
+      .shelf-book.is-light .spine-tag {
+        background: rgba(255, 247, 234, 0.95); color: #5B3413;
+        box-shadow: inset 0 0 0 1px rgba(91, 52, 19, 0.35);
+      }
       /* Series number medallion: rides in the spine's flex row, just
          before the title, so a child can see at a glance which book in
          the series this is (1 = The Brightwood Explorers, 2 = The
@@ -4421,7 +4434,7 @@
         item.className = "shelf-item" + ((opts.kidsToggle && !opts.kidsToggle.shown) ? " kids-hidden" : "");
         var btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "shelf-book" + ((opts.sample || opts.tag) ? " has-tag" : "") + (opts.ribbon ? " has-ribbon" : "") + (opts.locked ? " is-locked" : "") + (opts.kidsToggle ? " has-vis" : "");
+        btn.className = "shelf-book" + ((opts.sample || opts.tag) ? " has-tag" : "") + (opts.ribbon ? " has-ribbon" : "") + (opts.locked ? " is-locked" : "") + (opts.kidsToggle ? " has-vis" : "") + (opts.light ? " is-light" : "");
         /* Books lie flat in the pile, so the page count sets the book's
            thickness (its height) instead of a standing spine's width.
            Kept slim so four stacks share one shelf row comfortably. */
@@ -4703,7 +4716,9 @@
         extraShelf.appendChild(makeShelfItem({
           name: "The Little Star Who Collected Wishes",
           pageCount: 14,
-          color: "#2E2A72",
+          /* Warm star-yellow, like Twinkle the little star inside. */
+          color: "#FFC93C",
+          light: true,
           sample: true,
           ribbon: builtinLastPage("sample-little-star") > 1,
           hint: "Open the sample story, \u201CThe Little Star Who Collected Wishes\u201D by Dana Lindo",
