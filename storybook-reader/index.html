@@ -1998,7 +1998,7 @@
             <h3 id="preorderCardTitle">Want this story as a printed book?</h3>
             <p id="preorderCardText">Pre-order the printed book for <strong>$12.99 + shipping</strong>. This is a pre-order for a paper copy to hold and keep &mdash; it is separate from the digital book above.</p>
             <button class="btn btn-primary" id="preorderBtnBuyPage" type="button">Pre-order the printed book</button>
-            <p class="preorder-fine">This is a pre-order, not an instant buy. No payment is taken today &mdash; Dana will email you to confirm your shipping total and payment before your copy is mailed.</p>
+            <p class="preorder-fine">This is a pre-order, not an instant buy. No payment is taken today &mdash; we will email you to confirm your shipping total and payment before your copy is mailed.</p>
           </div>
           <p class="buy-note" id="buyNote" role="status"></p>
           <form class="code-box" id="codeForm">
@@ -2211,7 +2211,7 @@
       <form class="dialog preorder-dialog" id="preorderForm">
         <h2>Pre-order the printed book</h2>
         <p class="preorder-book-line" id="preorderBookLine"></p>
-        <p>This is a <strong>pre-order</strong>, not an instant buy. The printed book is <strong>$12.99 + shipping</strong>. No payment is taken now &mdash; fill in this form and your email app will open with your order addressed to Dana. Tap Send in your email app to send it, and Dana will reply to confirm your shipping total and payment before she mails your copy by hand.</p>
+        <p>This is a <strong>pre-order</strong>, not an instant buy. The printed book is <strong>$12.99 + shipping</strong>. No payment is taken now &mdash; fill in this form and your email app will open with your order addressed to us. Tap Send in your email app to send it, and we will reply to confirm your shipping total and payment before we mail your copy.</p>
         <div class="form-field">
           <label for="preorderBookSelect">Which book?</label>
           <select id="preorderBookSelect"></select>
@@ -2230,11 +2230,11 @@
         </div>
         <p class="dialog-msg" id="preorderMsg" role="status"></p>
         <div class="dialog-actions">
-          <button class="btn btn-primary" id="preorderSend" type="submit">Send my pre-order to Dana</button>
+          <button class="btn btn-primary" id="preorderSend" type="submit">Send my pre-order</button>
           <button class="btn btn-ghost" id="preorderCancel" type="button">Cancel</button>
         </div>
         <div class="preorder-sent" id="preorderSent" hidden>
-          <p><strong>Almost done!</strong> Your email app should have opened with your pre-order ready to send to Dana. If it didn&rsquo;t open, use the link below &mdash; or copy your order details and email them to Dana yourself.</p>
+          <p><strong>Almost done!</strong> Your email app should have opened with your pre-order ready to send to us. If it didn&rsquo;t open, use the link below &mdash; or copy your order details and email them to us yourself.</p>
           <p><a id="preorderMailLink" href="#">Open my pre-order email again</a></p>
           <div class="dialog-actions">
             <button class="btn btn-ghost btn-small" id="preorderCopy" type="button">Copy order details</button>
@@ -2271,7 +2271,7 @@
       <form class="dialog preorder-dialog" id="adultFileForm">
         <h2>Request the book file</h2>
         <p class="preorder-book-line" id="adultFileBookLine"></p>
-        <p>This is a <strong>file request</strong>, not a print order. The book file is <strong>$9.99</strong>. No payment is taken now &mdash; fill in this form and your email app will open with your request addressed to Dana. Tap Send in your email app, and Dana will email you the payment details and send the file after payment.</p>
+        <p>This is a <strong>file request</strong>, not a print order. The book file is <strong>$9.99</strong>. No payment is taken now &mdash; fill in this form and your email app will open with your request addressed to us. Tap Send in your email app, and we will email you the payment details and send the file after payment.</p>
         <div class="form-field">
           <label for="adultFileName">Your name</label>
           <input id="adultFileName" type="text" autocomplete="name" placeholder="Your full name" />
@@ -2282,11 +2282,11 @@
         </div>
         <p class="dialog-msg" id="adultFileMsg" role="status"></p>
         <div class="dialog-actions">
-          <button class="btn btn-primary" id="adultFileSend" type="submit">Send my file request to Dana</button>
+          <button class="btn btn-primary" id="adultFileSend" type="submit">Send my file request</button>
           <button class="btn btn-ghost" id="adultFileCancel" type="button">Cancel</button>
         </div>
         <div class="preorder-sent" id="adultFileSent" hidden>
-          <p><strong>Almost done!</strong> Your email app should have opened with your file request ready to send to Dana. If it didn&rsquo;t open, use the link below &mdash; or copy your request details and email them to Dana yourself.</p>
+          <p><strong>Almost done!</strong> Your email app should have opened with your file request ready to send to us. If it didn&rsquo;t open, use the link below &mdash; or copy your request details and email them to us yourself.</p>
           <p><a id="adultFileMailLink" href="#">Open my file-request email again</a></p>
           <div class="dialog-actions">
             <button class="btn btn-ghost btn-small" id="adultFileCopy" type="button">Copy request details</button>
@@ -2966,7 +2966,7 @@
       $("adultFileCopy").addEventListener("click", function () {
         var done = function (ok) {
           $("adultFileCopyMsg").textContent = ok
-            ? "Copied \u2014 paste it into an email to Dana at " + PREORDER_EMAIL + "."
+            ? "Copied \u2014 paste it into an email to us at " + PREORDER_EMAIL + "."
             : "Copy didn\u2019t work here \u2014 your request is in the email that opened; if no email opened, use the link above.";
           $("adultFileCopyMsg").className = "dialog-msg" + (ok ? "" : " error");
         };
@@ -2980,8 +2980,8 @@
         var name = $("adultFileName").value.trim();
         var email = $("adultFileEmail").value.trim();
         if (!book) { setAdultFileMsg("Pick a book on the Adult bookshelf first.", true); return; }
-        if (!name) { setAdultFileMsg("Please add your name so Dana knows who the file is for.", true); $("adultFileName").focus(); return; }
-        if (!email || email.indexOf("@") === -1 || email.indexOf(".") === -1) { setAdultFileMsg("Please add an email Dana can reply to \u2014 she\u2019ll send your payment details there.", true); $("adultFileEmail").focus(); return; }
+        if (!name) { setAdultFileMsg("Please add your name so we know who the file is for.", true); $("adultFileName").focus(); return; }
+        if (!email || email.indexOf("@") === -1 || email.indexOf(".") === -1) { setAdultFileMsg("Please add an email we can reply to \u2014 we\u2019ll send your payment details there.", true); $("adultFileEmail").focus(); return; }
         setAdultFileMsg("");
         var lines = [
           "Book file REQUEST (own the file)",
@@ -3321,7 +3321,7 @@
           var found = null;
           preorderCatalog().forEach(function (b) { if (b.key === ref.key) found = b; });
           if (found) {
-            $("readerPreorderText").textContent = "Pre-order the printed \u201C" + found.title + "\u201D (" + found.seriesLabel + ") for $12.99 + shipping. This is a pre-order \u2014 no payment is taken today, and Dana will email you to confirm shipping and payment.";
+            $("readerPreorderText").textContent = "Pre-order the printed \u201C" + found.title + "\u201D (" + found.seriesLabel + ") for $12.99 + shipping. This is a pre-order \u2014 no payment is taken today, and we will email you to confirm shipping and payment.";
           }
         }
       }
@@ -3348,7 +3348,7 @@
       $("preorderCopy").addEventListener("click", function () {
         var done = function (ok) {
           $("preorderCopyMsg").textContent = ok
-            ? "Copied \u2014 paste it into an email to Dana at " + PREORDER_EMAIL + "."
+            ? "Copied \u2014 paste it into an email to us at " + PREORDER_EMAIL + "."
             : "Copy didn\u2019t work here \u2014 your order is in the email that opened; if no email opened, use the link above.";
           $("preorderCopyMsg").className = "dialog-msg" + (ok ? "" : " error");
         };
@@ -3363,8 +3363,8 @@
         var email = $("preorderEmail").value.trim();
         var address = $("preorderAddress").value.trim();
         if (!book) { setPreorderMsg("Pick which book you\u2019d like to pre-order.", true); return; }
-        if (!name) { setPreorderMsg("Please add your name so Dana knows who the book is for.", true); $("preorderName").focus(); return; }
-        if (!email || email.indexOf("@") === -1 || email.indexOf(".") === -1) { setPreorderMsg("Please add an email Dana can reply to \u2014 she\u2019ll confirm your shipping total there.", true); $("preorderEmail").focus(); return; }
+        if (!name) { setPreorderMsg("Please add your name so we know who the book is for.", true); $("preorderName").focus(); return; }
+        if (!email || email.indexOf("@") === -1 || email.indexOf(".") === -1) { setPreorderMsg("Please add an email we can reply to \u2014 we\u2019ll confirm your shipping total there.", true); $("preorderEmail").focus(); return; }
         if (!address) { setPreorderMsg("Please add the shipping address for your printed book.", true); $("preorderAddress").focus(); return; }
         setPreorderMsg("");
         var lines = [
