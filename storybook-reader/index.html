@@ -5474,14 +5474,21 @@
         sel.value = selectedVoiceURI;
       }
       /* ---------------- Recorded narration ----------------
-         The three free Book 1s and the sample story carry a recorded
-         reading: one MP3 per book in the same public R2 bucket as
-         the free books, holding
-         one segment per story page (the cover title, then the story
-         pages; page 2 is the copyright page, and activity, badge and
-         grown-ups' pages have no recording). A book's file is only
-         fetched when that book is opened (metadata) or Read to me is
-         pressed, never on the shelf, so the reader itself stays
+         Every kids' book carries a recorded reading: one MP3 per
+         book holding one segment per story page (the cover title,
+         then the story pages; page 2 is the copyright page, and
+         activity, badge and grown-ups' pages have no recording).
+         The three free Book 1s and the sample story sit in the same
+         public R2 bucket as the free books (their config carries a
+         url). The locked books' recordings are private, exactly
+         like their PDFs: their config carries a gate path instead,
+         and the file is fetched from the gate worker with the same
+         Authorization token that opened the book, then played from
+         an object URL and kept for the rest of the session. A free
+         book's file is fetched when that book is opened (metadata)
+         or Read to me is pressed; a locked book's file is fetched
+         only when Read to me is pressed on that book — never on
+         opening, never on the shelf — so the reader itself stays
          light. Read to me plays the showing view's segments, then
          turns and keeps reading; pages the recording skips are
          turned past, and the reading ends at the last recorded page
@@ -5490,8 +5497,10 @@
          the device voice, then the recorded reading resumes at the
          nearest recorded page after it; past the last recorded page
          the device voice reads as it always has, and it also takes
-         over if a recording cannot load. Every other book reads with
-         the device voice exactly as before. The voice picker
+         over if a recording cannot load — including a locked book
+         whose gated fetch is refused or fails. Adult and uploaded
+         books read with the device voice exactly as before. The
+         voice picker
          therefore has no effect on the recorded pages; it still
          governs the device-voice fallback. */
       var RECORDED_BOOKS = {
@@ -5542,6 +5551,217 @@
             6: [38.71, 54.42], 7: [54.77, 70.37], 8: [70.72, 87.6],
             9: [87.95, 108.67]
           }
+        },
+        "brightminds-2": {
+          gate: "brightwood/2",
+          lastPage: 35,
+          segments: {
+            1: [0.0, 3.92], 3: [4.27, 26.09], 4: [26.44, 51.1], 5: [51.45, 68.1],
+            6: [68.45, 99.48], 7: [99.83, 123.96], 8: [124.31, 145.44], 9: [145.79, 168.08],
+            12: [168.43, 187.62], 13: [187.97, 214.65], 14: [215.0, 231.28], 15: [231.63, 256.18],
+            18: [256.53, 283.68], 19: [284.03, 308.21], 20: [308.56, 327.06], 21: [327.41, 356.55],
+            24: [356.9, 381.48], 25: [381.83, 405.32], 26: [405.67, 426.7], 31: [427.05, 454.83],
+            32: [455.18, 465.24], 33: [465.59, 487.52], 34: [487.87, 513.73], 35: [514.08, 534.51]
+          }
+        },
+        "brightminds-3": {
+          gate: "brightwood/3",
+          lastPage: 36,
+          segments: {
+            1: [0.0, 3.76], 4: [4.11, 33.51], 5: [33.86, 58.2], 6: [58.55, 78.16],
+            7: [78.51, 109.71], 8: [110.06, 135.35], 9: [135.7, 159.55], 10: [159.9, 179.79],
+            13: [180.14, 197.9], 14: [198.25, 228.22], 15: [228.57, 249.5], 16: [249.85, 278.9],
+            19: [279.25, 299.68], 20: [300.03, 321.64], 21: [321.99, 339.88], 22: [340.23, 358.69],
+            25: [359.04, 388.52], 26: [388.87, 409.63], 27: [409.98, 427.09], 31: [427.44, 444.68],
+            33: [445.03, 452.85], 34: [453.2, 468.76], 35: [469.11, 487.95], 36: [488.3, 513.08]
+          }
+        },
+        "brightminds-4": {
+          gate: "brightwood/4",
+          lastPage: 36,
+          segments: {
+            1: [0.0, 3.12], 4: [3.47, 28.81], 5: [29.16, 47.18], 6: [47.53, 64.65],
+            7: [65.0, 81.58], 8: [81.93, 111.52], 9: [111.87, 135.56], 10: [135.91, 153.77],
+            13: [154.12, 177.45], 14: [177.8, 195.88], 15: [196.23, 218.54], 16: [218.89, 238.5],
+            19: [238.85, 251.1], 20: [251.45, 276.7], 21: [277.05, 295.5], 22: [295.85, 310.61],
+            25: [310.96, 330.04], 26: [330.39, 358.64], 27: [358.99, 376.36], 31: [376.71, 390.99],
+            33: [391.34, 402.87], 34: [403.22, 418.28], 35: [418.63, 439.34], 36: [439.69, 460.41]
+          }
+        },
+        "brightminds-5": {
+          gate: "brightwood/5",
+          lastPage: 36,
+          segments: {
+            1: [0.0, 3.6], 4: [3.95, 27.29], 5: [27.64, 51.98], 6: [52.33, 78.46],
+            7: [78.81, 106.72], 8: [107.07, 127.38], 9: [127.73, 153.18], 10: [153.53, 171.62],
+            13: [171.97, 195.02], 14: [195.37, 228.23], 15: [228.58, 275.27], 16: [275.62, 292.0],
+            19: [292.35, 319.33], 20: [319.68, 348.58], 21: [348.93, 372.0], 22: [372.35, 405.85],
+            25: [406.2, 438.28], 26: [438.63, 485.17], 27: [485.52, 502.78], 31: [503.13, 524.15],
+            33: [524.5, 536.75], 34: [537.1, 558.95], 35: [559.3, 595.84], 36: [596.19, 617.08]
+          }
+        },
+        "brightminds-6": {
+          gate: "brightwood/6",
+          lastPage: 35,
+          segments: {
+            1: [0.0, 4.72], 3: [5.07, 32.64], 4: [32.99, 52.93], 5: [53.28, 73.38],
+            6: [73.73, 89.9], 7: [90.25, 105.83], 8: [106.18, 125.84], 9: [126.19, 150.22],
+            12: [150.57, 173.93], 13: [174.28, 188.52], 14: [188.87, 203.61], 15: [203.96, 223.76],
+            18: [224.11, 240.9], 19: [241.25, 255.76], 20: [256.11, 273.81], 21: [274.16, 290.97],
+            24: [291.32, 301.35], 25: [301.7, 318.55], 26: [318.9, 341.82], 30: [342.17, 358.82],
+            32: [359.17, 370.3], 33: [370.65, 390.43], 34: [390.78, 403.59], 35: [403.94, 417.56]
+          }
+        },
+        "littlehearts-2": {
+          gate: "little-hearts/2",
+          lastPage: 27,
+          segments: {
+            1: [0.0, 1.42], 3: [1.77, 3.48], 4: [3.83, 4.99], 5: [5.34, 7.63],
+            6: [7.98, 10.64], 7: [10.99, 12.04], 8: [12.39, 14.02], 9: [14.37, 17.49],
+            10: [17.84, 19.43], 11: [19.78, 20.89], 12: [21.24, 22.71], 13: [23.06, 24.89],
+            14: [25.24, 27.09], 15: [27.44, 30.05], 16: [30.4, 31.71], 17: [32.06, 33.34],
+            18: [33.69, 35.96], 19: [36.31, 37.58], 20: [37.93, 40.2], 21: [40.55, 41.44],
+            22: [41.79, 43.44], 23: [43.79, 45.12], 24: [45.47, 47.16], 25: [47.51, 48.96],
+            26: [49.31, 51.74], 27: [52.09, 56.64]
+          }
+        },
+        "littlehearts-3": {
+          gate: "little-hearts/3",
+          lastPage: 27,
+          segments: {
+            1: [0.0, 2.64], 3: [2.99, 4.08], 4: [4.43, 5.64], 5: [5.99, 7.57],
+            6: [7.92, 9.75], 7: [10.1, 10.77], 8: [11.12, 12.17], 9: [12.52, 14.07],
+            10: [14.42, 15.77], 11: [16.12, 17.61], 12: [17.96, 19.96], 13: [20.31, 21.02],
+            14: [21.37, 25.38], 15: [25.73, 27.06], 16: [27.41, 28.76], 17: [29.11, 31.6],
+            18: [31.95, 33.68], 19: [34.03, 34.8], 20: [35.15, 36.24], 21: [36.59, 37.37],
+            22: [37.72, 39.66], 23: [40.01, 42.08], 24: [42.43, 44.24], 25: [44.59, 45.52],
+            26: [45.87, 50.58], 27: [50.93, 55.36]
+          }
+        },
+        "littlehearts-4": {
+          gate: "little-hearts/4",
+          lastPage: 27,
+          segments: {
+            1: [0.0, 1.5], 3: [1.85, 3.72], 4: [4.07, 5.49], 5: [5.84, 7.31],
+            6: [7.66, 10.13], 7: [10.48, 12.01], 8: [12.36, 14.68], 9: [15.03, 16.54],
+            10: [16.89, 18.38], 11: [18.73, 20.22], 12: [20.57, 22.1], 13: [22.45, 23.72],
+            14: [24.07, 25.6], 15: [25.95, 29.78], 16: [30.13, 32.35], 17: [32.7, 35.65],
+            18: [36.0, 37.75], 19: [38.1, 39.77], 20: [40.12, 41.33], 21: [41.68, 43.57],
+            22: [43.92, 45.39], 23: [45.74, 46.83], 24: [47.18, 49.97], 25: [50.32, 53.39],
+            26: [53.74, 55.35], 27: [55.7, 59.89]
+          }
+        },
+        "littlehearts-5": {
+          gate: "little-hearts/5",
+          lastPage: 27,
+          segments: {
+            1: [0.0, 1.6], 3: [1.95, 3.46], 4: [3.81, 5.62], 5: [5.97, 7.94],
+            6: [8.29, 9.6], 7: [9.95, 11.72], 8: [12.07, 15.23], 9: [15.58, 17.57],
+            10: [17.92, 20.63], 11: [20.98, 24.26], 12: [24.61, 27.39], 13: [27.74, 29.45],
+            14: [29.8, 31.891], 15: [32.241, 33.731], 16: [34.081, 35.811], 17: [36.161, 37.821],
+            18: [38.171, 42.381], 19: [42.731, 46.221], 20: [46.571, 47.681], 21: [48.031, 49.941],
+            22: [50.291, 52.481], 23: [52.831, 54.702], 24: [55.052, 57.143], 25: [57.493, 60.143],
+            26: [60.493, 62.223], 27: [62.573, 66.723]
+          }
+        },
+        "littlehearts-6": {
+          gate: "little-hearts/6",
+          lastPage: 28,
+          segments: {
+            1: [0.0, 1.28], 3: [1.63, 3.5], 4: [3.85, 5.941], 5: [6.291, 7.541],
+            6: [7.891, 10.401], 7: [10.751, 13.021], 8: [13.371, 15.601], 9: [15.951, 18.421],
+            10: [18.771, 21.521], 11: [21.871, 23.441], 12: [23.791, 24.881], 13: [25.231, 27.361],
+            14: [27.711, 30.461], 15: [30.811, 31.841], 16: [32.191, 34.391], 17: [34.741, 35.731],
+            18: [36.081, 37.471], 19: [37.821, 40.371], 20: [40.721, 43.691], 21: [44.041, 48.951],
+            22: [49.301, 52.001], 23: [52.351, 54.061], 24: [54.411, 56.361], 25: [56.711, 57.801],
+            26: [58.151, 60.421], 27: [60.771, 62.301], 28: [62.651, 67.641]
+          }
+        },
+        "littlelearningtools-2": {
+          gate: "little-learning-tools/2",
+          lastPage: 14,
+          segments: {
+            1: [0.0, 1.88], 4: [2.23, 4.46], 5: [4.81, 7.62], 6: [7.97, 10.72],
+            7: [11.07, 12.74], 8: [13.09, 15.62], 9: [15.97, 17.56], 10: [17.91, 20.22],
+            11: [20.57, 22.88], 12: [23.23, 24.94], 13: [25.29, 28.5], 14: [28.85, 30.16]
+          }
+        },
+        "littlelearningtools-3": {
+          gate: "little-learning-tools/3",
+          lastPage: 16,
+          segments: {
+            1: [0.0, 2.08], 4: [2.43, 6.02], 5: [6.37, 10.26], 6: [10.61, 14.5],
+            7: [14.85, 16.48], 8: [16.83, 20.12], 9: [20.47, 22.36], 10: [22.71, 25.36],
+            11: [25.71, 27.74], 12: [28.09, 30.96], 13: [31.31, 33.32], 14: [33.67, 35.62],
+            15: [35.97, 38.0], 16: [38.35, 40.441]
+          }
+        },
+        "littlelearningtools-4": {
+          gate: "little-learning-tools/4",
+          lastPage: 14,
+          segments: {
+            1: [0.0, 2.06], 4: [2.41, 4.52], 5: [4.87, 6.92], 6: [7.27, 9.9],
+            7: [10.25, 11.96], 8: [12.31, 13.62], 9: [13.97, 15.8], 10: [16.15, 18.14],
+            11: [18.49, 20.24], 12: [20.59, 22.34], 13: [22.69, 25.02], 14: [25.37, 27.66]
+          }
+        },
+        "littlelearningtools-5": {
+          gate: "little-learning-tools/5",
+          lastPage: 14,
+          segments: {
+            1: [0.0, 1.82], 4: [2.17, 6.12], 5: [6.47, 9.1], 6: [9.45, 12.06],
+            7: [12.41, 15.16], 8: [15.51, 18.2], 9: [18.55, 22.58], 10: [22.93, 26.0],
+            11: [26.35, 28.2], 12: [28.55, 31.44], 13: [31.79, 34.0], 14: [34.35, 35.96]
+          }
+        },
+        "littlelearningtools-6": {
+          gate: "little-learning-tools/6",
+          lastPage: 15,
+          segments: {
+            1: [0.0, 1.88], 4: [2.23, 4.34], 5: [4.69, 6.64], 6: [6.99, 9.32],
+            7: [9.67, 12.44], 8: [12.79, 15.66], 9: [16.01, 19.48], 10: [19.83, 23.34],
+            11: [23.69, 25.9], 12: [26.25, 29.56], 13: [29.91, 32.92], 14: [33.27, 36.3],
+            15: [36.65, 38.52]
+          }
+        },
+        "littlelearningtools-7": {
+          gate: "little-learning-tools/7",
+          lastPage: 15,
+          segments: {
+            1: [0.0, 2.24], 4: [2.59, 5.44], 5: [5.79, 7.56], 6: [7.91, 10.06],
+            7: [10.41, 12.7], 8: [13.05, 15.64], 9: [15.99, 18.12], 10: [18.47, 20.38],
+            11: [20.73, 23.08], 12: [23.43, 25.38], 13: [25.73, 28.62], 14: [28.97, 30.98],
+            15: [31.33, 33.2]
+          }
+        },
+        "littlelearningtools-8": {
+          gate: "little-learning-tools/8",
+          lastPage: 14,
+          segments: {
+            1: [0.0, 1.96], 4: [2.31, 5.08], 5: [5.43, 8.36], 6: [8.71, 11.48],
+            7: [11.83, 15.1], 8: [15.45, 18.48], 9: [18.83, 21.7], 10: [22.05, 24.46],
+            11: [24.81, 27.62], 12: [27.97, 31.16], 13: [31.51, 34.44], 14: [34.79, 36.26]
+          }
+        },
+        "littlelearningtools-9": {
+          gate: "little-learning-tools/9",
+          lastPage: 15,
+          segments: {
+            1: [0.0, 2.1], 4: [2.45, 6.6], 5: [6.95, 9.6], 6: [9.95, 12.94],
+            7: [13.29, 14.96], 8: [15.31, 17.44], 9: [17.79, 20.64], 10: [20.99, 23.42],
+            11: [23.77, 25.56], 12: [25.91, 28.86], 13: [29.21, 30.92], 14: [31.27, 33.76],
+            15: [34.11, 35.72]
+          }
+        },
+        "littlelearningtools-10": {
+          gate: "little-learning-tools/10",
+          lastPage: 15,
+          segments: {
+            1: [0.0, 1.66], 4: [2.01, 4.32], 5: [4.67, 8.68], 6: [9.03, 11.06],
+            7: [11.41, 13.42], 8: [13.77, 15.72], 9: [16.07, 17.7], 10: [18.05, 19.5],
+            11: [19.85, 21.68], 12: [22.03, 23.54], 13: [23.89, 26.46], 14: [26.81, 30.32],
+            15: [30.67, 32.32]
+          }
         }
       };
       var recordedAudio = null;
@@ -5556,6 +5776,31 @@
       var recordedCfg = null;       // config of the recording now playing
       var recordedAudioUrl = "";    // file the shared audio element holds
       var deviceResumeToRecorded = false; // device page read first, recording resumes after it
+      var gatedNarrationCache = {};   // gate path -> object URL of the fetched recording, this session only
+      var gatedNarrationPending = {}; // gate path -> the fetch already in flight for it
+      /* Where the shared audio element plays a book's recording
+         from: the public file for a free book, the session-cached
+         object URL for a locked book, or "" while a locked book's
+         recording has not been fetched yet. */
+      function recordedSourceUrl(cfg) {
+        if (!cfg) return "";
+        if (cfg.url) return cfg.url;
+        return gatedNarrationCache[cfg.gate] || "";
+      }
+      /* Pages Read to me never reads aloud in a library book: page 2
+         is the copyright page in every series. Brightwood Books
+         3–5 carry the cover twice at the front, so there the
+         duplicated cover is page 2 and the copyright page is
+         page 3 — both are skipped, in the recorded reading (their
+         segments start at page 4) and in the device voice alike.
+         Adult books' page 2 is a real title page and uploaded
+         books may have a story page there, so neither skips. */
+      function copyrightSkipPages(builtinId) {
+        if (!builtinId || builtinId.indexOf("adult-") === 0) return [];
+        if (builtinId === "brightminds-3" || builtinId === "brightminds-4" ||
+            builtinId === "brightminds-5") return [2, 3];
+        return [2];
+      }
       function recordedConfigFor(rec) {
         return (rec && RECORDED_BOOKS[rec.builtinId]) || null;
       }
@@ -5586,17 +5831,86 @@
           });
           recordedAudio = audio;
         }
-        if (cfg && recordedAudioUrl !== cfg.url) {
+        var src = recordedSourceUrl(cfg);
+        if (src && recordedAudioUrl !== src) {
           recordedAudio.pause();
-          recordedAudioUrl = cfg.url;
-          recordedAudio.src = cfg.url;
+          recordedAudioUrl = src;
+          recordedAudio.src = src;
         }
         return recordedAudio;
       }
-      /* Opening the book warms up the recording's metadata only, so the
-         first tap on Read to me starts promptly; nothing is fetched
-         while the book is still on the shelf. Reopening the book also
-         gives a recording that failed earlier another chance. */
+      /* Fetch a locked book's recording from the gate. An audio
+         element cannot send the Authorization header, so the file
+         is fetched as a blob with the same gate token that opened
+         the book's PDF — per series, exactly as the PDF fetches
+         pick theirs, including trading a saved subscription id for
+         a fresh token when the held one has run out — and played
+         from an object URL. The blob is kept for the rest of the
+         session, so turning back to the book never refetches it;
+         a failed fetch is not kept, so a fresh tap on Read to me
+         tries again. Any refusal (401/402/404) or network failure
+         rejects, and the caller hands the reading to the device
+         voice. This runs only from a Read to me press on that
+         book, never on opening or from the shelf. */
+      function fetchGatedNarration(cfg) {
+        if (gatedNarrationCache[cfg.gate]) return Promise.resolve(gatedNarrationCache[cfg.gate]);
+        if (gatedNarrationPending[cfg.gate]) return gatedNarrationPending[cfg.gate];
+        var parts = cfg.gate.split("/");
+        var series = parts[0], n = +parts[1];
+        function attempt(token) {
+          return fetch(GATE_URL + "/api/narration/" + cfg.gate, {
+            headers: { "Authorization": "Bearer " + token }
+          }).then(function (r) {
+            if (!r.ok) { var e = gateErr("That recording could not be loaded."); e.status = r.status; throw e; }
+            return r.blob();
+          }).then(function (blob) {
+            if (!blob || !blob.size) throw gateErr("That recording could not be loaded.");
+            return blob;
+          });
+        }
+        function retryAfterRefresh(refresh, tokenOf) {
+          return function (err) {
+            if (err && err.status === 401 && lsGet("dim_subscription_id")) {
+              return refresh().then(function () { return attempt(tokenOf()); });
+            }
+            throw err;
+          };
+        }
+        var job;
+        if (series === "little-learning-tools") {
+          var purchaseToken = gateBooksLLT().indexOf(n) !== -1 ? gateTokenLLT() : "";
+          var first = purchaseToken || bothGateToken();
+          job = attempt(first).catch(function (err) {
+            var both = bothGateToken();
+            if (err && err.status === 401 && both && both !== first) {
+              return attempt(both).catch(retryAfterRefresh(refreshSubscriptionToken, bothGateToken));
+            }
+            return retryAfterRefresh(refreshSubscriptionToken, bothGateToken)(err);
+          });
+        } else if (series === "little-hearts") {
+          job = attempt(gateTokenLH()).catch(retryAfterRefresh(refreshSubscriptionTokenLH, gateTokenLH));
+        } else {
+          job = attempt(gateToken()).catch(retryAfterRefresh(refreshSubscriptionToken, gateToken));
+        }
+        job = job.then(function (blob) {
+          var url = URL.createObjectURL(blob);
+          gatedNarrationCache[cfg.gate] = url;
+          return url;
+        });
+        gatedNarrationPending[cfg.gate] = job;
+        function clearPending() {
+          if (gatedNarrationPending[cfg.gate] === job) delete gatedNarrationPending[cfg.gate];
+        }
+        job.then(clearPending, clearPending);
+        return job;
+      }
+      /* Opening a free book warms up the recording's metadata only,
+         so the first tap on Read to me starts promptly; nothing is
+         fetched while the book is still on the shelf. A locked
+         book fetches nothing on opening — its recording is fetched
+         when Read to me is pressed — though one already fetched
+         this session warms up from the cache. Reopening the book
+         also gives a recording that failed earlier another chance. */
       function preloadRecordedNarration(rec) {
         var cfg = recordedConfigFor(rec);
         if (!cfg) return;
@@ -5755,18 +6069,43 @@
       function startRecordedNarration(pages, autoContinue, cfg) {
         recordedCfg = cfg;
         deviceResumeToRecorded = false;
-        var audio = ensureRecordedAudio(cfg);
-        if (audio.error) { audio.src = cfg.url; audio.load(); }
         if (synth) synth.cancel();
         var token = ++speakToken;
         recordedAutoContinue = autoContinue;
         recordedQueue = pages.slice(1);
         recordedPending = null;
+        recordedSegment = null;
         recordedActive = true;
         narrationActive = true; narrationPaused = false;
         $("playLabel").textContent = "Reading…";
         setNarrateMsg("");
-        playRecordedSegment(pages[0], token);
+        function begin() {
+          var audio = ensureRecordedAudio(cfg);
+          if (audio.error) { audio.src = recordedSourceUrl(cfg); audio.load(); }
+          playRecordedSegment(pages[0], token);
+        }
+        if (cfg.gate && !gatedNarrationCache[cfg.gate]) {
+          /* A locked book whose recording has not been fetched yet
+             this session: the reading waits on the gated fetch,
+             showing the same "Reading…" as a free book whose file
+             is still loading. Pausing during the wait holds the
+             start (or the device-voice fallback, if the fetch
+             fails) until the reader resumes; stopping or turning
+             by hand bumps the token, so a late answer never starts
+             reading on its own — the fetched recording is simply
+             cached for the next tap. */
+          fetchGatedNarration(cfg).then(function () {
+            if (token !== speakToken || !recordedActive) return;
+            if (narrationPaused) recordedPending = begin;
+            else begin();
+          }).catch(function () {
+            if (token !== speakToken || !recordedActive) return;
+            if (narrationPaused) recordedPending = function () { recordedFallback(token); };
+            else recordedFallback(token);
+          });
+          return;
+        }
+        begin();
       }
       function speakCurrent(autoContinue, manual) {
         /* A fresh tap retries the recording even if it failed earlier
@@ -5782,7 +6121,8 @@
             return;
           }
           if (hasRecordedAfter(cfg, pages[pages.length - 1])) {
-            if (manual && !(pages.length === 1 && pages[0] === 2)) {
+            var skipPages = copyrightSkipPages(current && current.record && current.record.builtinId);
+            if (manual && !(pages.length === 1 && skipPages.indexOf(pages[0]) !== -1)) {
               /* Read to me pressed on a page the recording skips (an
                  activity page, say): the device voice reads the
                  showing pages, then the recorded reading resumes at
@@ -5825,19 +6165,19 @@
         if (!synth) { deviceResumeToRecorded = false; setNarrateMsg("Sorry — this device has no reading voice built in."); return; }
         var pages = visiblePages();
         /* Library books (all three children's series and the sample
-           story — their reading records carry a builtinId) have their
-           copyright page as page 2. It still shows on screen like any
-           other page, but Read to me never reads it aloud: its words
-           are left out of the narration here, and when it is the only
-           page on screen (single-page view) narration quietly moves
-           on to the next page instead of stopping. Uploaded books
-           have no builtinId, so their page 2 is read exactly as
-           before — it may be a real story page there. */
+           story — their reading records carry a builtinId) have a
+           copyright page Read to me never reads aloud (see
+           copyrightSkipPages: page 2, plus page 3 in Brightwood
+           Books 3–5, whose cover is duplicated). It still shows on
+           screen like any other page, but its words are left out of
+           the narration here, and when it is the only page on
+           screen (single-page view) narration quietly moves on to
+           the next page instead of stopping. Uploaded books have
+           no builtinId and adult books' page 2 is a real title
+           page, so theirs is read exactly as before. */
         var builtinIdForSkip = (current && current.record && current.record.builtinId) || "";
-        /* Adult books are the exception: page 2 of each one is a real
-           title page, not a copyright page, so it is read normally. */
-        var isLibrary = !!builtinIdForSkip && builtinIdForSkip.indexOf("adult-") !== 0;
-        var speakable = isLibrary ? pages.filter(function (p) { return p !== 2; }) : pages;
+        var skipPages = copyrightSkipPages(builtinIdForSkip);
+        var speakable = pages.filter(function (p) { return skipPages.indexOf(p) === -1; });
         var parts = speakable.map(narrationText).filter(function (t) { return t; });
         if (!parts.length) {
           /* A wordless page the recording skips (a coloring page
