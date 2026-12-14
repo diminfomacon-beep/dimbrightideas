@@ -1711,7 +1711,7 @@
         </div>
         <div class="shelf-block shelf-block--own">
         <div class="shelf-head-row">
-          <h2 class="shelf-heading">Your bookshelf <span>The books added on this device, plus a sample story to try</span></h2>
+          <h2 class="shelf-heading">Your bookshelf <span>The books added on this device, plus free stories to try</span></h2>
           <div class="shelf-add">
             <div class="add-book-wrap" id="addBookWrap">
               <button id="uploadBtn" class="upload-btn" type="button">
@@ -1732,8 +1732,8 @@
             <div class="shelf-stack">
               <div id="shelfBooksExtra" class="shelf-books shelf-books--extra"></div>
               <div class="stack-label stack-label--extra">
-                <strong>Your own books &amp; the sample story</strong>
-                <span class="stack-sub">Books you add yourself, plus &ldquo;The Little Star Who Collected Wishes&rdquo; to try</span>
+                <strong>Your own books &amp; free stories</strong>
+                <span class="stack-sub">Books you add yourself, plus the sample story and two free storybooks to try</span>
               </div>
             </div>
           </div>
@@ -2708,6 +2708,38 @@
          copyright page (page 2) is skipped by Read to me, and its
          recorded narration is found in RECORDED_BOOKS below. */
       var SAMPLE_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/sample-little-star.pdf";
+      /* Two standalone storybooks (not part of a series) stand on
+         the same shelf stack as the sample story, free for now.
+         Like the sample, each is a public PDF in the same R2
+         bucket with its own builtinId — so it resumes where the
+         reader left off, its copyright page (page 2) is skipped
+         by Read to me, and its recorded narration is found in
+         RECORDED_BOOKS below. No lock, price or pre-order: they
+         open for everyone, in Kids and Adult mode alike. */
+      var STANDALONE_FREE_BOOKS = [
+        {
+          builtinId: "gias-adventures",
+          title: "Gia\u2019s Adventures",
+          readerName: "Gia\u2019s Adventures",
+          hint: "Open \u201CGia\u2019s Adventures\u201D by Dana Lindo \u2014 free to read",
+          pages: 15,
+          /* Soft lavender, like the cover, with dark lettering. */
+          color: "#D6C6F2",
+          light: true,
+          pdfUrl: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/gias-adventures.pdf"
+        },
+        {
+          builtinId: "cathy-and-kerry",
+          title: "Cathy and Kerry\u2019s Misadventures",
+          readerName: "Cathy and Kerry\u2019s Misadventures \u2014 Cathy Learns to Share",
+          hint: "Open \u201CCathy and Kerry\u2019s Misadventures: Cathy Learns to Share\u201D, written by Laura Nembhard, illustrated by Dana Lindo \u2014 free to read",
+          pages: 17,
+          /* Warm burnt orange to suit the cover. */
+          color: "#C2612F",
+          light: false,
+          pdfUrl: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/cathy-and-kerry.pdf"
+        }
+      ];
       function openLibraryBook1(startPage) {
         var lb = LIBRARY_BOOKS[0];
         if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
@@ -4724,6 +4756,23 @@
           hint: "Open the sample story, \u201CThe Little Star Who Collected Wishes\u201D by Dana Lindo",
           open: openSampleBook
         }));
+        /* The two standalone free storybooks stand with the sample,
+           wearing a Free tag where the sample wears Sample. Cathy
+           and Kerry's long title gets a chunkier spine (page count
+           plus an allowance, as with Little Learning Tools) so it
+           stays readable across two lines. */
+        STANDALONE_FREE_BOOKS.forEach(function (fb) {
+          extraShelf.appendChild(makeShelfItem({
+            name: fb.title,
+            pageCount: fb.pages + (fb.title.length > 24 ? 9 : 0),
+            color: fb.color,
+            light: fb.light,
+            tag: "Free",
+            ribbon: builtinLastPage(fb.builtinId) > 1,
+            hint: fb.hint,
+            open: function () { openStandaloneFreeBook(fb); }
+          }));
+        });
         books.forEach(function (rec) {
           /* An uploaded book stands on the kids' shelf only if a grown-up
              sent it there when uploading; everything else is Adult-mode
@@ -5550,6 +5599,31 @@
             1: [0.0, 9.52], 4: [9.87, 24.19], 5: [24.54, 38.36],
             6: [38.71, 54.42], 7: [54.77, 70.37], 8: [70.72, 87.6],
             9: [87.95, 108.67]
+          }
+        },
+        /* The standalone free storybooks: cover title, then story
+           pages 3 to the last story page. Page 2 is the copyright
+           page in both, so it is never recorded; the back cover
+           past the last recorded page reads in the device voice,
+           exactly as with the sample story. */
+        "gias-adventures": {
+          url: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/gias-adventures-narration.mp3",
+          lastPage: 14,
+          segments: {
+            1: [0.0, 4.64], 3: [4.99, 7.99], 4: [8.34, 10.92], 5: [11.27, 14.99],
+            6: [15.34, 17.9], 7: [18.25, 20.81], 8: [21.16, 24.48], 9: [24.83, 27.91],
+            10: [28.26, 31.88], 11: [32.23, 35.57], 12: [35.92, 39.26], 13: [39.61, 43.07],
+            14: [43.42, 46.64]
+          }
+        },
+        "cathy-and-kerry": {
+          url: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/cathy-and-kerry-narration.mp3",
+          lastPage: 16,
+          segments: {
+            1: [0.0, 9.34], 3: [9.69, 16.23], 4: [16.58, 24.76], 5: [25.11, 28.91],
+            6: [29.26, 33.94], 7: [34.29, 41.77], 8: [42.12, 46.46], 9: [46.81, 51.29],
+            10: [51.64, 55.26], 11: [55.61, 60.19], 12: [60.54, 69.3], 13: [69.65, 77.85],
+            14: [78.2, 86.56], 15: [86.91, 95.43], 16: [95.78, 103.62]
           }
         },
         "brightminds-2": {
@@ -6454,6 +6528,33 @@
           }, pdf);
         }).catch(function () {
           setLibMsg("The sample story could not be opened just now. Close the app, open it again, and try once more.", true);
+        });
+      }
+      /* A standalone free storybook opens exactly like the sample
+         story: its public PDF fetched with no sign-in and no
+         token, handed to the same PDF.js reader, resuming where
+         the reader left off. */
+      function openStandaloneFreeBook(fb) {
+        if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
+        setLibMsg("Opening \u201C" + fb.title + "\u201D\u2026");
+        fetch(fb.pdfUrl).then(function (r) {
+          if (!r.ok) throw new Error("fetch");
+          return r.arrayBuffer();
+        }).then(function (buf) {
+          return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+        }).then(function (pdf) {
+          setLibMsg("");
+          $("lockedPanel").hidden = true;
+          startReading({
+            id: null,
+            builtinId: fb.builtinId,
+            name: fb.readerName,
+            pageCount: pdf.numPages,
+            words: {},
+            lastPage: builtinLastPage(fb.builtinId)
+          }, pdf);
+        }).catch(function () {
+          setLibMsg("\u201C" + fb.title + "\u201D could not be opened just now. Close the app, open it again, and try once more.", true);
         });
       }
       $("backBtn").addEventListener("click", function () {
