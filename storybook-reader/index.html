@@ -1720,7 +1720,7 @@
               <div id="shelfBooksExtra" class="shelf-books shelf-books--extra"></div>
               <div class="stack-label stack-label--extra">
                 <strong>Your own books &amp; the sample story</strong>
-                <span class="stack-sub">Books you add yourself, plus &ldquo;The Little Lantern&rdquo; to try</span>
+                <span class="stack-sub">Books you add yourself, plus &ldquo;The Little Star Who Collected Wishes&rdquo; to try</span>
               </div>
             </div>
           </div>
@@ -2688,6 +2688,13 @@
       var BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/brightwood-book-1.pdf";
       var LH_BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-hearts-book-1.pdf";
       var LLT_BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-learning-tools-book-1.pdf";
+      /* The sample story, "The Little Star Who Collected Wishes" by
+         Dana Lindo, is free the same way: a public PDF in the same
+         R2 bucket, handed to the same PDF.js reader. It carries its
+         own builtinId, so it resumes where the reader left off, its
+         copyright page (page 2) is skipped by Read to me, and its
+         recorded narration is found in RECORDED_BOOKS below. */
+      var SAMPLE_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/sample-little-star.pdf";
       function openLibraryBook1(startPage) {
         var lb = LIBRARY_BOOKS[0];
         if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
@@ -4694,11 +4701,12 @@
            stack on the same shelf row as the series stacks. */
         var extraShelf = shelfExtra || shelf;
         extraShelf.appendChild(makeShelfItem({
-          name: "The Little Lantern",
-          pageCount: 6,
-          color: "#B08D57",
+          name: "The Little Star Who Collected Wishes",
+          pageCount: 14,
+          color: "#2E2A72",
           sample: true,
-          hint: "Open the sample story, \u201CThe Little Lantern\u201D",
+          ribbon: builtinLastPage("sample-little-star") > 1,
+          hint: "Open the sample story, \u201CThe Little Star Who Collected Wishes\u201D by Dana Lindo",
           open: openSampleBook
         }));
         books.forEach(function (rec) {
@@ -5451,8 +5459,9 @@
         sel.value = selectedVoiceURI;
       }
       /* ---------------- Recorded narration ----------------
-         The three free Book 1s carry a recorded reading: one MP3 per
-         book in the same public R2 bucket as the free books, holding
+         The three free Book 1s and the sample story carry a recorded
+         reading: one MP3 per book in the same public R2 bucket as
+         the free books, holding
          one segment per story page (the cover title, then the story
          pages; page 2 is the copyright page, and activity, badge and
          grown-ups' pages have no recording). A book's file is only
@@ -5504,6 +5513,19 @@
             1: [0.0, 2.08], 4: [2.43, 6.19], 5: [6.54, 9.98], 6: [10.33, 12.49],
             7: [12.84, 16.12], 8: [16.47, 19.51], 9: [19.86, 22.66], 10: [23.01, 25.89],
             11: [26.24, 29.04], 12: [29.39, 32.03], 13: [32.38, 34.86]
+          }
+        },
+        /* The sample story: cover title, then story pages 4–9. Page 2
+           is the copyright page and page 3 is "this book belongs to",
+           so neither is recorded; pages past 9 (activity and closing
+           pages) read in the device voice as with the free Book 1s. */
+        "sample-little-star": {
+          url: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/sample-little-star-narration.mp3",
+          lastPage: 9,
+          segments: {
+            1: [0.0, 9.52], 4: [9.87, 24.19], 5: [24.54, 38.36],
+            6: [38.71, 54.42], 7: [54.77, 70.37], 8: [70.72, 87.6],
+            9: [87.95, 108.67]
           }
         }
       };
@@ -5787,15 +5809,15 @@
       function speakCurrentDevice(autoContinue) {
         if (!synth) { deviceResumeToRecorded = false; setNarrateMsg("Sorry — this device has no reading voice built in."); return; }
         var pages = visiblePages();
-        /* Library books (all three children's series — their reading
-           records carry a builtinId) have their copyright page as page 2.
-           It still shows on screen like any other page, but Read to me
-           never reads it aloud: its words are left out of the narration
-           here, and when it is the only page on screen (single-page
-           view) narration quietly moves on to the next page instead of
-           stopping. Uploaded books and the sample story have no
-           builtinId, so their page 2 is read exactly as before — it may
-           be a real story page there. */
+        /* Library books (all three children's series and the sample
+           story — their reading records carry a builtinId) have their
+           copyright page as page 2. It still shows on screen like any
+           other page, but Read to me never reads it aloud: its words
+           are left out of the narration here, and when it is the only
+           page on screen (single-page view) narration quietly moves
+           on to the next page instead of stopping. Uploaded books
+           have no builtinId, so their page 2 is read exactly as
+           before — it may be a real story page there. */
         var builtinIdForSkip = (current && current.record && current.record.builtinId) || "";
         /* Adult books are the exception: page 2 of each one is a real
            title page, not a copyright page, so it is read normally. */
@@ -6059,16 +6081,24 @@
       function openSampleBook() {
         if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
         setLibMsg("Opening the sample story…");
-        fetch("data:application/octet-stream;base64,JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFs1IDAgUiA3IDAgUiA5IDAgUiAxMSAwIFIgMTMgMCBSIDE1IDAgUl0gL0NvdW50IDYgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago0IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkID4+CmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9QYWdlIC9QYXJlbnQgMiAwIFIgL01lZGlhQm94IFswIDAgNjEyIDYxMl0gL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgMyAwIFIgL0YyIDQgMCBSID4+ID4+IC9Db250ZW50cyA2IDAgUiA+PgplbmRvYmoKNiAwIG9iago8PCAvTGVuZ3RoIDc2MCA+PgpzdHJlYW0KMC45OCAwLjk3IDAuOTUgcmcgMCAwIDYxMiA2MTIgcmUgZgowLjk4IDAuODUgMC4zNSByZyAyMTEuMCA0MDAuMCBtIDIxMS4wIDQ1Mi41IDI1My41IDQ5NS4wIDMwNi4wIDQ5NS4wIGMgMzU4LjUgNDk1LjAgNDAxLjAgNDUyLjUgNDAxLjAgNDAwLjAgYyA0MDEuMCAzNDcuNSAzNTguNSAzMDUuMCAzMDYuMCAzMDUuMCBjIDI1My41IDMwNS4wIDIxMS4wIDM0Ny41IDIxMS4wIDQwMC4wIGMgZgowLjU0IDAuNDggMC40MSByZyAyNTQuMCA0MDAuMCBtIDI1NC4wIDQyOC43IDI3Ny4zIDQ1Mi4wIDMwNi4wIDQ1Mi4wIGMgMzM0LjcgNDUyLjAgMzU4LjAgNDI4LjcgMzU4LjAgNDAwLjAgYyAzNTguMCAzNzEuMyAzMzQuNyAzNDguMCAzMDYuMCAzNDguMCBjIDI3Ny4zIDM0OC4wIDI1NC4wIDM3MS4zIDI1NC4wIDQwMC4wIGMgZgoxIDAuOTUgMC42IHJnIDI4MC4wIDQwMC4wIG0gMjgwLjAgNDE0LjQgMjkxLjYgNDI2LjAgMzA2LjAgNDI2LjAgYyAzMjAuNCA0MjYuMCAzMzIuMCA0MTQuNCAzMzIuMCA0MDAuMCBjIDMzMi4wIDM4NS42IDMyMC40IDM3NC4wIDMwNi4wIDM3NC4wIGMgMjkxLjYgMzc0LjAgMjgwLjAgMzg1LjYgMjgwLjAgNDAwLjAgYyBmCkJUIC9GMiA0NCBUZiAwLjI0IDAuMjEgMC4xOCByZyAxIDAgMCAxIDc2LjMyMDAwMDAwMDAwMDAyIDE1MCBUbSAoVGhlIExpdHRsZSBMYW50ZXJuKSBUaiBFVApCVCAvRjEgMjIgVGYgMC4yNCAwLjIxIDAuMTggcmcgMSAwIDAgMSAxOTcuMzIgMTA1IFRtIChBIHRpbnkgc2FtcGxlIHN0b3J5KSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjcgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNjEyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSAzIDAgUiAvRjIgNCAwIFIgPj4gPj4gL0NvbnRlbnRzIDggMCBSID4+CmVuZG9iago4IDAgb2JqCjw8IC9MZW5ndGggNTg1ID4+CnN0cmVhbQowLjk0IDAuOTAgMC44NCByZyAwIDAgNjEyIDYxMiByZSBmCjAuOTggMC44NSAwLjM1IHJnIDIyNi4wIDM5MC4wIG0gMjI2LjAgNDM0LjIgMjYxLjggNDcwLjAgMzA2LjAgNDcwLjAgYyAzNTAuMiA0NzAuMCAzODYuMCA0MzQuMiAzODYuMCAzOTAuMCBjIDM4Ni4wIDM0NS44IDM1MC4yIDMxMC4wIDMwNi4wIDMxMC4wIGMgMjYxLjggMzEwLjAgMjI2LjAgMzQ1LjggMjI2LjAgMzkwLjAgYyBmCjAuNTQgMC40OCAwLjQxIHJnIDI2Mi4wIDM5MC4wIG0gMjYyLjAgNDE0LjMgMjgxLjcgNDM0LjAgMzA2LjAgNDM0LjAgYyAzMzAuMyA0MzQuMCAzNTAuMCA0MTQuMyAzNTAuMCAzOTAuMCBjIDM1MC4wIDM2NS43IDMzMC4zIDM0Ni4wIDMwNi4wIDM0Ni4wIGMgMjgxLjcgMzQ2LjAgMjYyLjAgMzY1LjcgMjYyLjAgMzkwLjAgYyBmCkJUIC9GMSAyNSBUZiAwLjI0IDAuMjEgMC4xOCByZyAxIDAgMCAxIDEzMC41IDEyMCBUbSAoTWluYSB0aGUgZmlyZWZseSBoYWQgYSB2ZXJ5KSBUaiBFVApCVCAvRjEgMjUgVGYgMC4yNCAwLjIxIDAuMTggcmcgMSAwIDAgMSA5OC4wIDg0IFRtIChzbWFsbCBsYW50ZXJuLCBhbmQgc2hlIGxvdmVkIGl0LikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago5IDAgb2JqCjw8IC9UeXBlIC9QYWdlIC9QYXJlbnQgMiAwIFIgL01lZGlhQm94IFswIDAgNjEyIDYxMl0gL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgMyAwIFIgL0YyIDQgMCBSID4+ID4+IC9Db250ZW50cyAxMCAwIFIgPj4KZW5kb2JqCjEwIDAgb2JqCjw8IC9MZW5ndGggOTU0ID4+CnN0cmVhbQowLjMwIDAuMjcgMC4yMyByZyAwIDAgNjEyIDYxMiByZSBmCjAuODUgMC44MCAwLjcyIHJnIDEwMC4wIDQ3MC4wIG0gMTAwLjAgNDkyLjEgMTE3LjkgNTEwLjAgMTQwLjAgNTEwLjAgYyAxNjIuMSA1MTAuMCAxODAuMCA0OTIuMSAxODAuMCA0NzAuMCBjIDE4MC4wIDQ0Ny45IDE2Mi4xIDQzMC4wIDE0MC4wIDQzMC4wIGMgMTE3LjkgNDMwLjAgMTAwLjAgNDQ3LjkgMTAwLjAgNDcwLjAgYyBmCjAuODUgMC44MCAwLjcyIHJnIDQ0Mi4wIDUwMC4wIG0gNDQyLjAgNTE1LjUgNDU0LjUgNTI4LjAgNDcwLjAgNTI4LjAgYyA0ODUuNSA1MjguMCA0OTguMCA1MTUuNSA0OTguMCA1MDAuMCBjIDQ5OC4wIDQ4NC41IDQ4NS41IDQ3Mi4wIDQ3MC4wIDQ3Mi4wIGMgNDU0LjUgNDcyLjAgNDQyLjAgNDg0LjUgNDQyLjAgNTAwLjAgYyBmCjAuODUgMC44MCAwLjcyIHJnIDMxMC4wIDQ0MC4wIG0gMzEwLjAgNDUxLjAgMzE5LjAgNDYwLjAgMzMwLjAgNDYwLjAgYyAzNDEuMCA0NjAuMCAzNTAuMCA0NTEuMCAzNTAuMCA0NDAuMCBjIDM1MC4wIDQyOS4wIDM0MS4wIDQyMC4wIDMzMC4wIDQyMC4wIGMgMzE5LjAgNDIwLjAgMzEwLjAgNDI5LjAgMzEwLjAgNDQwLjAgYyBmCjAuOTYgMC45MCAwLjc4IHJnIDI2MC4wIDMzMC4wIG0gMjYwLjAgMzU1LjQgMjgwLjYgMzc2LjAgMzA2LjAgMzc2LjAgYyAzMzEuNCAzNzYuMCAzNTIuMCAzNTUuNCAzNTIuMCAzMzAuMCBjIDM1Mi4wIDMwNC42IDMzMS40IDI4NC4wIDMwNi4wIDI4NC4wIGMgMjgwLjYgMjg0LjAgMjYwLjAgMzA0LjYgMjYwLjAgMzMwLjAgYyBmCkJUIC9GMSAyNSBUZiAxIDAuOTggMC45NCByZyAxIDAgMCAxIDExMS4wIDEyMCBUbSAoT25lIGV2ZW5pbmcsIHRoZSB3aW5kIGJsZXcgaGVyKSBUaiBFVApCVCAvRjEgMjUgVGYgMSAwLjk4IDAuOTQgcmcgMSAwIDAgMSA5OC4wIDg0IFRtIChsYW50ZXJuIG91dC4gUGxpcCEgSXQgd2VudCBkYXJrLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iagoxMSAwIG9iago8PCAvVHlwZSAvUGFnZSAvUGFyZW50IDIgMCBSIC9NZWRpYUJveCBbMCAwIDYxMiA2MTJdIC9SZXNvdXJjZXMgPDwgL0ZvbnQgPDwgL0YxIDMgMCBSIC9GMiA0IDAgUiA+PiA+PiAvQ29udGVudHMgMTIgMCBSID4+CmVuZG9iagoxMiAwIG9iago8PCAvTGVuZ3RoIDgwNiA+PgpzdHJlYW0KMC45MyAwLjg5IDAuODIgcmcgMCAwIDYxMiA2MTIgcmUgZgowLjQ1IDAuMzAgMC4xNSByZyAyNDAgMjUwIG0gMzcyIDI1MCBsIDMwNiA0NzAgbCBmCjAuNjIgMC41NSAwLjQ0IHJnIDIxNi4wIDQzMC4wIG0gMjE2LjAgNDc5LjcgMjU2LjMgNTIwLjAgMzA2LjAgNTIwLjAgYyAzNTUuNyA1MjAuMCAzOTYuMCA0NzkuNyAzOTYuMCA0MzAuMCBjIDM5Ni4wIDM4MC4zIDM1NS43IDM0MC4wIDMwNi4wIDM0MC4wIGMgMjU2LjMgMzQwLjAgMjE2LjAgMzgwLjMgMjE2LjAgNDMwLjAgYyBmCjAuOTggMC45MCAwLjU1IHJnIDI5MC4wIDQxNS4wIG0gMjkwLjAgNDIzLjggMjk3LjIgNDMxLjAgMzA2LjAgNDMxLjAgYyAzMTQuOCA0MzEuMCAzMjIuMCA0MjMuOCAzMjIuMCA0MTUuMCBjIDMyMi4wIDQwNi4yIDMxNC44IDM5OS4wIDMwNi4wIDM5OS4wIGMgMjk3LjIgMzk5LjAgMjkwLjAgNDA2LjIgMjkwLjAgNDE1LjAgYyBmCjAuOTggMC45MCAwLjU1IHJnIDMyNC4wIDQxNS4wIG0gMzI0LjAgNDIzLjggMzMxLjIgNDMxLjAgMzQwLjAgNDMxLjAgYyAzNDguOCA0MzEuMCAzNTYuMCA0MjMuOCAzNTYuMCA0MTUuMCBjIDM1Ni4wIDQwNi4yIDM0OC44IDM5OS4wIDM0MC4wIDM5OS4wIGMgMzMxLjIgMzk5LjAgMzI0LjAgNDA2LjIgMzI0LjAgNDE1LjAgYyBmCkJUIC9GMSAyNSBUZiAwLjI0IDAuMjEgMC4xOCByZyAxIDAgMCAxIDEyNC4wIDEyMCBUbSAoU2hlIGFza2VkIHRoZSBvd2wsICJIYXZlIHlvdSkgVGogRVQKQlQgL0YxIDI1IFRmIDAuMjQgMC4yMSAwLjE4IHJnIDEgMCAwIDEgMjA4LjUgODQgVG0gKHNlZW4gbXkgbGlnaHQ/IikgVGogRVQKZW5kc3RyZWFtCmVuZG9iagoxMyAwIG9iago8PCAvVHlwZSAvUGFnZSAvUGFyZW50IDIgMCBSIC9NZWRpYUJveCBbMCAwIDYxMiA2MTJdIC9SZXNvdXJjZXMgPDwgL0ZvbnQgPDwgL0YxIDMgMCBSIC9GMiA0IDAgUiA+PiA+PiAvQ29udGVudHMgMTQgMCBSID4+CmVuZG9iagoxNCAwIG9iago8PCAvTGVuZ3RoIDYwMyA+PgpzdHJlYW0KMC4yNyAwLjI0IDAuMjAgcmcgMCAwIDYxMiA2MTIgcmUgZgowLjk3IDAuOTUgMC44MCByZyAyMDEuMCA0MDAuMCBtIDIwMS4wIDQ1OC4wIDI0OC4wIDUwNS4wIDMwNi4wIDUwNS4wIGMgMzY0LjAgNTA1LjAgNDExLjAgNDU4LjAgNDExLjAgNDAwLjAgYyA0MTEuMCAzNDIuMCAzNjQuMCAyOTUuMCAzMDYuMCAyOTUuMCBjIDI0OC4wIDI5NS4wIDIwMS4wIDM0Mi4wIDIwMS4wIDQwMC4wIGMgZgowLjI3IDAuMjQgMC4yMCByZyAyNTcuMCA0MzUuMCBtIDI1Ny4wIDQ4My42IDI5Ni40IDUyMy4wIDM0NS4wIDUyMy4wIGMgMzkzLjYgNTIzLjAgNDMzLjAgNDgzLjYgNDMzLjAgNDM1LjAgYyA0MzMuMCAzODYuNCAzOTMuNiAzNDcuMCAzNDUuMCAzNDcuMCBjIDI5Ni40IDM0Ny4wIDI1Ny4wIDM4Ni40IDI1Ny4wIDQzNS4wIGMgZgpCVCAvRjEgMjQgVGYgMSAwLjk4IDAuOTQgcmcgMSAwIDAgMSA4MS4zNTk5OTk5OTk5OTk5OSAxMjAgVG0gKFRoZSBvd2wgYmxpbmtlZC4gIkxvb2sgdXAsIiBoZSBzYWlkLikgVGogRVQKQlQgL0YxIDI0IFRmIDEgMC45OCAwLjk0IHJnIDEgMCAwIDEgOTMuODQgODQgVG0gKFRoZSBtb29uIHdhcyBzaGluaW5nIGp1c3QgZm9yIGhlci4pIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKMTUgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNjEyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSAzIDAgUiAvRjIgNCAwIFIgPj4gPj4gL0NvbnRlbnRzIDE2IDAgUiA+PgplbmRvYmoKMTYgMCBvYmoKPDwgL0xlbmd0aCA4NTMgPj4Kc3RyZWFtCjAuOTkgMC45MCAwLjc4IHJnIDAgMCA2MTIgNjEyIHJlIGYKMC45OCAwLjYyIDAuMzAgcmcgMjE2LjAgNDAwLjAgbSAyMTYuMCA0NDkuNyAyNTYuMyA0OTAuMCAzMDYuMCA0OTAuMCBjIDM1NS43IDQ5MC4wIDM5Ni4wIDQ0OS43IDM5Ni4wIDQwMC4wIGMgMzk2LjAgMzUwLjMgMzU1LjcgMzEwLjAgMzA2LjAgMzEwLjAgYyAyNTYuMyAzMTAuMCAyMTYuMCAzNTAuMyAyMTYuMCA0MDAuMCBjIGYKMC45OCAwLjg1IDAuMzUgcmcgMjUxLjAgNDAwLjAgbSAyNTEuMCA0MzAuNCAyNzUuNiA0NTUuMCAzMDYuMCA0NTUuMCBjIDMzNi40IDQ1NS4wIDM2MS4wIDQzMC40IDM2MS4wIDQwMC4wIGMgMzYxLjAgMzY5LjYgMzM2LjQgMzQ1LjAgMzA2LjAgMzQ1LjAgYyAyNzUuNiAzNDUuMCAyNTEuMCAzNjkuNiAyNTEuMCA0MDAuMCBjIGYKMC41NCAwLjQ4IDAuNDEgcmcgMjgyLjAgNDAwLjAgbSAyODIuMCA0MTMuMyAyOTIuNyA0MjQuMCAzMDYuMCA0MjQuMCBjIDMxOS4zIDQyNC4wIDMzMC4wIDQxMy4zIDMzMC4wIDQwMC4wIGMgMzMwLjAgMzg2LjcgMzE5LjMgMzc2LjAgMzA2LjAgMzc2LjAgYyAyOTIuNyAzNzYuMCAyODIuMCAzODYuNyAyODIuMCA0MDAuMCBjIGYKQlQgL0YxIDI1IFRmIDAuMjQgMC4yMSAwLjE4IHJnIDEgMCAwIDEgOTguMCAxMjAgVG0gKFNvIE1pbmEgZGFuY2VkIGFsbCB0aGUgd2F5IGhvbWUsKSBUaiBFVApCVCAvRjEgMjUgVGYgMC4yNCAwLjIxIDAuMTggcmcgMSAwIDAgMSAxMTcuNSA4NCBUbSAoYW5kIGhlciBoZWFydCBnbG93ZWQgaW5zdGVhZC4pIFRqIEVUCkJUIC9GMiAyMiBUZiAwLjI0IDAuMjEgMC4xOCByZyAxIDAgMCAxIDI2MS4zNDAwMDAwMDAwMDAwMyAzOCBUbSAoVGhlIEVuZCkgVGogRVQKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgMTcKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDE0OCAwMDAwMCBuIAowMDAwMDAwMjE4IDAwMDAwIG4gCjAwMDAwMDAyOTMgMDAwMDAgbiAKMDAwMDAwMDQyOSAwMDAwMCBuIAowMDAwMDAxMjQwIDAwMDAwIG4gCjAwMDAwMDEzNzYgMDAwMDAgbiAKMDAwMDAwMjAxMiAwMDAwMCBuIAowMDAwMDAyMTQ5IDAwMDAwIG4gCjAwMDAwMDMxNTUgMDAwMDAgbiAKMDAwMDAwMzI5MyAwMDAwMCBuIAowMDAwMDA0MTUxIDAwMDAwIG4gCjAwMDAwMDQyODkgMDAwMDAgbiAKMDAwMDAwNDk0NCAwMDAwMCBuIAowMDAwMDA1MDgyIDAwMDAwIG4gCnRyYWlsZXIKPDwgL1NpemUgMTcgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjU5ODcKJSVFT0YK").then(function (r) {
+        fetch(SAMPLE_PDF_URL).then(function (r) {
           if (!r.ok) throw new Error("fetch");
           return r.arrayBuffer();
         }).then(function (buf) {
           return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
         }).then(function (pdf) {
           setLibMsg("");
-          startReading({ id: null, name: "The Little Lantern (sample)", pageCount: pdf.numPages, words: {}, lastPage: 1 }, pdf);
+          $("lockedPanel").hidden = true;
+          startReading({
+            id: null,
+            builtinId: "sample-little-star",
+            name: "The Little Star Who Collected Wishes (sample)",
+            pageCount: pdf.numPages,
+            words: {},
+            lastPage: builtinLastPage("sample-little-star")
+          }, pdf);
         }).catch(function () {
-          setLibMsg("The sample story could not be opened.", true);
+          setLibMsg("The sample story could not be opened just now. Close the app, open it again, and try once more.", true);
         });
       }
       $("backBtn").addEventListener("click", function () {
