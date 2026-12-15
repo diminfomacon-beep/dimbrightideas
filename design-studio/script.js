@@ -423,7 +423,10 @@ document.getElementById('submitForm').addEventListener('submit', function(event)
         document.getElementById('submitForm').reset();
     })
     .catch(error => {
-        showStatus("❌ Error: " + error.message, "red");
+        // EmailJS rejects with {status, text}, not an Error — show the real reason.
+        var reason = (error && (error.text || error.message)) || "Something went wrong sending your design.";
+        if (error && error.status) reason += " (code " + error.status + ")";
+        showStatus("❌ Error: " + reason, "red");
         submitBtn.disabled = false;
     });
 });
