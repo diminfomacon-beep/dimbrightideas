@@ -235,7 +235,7 @@
       @media (max-width: 1020px) { .shelf-stacks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       @media (max-width: 520px) { .shelf-stacks { grid-template-columns: minmax(0, 1fr); } }
       /* The library page carries two shelf blocks: the kids' bookshelf
-         (the four children's series) and your own bookshelf (uploads +
+         (the five children's series) and your own bookshelf (uploads +
          the sample). In Adult mode your bookshelf leads and the kids'
          bookshelf folds away behind the bar below it; in Kids mode
          the kids' bookshelf leads and is always open. */
@@ -244,8 +244,20 @@
          "View kids bookshelf" bar, then the kids' bookshelf. */
       .shelves.is-adult .shelf-block--own { order: -2; }
       .shelves.is-adult .view-kids-bar { order: -1; }
-      .shelf-stacks--kids { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      @media (max-width: 1020px) { .shelf-stacks--kids { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      /* Five series stacks, grouped by age: the three 4–8 series
+         share the top row and the two 2–4 series sit wider below
+         them. Narrower screens wrap the stacks rather than squeezing
+         them — two across, then one. */
+      .shelf-stacks--kids { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .shelf-stacks--kids > .shelf-stack { grid-column: span 2; }
+      .shelf-stacks--kids > .shelf-stack:nth-child(4),
+      .shelf-stacks--kids > .shelf-stack:nth-child(5) { grid-column: span 3; }
+      @media (max-width: 1020px) {
+        .shelf-stacks--kids { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .shelf-stacks--kids > .shelf-stack,
+        .shelf-stacks--kids > .shelf-stack:nth-child(4),
+        .shelf-stacks--kids > .shelf-stack:nth-child(5) { grid-column: auto; }
+      }
       .shelf-stacks--own { grid-template-columns: minmax(0, 480px); }
       @media (max-width: 520px) {
         .shelf-stacks--kids, .shelf-stacks--own { grid-template-columns: minmax(0, 1fr); }
@@ -338,6 +350,10 @@
         font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 0.84rem; letter-spacing: 0.02em;
         color: #FFF7EA; text-shadow: 0 1px 2px rgba(40, 24, 8, 0.45);
       }
+      /* Curious Little Minds carries the longest spine titles
+         ("The Great Measurement Mission"), so its lettering runs a
+         touch smaller to keep every title whole on two lines. */
+      #shelfBooksCLM .spine-title { font-size: 0.76rem; letter-spacing: 0.01em; }
       .shelf-book.has-tag { padding-right: 56px; }
       .shelf-book.has-ribbon { padding-left: 32px; }
       .spine-tag {
@@ -1696,6 +1712,14 @@
               </div>
             </div>
             <div class="shelf-stack">
+              <div id="shelfBooksCLM" class="shelf-books"></div>
+              <div class="stack-label" id="curiousHeading">
+                <strong>Curious Little Minds</strong>
+                <span class="stack-age">Ages 4&ndash;8</span>
+                <span class="stack-sub">Ask, test, and discover!</span>
+              </div>
+            </div>
+            <div class="shelf-stack">
               <div id="shelfBooksLH" class="shelf-books"></div>
               <div class="stack-label" id="littleHeartsHeading">
                 <strong>Little Hearts Big Feelings</strong>
@@ -2591,6 +2615,21 @@
         { n: 5, series: "little-steps", title: "One Step at a Time", character: "Lizzie", badge: "THE LITTLE STEPS STAR \u2014 ONE STEP AT A TIME!", summary: "Lizzie's class is building a great big cardboard castle, and it looks like too much to do. Her teacher shows her the secret: finish one little part, then the next, until the whole castle stands.", pages: 40, free: false, color: "#C95D8F" },
         { n: 6, series: "little-steps", title: "My Little Goals", character: "Liam", badge: "THE GOAL GETTER \u2014 I CAN MAKE IT HAPPEN!", summary: "Liam wants to learn something new, so he makes a little goal and a plan to reach it. Step by step, with practice and celebrating along the way, he finds out what he can do.", pages: 40, free: false, color: "#C9972B" }
       ];
+      /* ---------------- Curious Little Minds library ----------------
+         Dana's curiosity-and-STEM series, ages 4\u20138, six books. Same
+         shape as Little Steps: Book 1 is free from the public R2
+         bucket, Books 2\u20136 are locked behind the gate. Like Bright
+         Minds this series DOES carry badge wording. No cover
+         pictures live here \u2014 the locked-book popup uses its host
+         portrait and color band, like Little Hearts. */
+      var CURIOUS_BOOKS = [
+        { n: 1, series: "curious-little-minds", builtinId: "curious-1", title: "Why Does That Happen?", character: "Nia", badge: "THE CURIOUS THINKER \u2014 I ask questions. I observe. I discover!", pages: 40, free: true, color: "#1F8A8C" },
+        { n: 2, series: "curious-little-minds", title: "The Great Pattern Hunt", character: "Jun", badge: "THE PATTERN PRO \u2014 I notice patterns and know what comes next!", summary: "Jun sees patterns everywhere \u2014 red, blue, red, blue! With blocks, shapes, and sounds, the explorers hunt for repeating patterns and figure out what comes next.", pages: 40, free: false, color: "#7B5EA7" },
+        { n: 3, series: "curious-little-minds", title: "The Little Inventors", character: "Kai", badge: "THE LITTLE INVENTOR \u2014 I imagine, design, build, and improve!", summary: "Kai and his friends must build a bridge for their toy animals. Their first try bends \u2014 so they plan, test, and improve until the bridge holds.", pages: 40, free: false, color: "#D97B3F" },
+        { n: 4, series: "curious-little-minds", title: "The Mystery of the Missing Shadow", character: "Sofia", badge: "THE SHADOW SCIENTIST \u2014 I observe light and discover shadows!", summary: "Sofia notices a long shadow following her across the playground. She and her friends investigate how light and objects work together to make shadows change.", pages: 40, free: false, color: "#3E7CB1" },
+        { n: 5, series: "curious-little-minds", title: "Growing Wonders", character: "Nia", badge: "THE NATURE EXPLORER \u2014 I observe, care, and discover!", summary: "Nia finds a tiny plant by the school garden and wonders how it got there. The explorers plant seeds of their own and watch what plants need to grow.", pages: 40, free: false, color: "#3E9B6B" },
+        { n: 6, series: "curious-little-minds", title: "The Great Measurement Mission", character: "Jun", badge: "THE MATH EXPLORER \u2014 I count, measure, compare, and solve!", summary: "Jun loves numbers, and Ms. Rivera has a challenge: which object is longest, which is shortest, and how much do things weigh? The explorers estimate, measure, and check.", pages: 40, free: false, color: "#C9972B" }
+      ];
       /* ---------------- Book activities (Play Nook) ----------------
          Every Brightwood book carries activity pages inside the story.
          The Play Nook gathers the hands-on ones under one button per
@@ -2723,6 +2762,7 @@
       var LH_BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-hearts-book-1.pdf";
       var LLT_BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-learning-tools-book-1.pdf";
       var LS_BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-steps-book-1.pdf";
+      var CLM_BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/curious-little-minds-book-1.pdf";
       /* The sample story, "The Little Star Who Collected Wishes" by
          Dana Lindo, is free the same way: a public PDF in the same
          R2 bucket, handed to the same PDF.js reader. It carries its
@@ -2857,6 +2897,35 @@
         if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
         setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
         fetch(LS_BOOK1_PDF_URL).then(function (r) {
+          if (!r.ok) throw new Error("fetch");
+          return r.arrayBuffer();
+        }).then(function (buf) {
+          return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+        }).then(function (pdf) {
+          setLibMsg("");
+          $("lockedPanel").hidden = true;
+          startReading({
+            id: null,
+            builtinId: lb.builtinId,
+            name: lb.title,
+            badgeName: lb.badge,
+            pageCount: pdf.numPages,
+            words: {},
+            lastPage: builtinLastPage(lb.builtinId)
+          }, pdf);
+        }).catch(function () {
+          setLibMsg("Book 1 could not be opened just now. Close the app, open it again, and try once more.", true);
+        });
+      }
+      /* Curious Little Minds Book 1 is free the same way: a public
+         PDF in the same R2 bucket, handed to the same PDF.js reader.
+         This series carries badge wording, so the reading record
+         carries its badgeName like Bright Minds. */
+      function openCuriousBook1() {
+        var lb = CURIOUS_BOOKS[0];
+        if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
+        setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
+        fetch(CLM_BOOK1_PDF_URL).then(function (r) {
           if (!r.ok) throw new Error("fetch");
           return r.arrayBuffer();
         }).then(function (buf) {
@@ -3105,12 +3174,13 @@
         mailAnchor.click();
         mailAnchor.remove();
       });
-      var lockedBook = null; // the LIBRARY_BOOKS, LITTLE_HEARTS_BOOKS, LITTLE_LEARNING_TOOLS_BOOKS or LITTLE_STEPS_BOOKS entry the buy screen is showing
+      var lockedBook = null; // the LIBRARY_BOOKS, LITTLE_HEARTS_BOOKS, LITTLE_LEARNING_TOOLS_BOOKS, LITTLE_STEPS_BOOKS or CURIOUS_BOOKS entry the buy screen is showing
       function showLockedPanel(lb) {
         lockedBook = lb;
         var isLH = lb.series === "little-hearts";
         var isLLT = lb.series === "little-learning-tools";
         var isLS = lb.series === "little-steps";
+        var isCLM = lb.series === "curious-little-minds";
         $("lockedTitle").textContent = lb.title;
         if (isLLT) {
           $("lockedSub").textContent = "Book " + lb.n + " of Little Learning Tools \u00B7 Ages 2\u20134";
@@ -3124,6 +3194,12 @@
           $("lockedBadge").textContent = "\u2605 " + lb.badge;
           $("buySeriesTitle").textContent = "Buy the full series \u2014 $10.99";
           $("buySeriesDesc").textContent = "All six Little Steps Big Skills books, yours to keep \u2014 about $4 less than buying the five paid books one by one.";
+        } else if (isCLM) {
+          $("lockedSub").textContent = "Book " + lb.n + " of Curious Little Minds \u00B7 Ages 4\u20138";
+          $("lockedBadgeRow").hidden = false;
+          $("lockedBadge").textContent = "\u2605 " + lb.badge;
+          $("buySeriesTitle").textContent = "Buy the full series \u2014 $10.99";
+          $("buySeriesDesc").textContent = "All six Curious Little Minds books, yours to keep \u2014 about $4 less than buying the five paid books one by one.";
         } else if (isLH) {
           $("lockedSub").textContent = "Book " + lb.n + " of Little Hearts Big Feelings \u00B7 Ages 2\u20134";
           /* Little Hearts has no badge wording — leave the badge line out entirely. */
@@ -3148,14 +3224,15 @@
         $("buyOptions").hidden = kids;
         $("buyNote").hidden = kids;
         $("codeForm").hidden = kids;
-        /* Printed-book pre-order: the eighteen D.I.M. Bright Minds,
-           Little Hearts and Little Steps books can be pre-ordered in
+        /* Printed-book pre-order: the twenty-four D.I.M. Bright Minds,
+           Little Hearts, Little Steps and Curious Little Minds books
+           can be pre-ordered in
            print. Little
            Learning Tools has no printed edition yet, so its buy page
            carries no pre-order card. Grown-ups only, like every price. */
         $("preorderCard").hidden = kids || isLLT;
         $("preorderCardTitle").textContent = "Want \u201C" + lb.title + "\u201D as a printed book?";
-        $("preorderCardText").textContent = "Pre-order the printed book for $12.99 + shipping. This is a pre-order for a paper copy of \u201C" + lb.title + "\u201D (" + (isLH ? "Little Hearts Big Feelings" : isLS ? "Little Steps Big Skills" : "D.I.M. Bright Minds") + ") to hold and keep \u2014 it is separate from the digital book above.";
+        $("preorderCardText").textContent = "Pre-order the printed book for $12.99 + shipping. This is a pre-order for a paper copy of \u201C" + lb.title + "\u201D (" + (isLH ? "Little Hearts Big Feelings" : isLS ? "Little Steps Big Skills" : isCLM ? "Curious Little Minds" : "D.I.M. Bright Minds") + ") to hold and keep \u2014 it is separate from the digital book above.";
         $("buyBookTitle").textContent = "Buy \u201C" + lb.title + "\u201D \u2014 $2.99";
         $("buyNote").textContent = authUser ? "" :
           "Please sign in with Google before paying \u2014 the sign-in button is at the top of the bookshelf page. That is how your books stay saved to you.";
@@ -3198,7 +3275,7 @@
         $("lockedSub").textContent = "Subscribe to read them all, buy a whole series to keep, or use an access code.";
         $("lockedBadgeRow").hidden = true;
         $("lockedBadge").textContent = "";
-        $("lockedSummary").textContent = "A subscription opens every book in all four series and the three adult books for as long as it lasts. Buying a series instead keeps those books forever, with no subscription needed.";
+        $("lockedSummary").textContent = "A subscription opens every book in all five series and the three adult books for as long as it lasts. Buying a series instead keeps those books forever, with no subscription needed.";
         $("lockedSummary").hidden = false;
         $("kidLockNote").hidden = true;
         $("buySeriesTitle").textContent = "Buy the full series \u2014 $10.99";
@@ -3209,7 +3286,7 @@
         $("codeForm").hidden = false;
         $("preorderCard").hidden = appMode === "kids";
         $("preorderCardTitle").textContent = "Want a story as a printed book?";
-        $("preorderCardText").textContent = "Every D.I.M. Bright Minds, Little Hearts Big Feelings and Little Steps Big Skills book \u2014 all six of each series \u2014 can be pre-ordered in print for $12.99 + shipping. Pick your book in the pre-order form.";
+        $("preorderCardText").textContent = "Every D.I.M. Bright Minds, Little Hearts Big Feelings, Little Steps Big Skills and Curious Little Minds book \u2014 all six of each series \u2014 can be pre-ordered in print for $12.99 + shipping. Pick your book in the pre-order form.";
         $("buyNote").textContent = authUser ? "" :
           "Please sign in with Google before paying \u2014 the sign-in button is at the top of the bookshelf page. That is how your books stay saved to you.";
         $("codeNote").textContent = "";
@@ -3260,6 +3337,7 @@
         var isLH = lb.series === "little-hearts";
         var isLLT = lb.series === "little-learning-tools";
         var isLS = lb.series === "little-steps";
+        var isCLM = lb.series === "curious-little-minds";
         var kids = appMode === "kids";
         $("bookPopupBand").style.backgroundColor = lb.color;
         var host = BOOK_HOSTS[lb.character] || DEFAULT_HOST;
@@ -3278,6 +3356,8 @@
           ? "Book " + lb.n + " of Little Learning Tools \u00B7 Ages 2\u20134"
           : isLS
           ? "Book " + lb.n + " of Little Steps Big Skills \u00B7 Ages 4\u20138"
+          : isCLM
+          ? "Book " + lb.n + " of Curious Little Minds \u00B7 Ages 4\u20138"
           : isLH
           ? "Book " + lb.n + " of Little Hearts Big Feelings \u00B7 Ages 2\u20134"
           : "Book " + lb.n + " of D.I.M. Bright Minds \u00B7 " + lb.subtitle;
@@ -3328,9 +3408,10 @@
       });
 
       /* ---------------- Printed-book pre-order ----------------
-         Eighteen library books — the six D.I.M. Bright Minds books,
-         the six Little Hearts Big Feelings books and the six Little
-         Steps Big Skills books — can be
+         Twenty-four library books — the six D.I.M. Bright Minds books,
+         the six Little Hearts Big Feelings books, the six Little
+         Steps Big Skills books and the six Curious Little Minds
+         books — can be
          (Little Learning Tools has no printed edition yet) —
          pre-ordered as printed books for $12.99 + shipping. This is a
          pre-order, never an instant buy: no payment is taken here.
@@ -3356,6 +3437,9 @@
         });
         LITTLE_STEPS_BOOKS.forEach(function (lb) {
           out.push({ key: "littlesteps-" + lb.n, series: "little-steps", seriesLabel: "Little Steps Big Skills", n: lb.n, title: lb.title });
+        });
+        CURIOUS_BOOKS.forEach(function (lb) {
+          out.push({ key: "curious-" + lb.n, series: "curious-little-minds", seriesLabel: "Curious Little Minds", n: lb.n, title: lb.title });
         });
         return out;
       }
@@ -3416,12 +3500,14 @@
           ? { key: "littlehearts-" + lb.n }
           : lb.series === "little-steps"
           ? { key: "littlesteps-" + lb.n }
+          : lb.series === "curious-little-minds"
+          ? { key: "curious-" + lb.n }
           : { key: "brightminds-" + lb.n };
       }
       function preorderRefForCurrent() {
         if (!current || !current.record || !current.record.builtinId) return null;
         var id = current.record.builtinId;
-        if (id.indexOf("brightminds-") === 0 || id.indexOf("littlehearts-") === 0 || id.indexOf("littlesteps-") === 0) return { key: id };
+        if (id.indexOf("brightminds-") === 0 || id.indexOf("littlehearts-") === 0 || id.indexOf("littlesteps-") === 0 || id.indexOf("curious-") === 0) return { key: id };
         return null;
       }
       function updateReaderPreorder() {
@@ -3747,6 +3833,32 @@
         var ms = gateExpiresMsLS();
         return !!ms && ms <= Date.now();
       }
+      /* Curious Little Minds purchases track in parallel under their
+         own keys, exactly like Little Steps: the _clm keys hold ONLY
+         Curious Little Minds purchases, and a held "both" token
+         (subscription or full-access code) opens all six through
+         isUnlockedCLM below \u2014 including tokens stored before this
+         series existed. A lapsed subscription clears the "both"
+         token and re-locks every book not bought. */
+      function gateTokenCLM() { return lsGet("dim_gate_token_clm") || ""; }
+      function gateBooksCLM() {
+        try {
+          var b = JSON.parse(lsGet("dim_gate_books_clm") || "[]");
+          return Array.isArray(b) ? b : [];
+        } catch (e) { return []; }
+      }
+      function gateExpiresMsCLM() {
+        var raw = lsGet("dim_gate_expires_clm");
+        if (!raw) return 0;
+        var num = Number(raw);
+        if (!isNaN(num) && num > 0) return num < 1e12 ? num * 1000 : num;
+        var parsed = Date.parse(raw);
+        return isNaN(parsed) ? 0 : parsed;
+      }
+      function gateTokenExpiredCLM() {
+        var ms = gateExpiresMsCLM();
+        return !!ms && ms <= Date.now();
+      }
       /* Adult books track their purchases in parallel under their
          own keys, exactly like Little Hearts. Their books list
          holds slugs ("gift-business", …), not numbers, and an
@@ -3827,6 +3939,12 @@
         if (gateBooksLS().indexOf(n) !== -1) return true;
         return !!bothGateToken();
       }
+      /* A Curious Little Minds book is unlocked the same way: by its
+         own purchase grant, or by a held "both" token. */
+      function isUnlockedCLM(n) {
+        if (gateBooksCLM().indexOf(n) !== -1) return true;
+        return !!bothGateToken();
+      }
       function applyGateAccessTo(prefix, data) {
         if (data.token) lsSet("dim_gate_token" + prefix, data.token);
         if (data.books) lsSet("dim_gate_books" + prefix, JSON.stringify(data.books));
@@ -3863,6 +3981,8 @@
           applyGateAccessTo("_llt", data);
         } else if (series === "little-steps") {
           applyGateAccessTo("_ls", data);
+        } else if (series === "curious-little-minds") {
+          applyGateAccessTo("_clm", data);
         } else if (series === "both") {
           applyGateAccessTo("", data);
           applyGateAccessTo("_lh", data);
@@ -3877,7 +3997,8 @@
          "dim_gate_token_lh", "dim_gate_books_lh", "dim_gate_expires_lh", "dim_gate_kind_lh",
          "dim_gate_token_ad", "dim_gate_books_ad", "dim_gate_expires_ad", "dim_gate_kind_ad",
          "dim_gate_token_llt", "dim_gate_books_llt", "dim_gate_expires_llt", "dim_gate_kind_llt",
-         "dim_gate_token_ls", "dim_gate_books_ls", "dim_gate_expires_ls", "dim_gate_kind_ls"].forEach(lsDel);
+         "dim_gate_token_ls", "dim_gate_books_ls", "dim_gate_expires_ls", "dim_gate_kind_ls",
+         "dim_gate_token_clm", "dim_gate_books_clm", "dim_gate_expires_clm", "dim_gate_kind_clm"].forEach(lsDel);
       }
       /* Called when a subscription lapses: the Bright Minds and
          Little Hearts gate tokens go (which re-locks the adult books
@@ -3955,7 +4076,8 @@
         var adOk = !!gateTokenAd() && !gateTokenExpiredAd();
         var lltOk = !!gateTokenLLT() && !gateTokenExpiredLLT();
         var lsOk = !!gateTokenLS() && !gateTokenExpiredLS();
-        if (bmOk && lhOk && adOk && lltOk && lsOk) return;
+        var clmOk = !!gateTokenCLM() && !gateTokenExpiredCLM();
+        if (bmOk && lhOk && adOk && lltOk && lsOk && clmOk) return;
         recoverInFlight = true;
         authUser.getIdToken().then(function (idToken) {
           return gatePost("/api/recover", { idToken: idToken });
@@ -3979,6 +4101,8 @@
               if (!lltOk) { applyGateAccessTo("_llt", g); applied = true; }
             } else if (series === "little-steps") {
               if (!lsOk) { applyGateAccessTo("_ls", g); applied = true; }
+            } else if (series === "curious-little-minds") {
+              if (!clmOk) { applyGateAccessTo("_clm", g); applied = true; }
             } else if (series === "both") {
               if (!bmOk) { applyGateAccessTo("", g); applied = true; }
               if (!lhOk) { applyGateAccessTo("_lh", g); applied = true; }
@@ -4310,6 +4434,73 @@
           setLibMsg(err && err.message ? err.message : "That book could not be opened just now. Please try again in a minute.", true);
         });
       }
+      /* Curious Little Minds paid books mirror the Little Steps
+         flow, fetching from the gate's curious-little-minds route.
+         The purchase token is preferred when the book was bought;
+         otherwise the "both" token (subscription or full-access
+         code) opens it, and a 401 trades the saved subscription id
+         for a fresh "both" token. */
+      function fetchPaidBookBytesCLM(n) {
+        function attempt(token) {
+          return fetch(GATE_URL + "/api/book/curious-little-minds/" + n, {
+            headers: { "Authorization": "Bearer " + token }
+          }).then(function (r) {
+            if (r.status === 401) { var e = gateErr(MSG_SIGNIN); e.status = 401; throw e; }
+            if (r.status === 502) throw gateErr(MSG_PAYPAL);
+            if (!r.ok) throw gateErr("That book could not be opened just now. Please try again in a minute.");
+            return r.arrayBuffer();
+          });
+        }
+        function trySubscription(err) {
+          if (err && err.status === 401 && lsGet("dim_subscription_id")) {
+            return refreshSubscriptionToken().then(function () { return attempt(bothGateToken()); });
+          }
+          throw err;
+        }
+        var purchaseToken = gateBooksCLM().indexOf(n) !== -1 ? gateTokenCLM() : "";
+        var first = purchaseToken || bothGateToken();
+        return attempt(first).catch(function (err) {
+          var both = bothGateToken();
+          if (err && err.status === 401 && both && both !== first) {
+            return attempt(both).catch(trySubscription);
+          }
+          return trySubscription(err);
+        });
+      }
+      function openPaidBookCLM(lb) {
+        if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
+        setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
+        var prep = Promise.resolve();
+        if (gateBooksCLM().indexOf(lb.n) === -1 && bothGateToken() && bothGateTokenExpired() && lsGet("dim_subscription_id")) {
+          prep = refreshSubscriptionToken();
+        }
+        prep.then(function () {
+          return fetchPaidBookBytesCLM(lb.n);
+        }).then(function (buf) {
+          return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+        }).then(function (pdf) {
+          setLibMsg("");
+          $("lockedPanel").hidden = true;
+          startReading({
+            id: null,
+            builtinId: "curious-" + lb.n,
+            name: lb.title,
+            badgeName: lb.badge,
+            pageCount: pdf.numPages,
+            words: {},
+            lastPage: builtinLastPage("curious-" + lb.n)
+          }, pdf);
+        }).catch(function (err) {
+          setLibMsg("");
+          if (err && err.subscriptionDead) {
+            loadLibrary();
+            showLockedPanel(lb);
+            $("buyNote").textContent = "Your subscription is no longer active.";
+            return;
+          }
+          setLibMsg(err && err.message ? err.message : "That book could not be opened just now. Please try again in a minute.", true);
+        });
+      }
       /* Adult books mirror the children's paid flow, fetching from
          the gate's adult route. The adult purchase token is
          preferred when both are held, so a bought book never
@@ -4442,6 +4633,7 @@
         var bookSeries = lockedBook && lockedBook.series === "little-hearts" ? "little-hearts"
           : lockedBook && lockedBook.series === "little-learning-tools" ? "little-learning-tools"
           : lockedBook && lockedBook.series === "little-steps" ? "little-steps"
+          : lockedBook && lockedBook.series === "curious-little-minds" ? "curious-little-minds"
           : isAdultBuy ? "adult" : "bright-minds";
         authUser.getIdToken().then(function (idToken) {
           if (kind === "subscribe") return gatePost("/api/create-subscription", { idToken: idToken, interval: subInterval });
@@ -4527,7 +4719,11 @@
                 var lbLS = lockedBook;
                 $("lockedPanel").hidden = true;
                 openPaidBookLS(lbLS);
-              } else if (lockedBook && lockedBook.series !== "little-hearts" && lockedBook.series !== "little-learning-tools" && lockedBook.series !== "little-steps" && isUnlocked(lockedBook.n)) {
+              } else if (lockedBook && lockedBook.series === "curious-little-minds" && isUnlockedCLM(lockedBook.n)) {
+                var lbCLM = lockedBook;
+                $("lockedPanel").hidden = true;
+                openPaidBookCLM(lbCLM);
+              } else if (lockedBook && lockedBook.series !== "little-hearts" && lockedBook.series !== "little-learning-tools" && lockedBook.series !== "little-steps" && lockedBook.series !== "curious-little-minds" && isUnlocked(lockedBook.n)) {
                 var lb = lockedBook;
                 $("lockedPanel").hidden = true;
                 openPaidBook(lb);
@@ -4610,7 +4806,11 @@
             for (var m = 0; m < LITTLE_STEPS_BOOKS.length; m++) {
               if (LITTLE_STEPS_BOOKS[m].n === target && !LITTLE_STEPS_BOOKS[m].free) { openPaidBookLS(LITTLE_STEPS_BOOKS[m]); break; }
             }
-          } else if (target && targetSeries !== "little-hearts" && targetSeries !== "little-learning-tools" && targetSeries !== "little-steps" && isUnlocked(target)) {
+          } else if (target && targetSeries === "curious-little-minds" && isUnlockedCLM(target)) {
+            for (var q = 0; q < CURIOUS_BOOKS.length; q++) {
+              if (CURIOUS_BOOKS[q].n === target && !CURIOUS_BOOKS[q].free) { openPaidBookCLM(CURIOUS_BOOKS[q]); break; }
+            }
+          } else if (target && targetSeries !== "little-hearts" && targetSeries !== "little-learning-tools" && targetSeries !== "little-steps" && targetSeries !== "curious-little-minds" && isUnlocked(target)) {
             for (var i = 0; i < LIBRARY_BOOKS.length; i++) {
               if (LIBRARY_BOOKS[i].n === target && !LIBRARY_BOOKS[i].free) { openPaidBook(LIBRARY_BOOKS[i]); break; }
             }
@@ -4757,6 +4957,8 @@
         if (shelfLLT) shelfLLT.innerHTML = "";
         var shelfLS = $("shelfBooksLS");
         if (shelfLS) shelfLS.innerHTML = "";
+        var shelfCLM = $("shelfBooksCLM");
+        if (shelfCLM) shelfCLM.innerHTML = "";
         var shelfExtra = $("shelfBooksExtra");
         if (shelfExtra) shelfExtra.innerHTML = "";
         $("emptyState").hidden = books.length > 0;
@@ -4975,6 +5177,60 @@
                 noPull: true,
                 hint: "\u201C" + lb.title + "\u201D \u2014 Little Steps Big Skills, ages 4\u20138 (locked \u2014 subscribe to unlock)",
                 kidsToggle: lsVis,
+                open: function () { showBookPopup(lb); }
+              }));
+            }
+          });
+        }
+        if (shelfCLM) {
+          CURIOUS_BOOKS.forEach(function (lb) {
+            var clmKey = "curious-" + lb.n;
+            /* A book a grown-up hid simply isn't on the kids' shelf. */
+            if (appMode === "kids" && !shownToKids(clmKey)) return;
+            var clmVis = appMode === "adult" ? {
+              shown: shownToKids(clmKey),
+              onToggle: function (show) {
+                setShownToKids(clmKey, show);
+                loadLibrary();
+                setLibMsg(show
+                  ? "\u201C" + lb.title + "\u201D will show on the kids\u2019 shelf."
+                  : "\u201C" + lb.title + "\u201D is hidden from the kids\u2019 shelf \u2014 it stays here on the grown-ups\u2019 shelf.");
+              }
+            } : null;
+            if (lb.free) {
+              shelfCLM.appendChild(makeShelfItem({
+                name: lb.title,
+                num: lb.n,
+                pageCount: lb.pages,
+                color: lb.color,
+                tag: "Free",
+                ribbon: builtinLastPage(lb.builtinId) > 1,
+                hint: "Open \u201C" + lb.title + "\u201D \u2014 free to read \u00B7 Curious Little Minds, ages 4\u20138",
+                kidsToggle: clmVis,
+                open: function () { openCuriousBook1(); }
+              }));
+            } else if (isUnlockedCLM(lb.n)) {
+              shelfCLM.appendChild(makeShelfItem({
+                name: lb.title,
+                num: lb.n,
+                pageCount: lb.pages,
+                color: lb.color,
+                ribbon: builtinLastPage("curious-" + lb.n) > 1,
+                hint: "Open \u201C" + lb.title + "\u201D \u2014 Curious Little Minds, ages 4\u20138",
+                kidsToggle: clmVis,
+                open: function () { openPaidBookCLM(lb); }
+              }));
+            } else {
+              shelfCLM.appendChild(makeShelfItem({
+                name: lb.title,
+                num: lb.n,
+                pageCount: lb.pages,
+                color: lb.color,
+                tag: "Locked",
+                locked: true,
+                noPull: true,
+                hint: "\u201C" + lb.title + "\u201D \u2014 Curious Little Minds, ages 4\u20138 (locked \u2014 subscribe to unlock)",
+                kidsToggle: clmVis,
                 open: function () { showBookPopup(lb); }
               }));
             }
@@ -5863,6 +6119,78 @@
             32: [160.141, 174.096]
           }
         },
+        "curious-1": {
+          url: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/curious-little-minds-book-1-narration.mp3",
+          lastPage: 32,
+          segments: {
+            1: [0.0, 1.81], 4: [2.16, 15.82], 5: [16.17, 22.95], 6: [23.3, 27.59],
+            7: [27.94, 31.63], 8: [31.98, 36.19], 9: [36.54, 42.3], 10: [42.65, 47.91],
+            11: [48.26, 54.22], 12: [54.57, 58.12], 13: [58.47, 65.01], 14: [65.36, 70.4],
+            15: [70.75, 74.47], 16: [74.82, 78.41], 17: [78.76, 82.68], 18: [83.03, 85.99],
+            19: [86.34, 89.99], 20: [90.34, 93.5], 21: [93.85, 101.84], 22: [102.19, 108.9],
+            31: [109.25, 118.67], 32: [119.02, 129.26]
+          }
+        },
+        "curious-2": {
+          gate: "curious-little-minds/2",
+          lastPage: 32,
+          segments: {
+            1: [0.0, 1.5], 4: [1.85, 14.34], 5: [14.69, 18.49], 6: [18.84, 24.65],
+            7: [25.0, 29.25], 8: [29.6, 34.83], 9: [35.18, 40.16], 10: [40.51, 43.32],
+            11: [43.67, 47.59], 12: [47.94, 51.71], 13: [52.06, 55.95], 14: [56.3, 60.1],
+            15: [60.45, 63.87], 16: [64.22, 68.78], 17: [69.13, 72.92], 18: [73.27, 77.51],
+            19: [77.86, 81.03], 20: [81.38, 83.77], 21: [84.12, 87.97], 22: [88.32, 94.38],
+            31: [94.73, 103.55], 32: [103.9, 113.22]
+          }
+        },
+        "curious-3": {
+          gate: "curious-little-minds/3",
+          lastPage: 32,
+          segments: {
+            1: [0.0, 1.56], 4: [1.91, 12.57], 5: [12.92, 18.32], 6: [18.67, 22.03],
+            7: [22.38, 28.05], 8: [28.4, 32.33], 9: [32.68, 35.89], 10: [36.24, 42.02],
+            11: [42.37, 44.45], 12: [44.8, 48.61], 13: [48.96, 52.36], 14: [52.71, 56.17],
+            15: [56.52, 59.78], 16: [60.13, 65.18], 17: [65.53, 68.31], 18: [68.66, 71.24],
+            19: [71.59, 73.51], 20: [73.86, 76.52], 21: [76.87, 80.38], 22: [80.73, 86.83],
+            31: [87.18, 96.74], 32: [97.09, 105.62]
+          }
+        },
+        "curious-4": {
+          gate: "curious-little-minds/4",
+          lastPage: 32,
+          segments: {
+            1: [0.0, 2.34], 4: [2.69, 13.61], 5: [13.96, 16.76], 6: [17.11, 21.83],
+            7: [22.18, 25.37], 8: [25.72, 28.72], 9: [29.07, 33.241], 10: [33.591, 38.511],
+            11: [38.861, 43.711], 12: [44.061, 47.451], 13: [47.801, 51.461], 14: [51.811, 55.901],
+            15: [56.251, 58.891], 16: [59.241, 61.301], 17: [61.651, 64.871], 18: [65.221, 67.761],
+            19: [68.111, 70.251], 20: [70.601, 73.461], 21: [73.811, 78.631], 22: [78.981, 84.201],
+            31: [84.551, 93.211], 32: [93.561, 100.321]
+          }
+        },
+        "curious-5": {
+          gate: "curious-little-minds/5",
+          lastPage: 32,
+          segments: {
+            1: [0.0, 1.28], 4: [1.63, 13.87], 5: [14.22, 18.3], 6: [18.65, 22.08],
+            7: [22.43, 27.36], 8: [27.71, 31.36], 9: [31.71, 35.66], 10: [36.01, 37.97],
+            11: [38.32, 42.69], 12: [43.04, 47.95], 13: [48.3, 53.14], 14: [53.49, 56.37],
+            15: [56.72, 59.961], 16: [60.311, 63.001], 17: [63.351, 67.891], 18: [68.241, 71.691],
+            19: [72.041, 74.861], 20: [75.211, 79.151], 21: [79.501, 82.481], 22: [82.831, 88.931],
+            31: [89.281, 100.221], 32: [100.571, 108.811]
+          }
+        },
+        "curious-6": {
+          gate: "curious-little-minds/6",
+          lastPage: 32,
+          segments: {
+            1: [0.0, 2.12], 4: [2.47, 15.57], 5: [15.92, 22.64], 6: [22.99, 26.53],
+            7: [26.88, 34.21], 8: [34.56, 39.49], 9: [39.84, 44.09], 10: [44.44, 47.72],
+            11: [48.07, 52.39], 12: [52.74, 56.58], 13: [56.93, 59.35], 14: [59.7, 62.57],
+            15: [62.92, 65.86], 16: [66.21, 68.69], 17: [69.04, 72.65], 18: [73.0, 76.2],
+            19: [76.55, 79.87], 20: [80.22, 83.94], 21: [84.29, 88.05], 22: [88.4, 95.68],
+            31: [96.03, 108.19], 32: [108.54, 116.92]
+          }
+        },
         "littlehearts-1": {
           url: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-hearts-book-1-narration.mp3",
           lastPage: 27,
@@ -6261,9 +6589,11 @@
           };
         }
         var job;
-        if (series === "little-learning-tools" || series === "little-steps") {
+        if (series === "little-learning-tools" || series === "little-steps" || series === "curious-little-minds") {
           var purchaseToken = series === "little-steps"
             ? (gateBooksLS().indexOf(n) !== -1 ? gateTokenLS() : "")
+            : series === "curious-little-minds"
+            ? (gateBooksCLM().indexOf(n) !== -1 ? gateTokenCLM() : "")
             : (gateBooksLLT().indexOf(n) !== -1 ? gateTokenLLT() : "");
           var first = purchaseToken || bothGateToken();
           job = attempt(first).catch(function (err) {
