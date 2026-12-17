@@ -1762,7 +1762,7 @@
             <img class="char-face" data-pic="wren" alt="" />
             <img class="char-face" data-pic="bramble" alt="" />
           </span>
-          <p class="account-status" id="accountStatus">You&rsquo;re reading as a guest. Book 1 is free &mdash; no sign-in needed to read it.</p>
+          <p class="account-status" id="accountStatus">You&rsquo;re reading as a guest. Try one of our free books, or sign in to access all the books.</p>
           <button id="signInBtn" class="btn btn-signin" type="button">
             <span class="g-chip" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.58v2.97h3.87c2.27-2.09 3.57-5.17 3.57-8.74z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-2.97c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.07A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.31A7.2 7.2 0 0 1 4.89 12c0-.8.14-1.58.38-2.31V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.07z"/><path fill="#EA4335" d="M12 4.73c1.76 0 3.35.61 4.6 1.8l3.44-3.44A11.98 11.98 0 0 0 12 0 11.99 11.99 0 0 0 1.29 6.62l3.98 3.07C6.22 6.84 8.87 4.73 12 4.73z"/></svg></span>
             Sign in with Google
@@ -3825,7 +3825,7 @@
           $("signInBtn").hidden = true;
           $("signOutBtn").hidden = false;
         } else {
-          status.textContent = "You\u2019re reading as a guest. Book 1 is free \u2014 no sign-in needed to read it.";
+          status.textContent = "You\u2019re reading as a guest. Try one of our free books, or sign in to access all the books.";
           $("signInBtn").hidden = false;
           $("signOutBtn").hidden = true;
         }
@@ -3833,7 +3833,7 @@
       }
       function initAuth() {
         if (typeof firebase === "undefined") {
-          $("accountStatus").textContent = "Sign-in needs an internet connection. Book 1 is still free to read.";
+          $("accountStatus").textContent = "Sign-in needs an internet connection. Try one of our free books.";
           $("signInBtn").disabled = true;
           return;
         }
@@ -3880,7 +3880,7 @@
           });
         } catch (e) {
           $("signInBtn").disabled = true;
-          setAccountMsg("Sign-in could not start just now. Book 1 is still free to read.", true);
+          setAccountMsg("Sign-in could not start just now. Try one of our free books.", true);
         }
       }
       $("signInBtn").addEventListener("click", function () {
