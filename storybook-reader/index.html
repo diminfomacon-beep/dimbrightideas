@@ -287,7 +287,7 @@
       .shelf-toggle-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
       @media (prefers-reduced-motion: reduce) { .shelf-toggle-btn svg { transition: none; } .shelf-toggle-btn:active { transform: none; } }
       /* Each series folds behind a banner: its character group in
-         their scene on the left, its name and ages, and its tagline.
+         their scene on the left, its name and ages, and its topics line.
          Tapping the banner opens that series' stack and folds any
          other series shut, so the shelf never grows into one long
          page of piles. The scene picture sits flush against the
@@ -347,6 +347,9 @@
         font-size: 1.18rem; line-height: 1.15;
       }
       .series-banner-sub { font-weight: 700; color: var(--ink-soft); font-size: 0.94rem; line-height: 1.35; }
+      /* The topics line is longer than the old tagline, so it runs
+         smaller to keep the banner the same size. */
+      .series-banner .series-banner-sub { font-weight: 600; font-size: 0.86rem; line-height: 1.35; }
       .series-chevron {
         flex: none; align-self: center; margin-right: 16px;
         width: 38px; height: 38px; border-radius: 50%;
@@ -399,7 +402,7 @@
         .series-scene-img { object-fit: contain; }
         .series-banner { position: relative; }
         .series-banner-text { padding: 12px 12px 12px 0; }
-        /* Keep the tagline clear of the chevron in the corner. */
+        /* Keep the topics line clear of the chevron in the corner. */
         .series-banner .series-banner-sub { padding-right: 40px; }
         .singles-head .series-banner-text { padding: 0; }
         .series-block--singles { padding: 12px; border-radius: 20px; }
@@ -410,6 +413,7 @@
         .singles-star { width: 42px; height: 42px; }
         .series-banner-name strong { font-size: 1.05rem; }
         .series-banner-sub { font-size: 0.88rem; }
+        .series-banner .series-banner-sub { font-size: 0.8rem; line-height: 1.32; }
         .series-chevron {
           position: absolute; right: 10px; bottom: 10px;
           width: 32px; height: 32px; margin-right: 0;
@@ -2017,7 +2021,7 @@
               <span class="series-scene" aria-hidden="true"><span class="series-chars"><img data-pic="leo" alt="" /><img data-pic="finn" alt="" /><img data-pic="bramble" alt="" /></span><img class="series-scene-img" data-scene-src="https://dimbrightideas.com/storybook-reader/series-characters/brightwood-scene.svg" alt="" decoding="async" /></span>
               <span class="series-banner-text">
                 <span class="series-banner-name"><strong>D.I.M. Bright Minds</strong><span class="stack-age">Ages 4&ndash;8</span></span>
-                <span class="series-banner-sub">Feelings adventures in Brightwood &middot; 6 books</span>
+                <span class="series-banner-sub">Feelings, empathy, kindness, problem-solving, and calming down &middot; 6 books</span>
               </span>
               <span class="series-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
             </button>
@@ -2034,7 +2038,7 @@
               <span class="series-scene" aria-hidden="true"><span class="series-chars"><img data-pic="mochi" alt="" /><img data-pic="bobo" alt="" /><img data-pic="wren" alt="" /></span><img class="series-scene-img" data-scene-src="https://dimbrightideas.com/storybook-reader/series-characters/little-steps-scene.svg" alt="" decoding="async" /></span>
               <span class="series-banner-text">
                 <span class="series-banner-name"><strong>Little Steps Big Skills</strong><span class="stack-age">Ages 4&ndash;8</span></span>
-                <span class="series-banner-sub">Little steps today, big skills tomorrow &middot; 6 books</span>
+                <span class="series-banner-sub">Independence, routines, tidying up, patience, and setting goals &middot; 6 books</span>
               </span>
               <span class="series-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
             </button>
@@ -2051,7 +2055,7 @@
               <span class="series-scene" aria-hidden="true"><span class="series-chars"><img data-pic="lumi" alt="" /><img data-pic="rex" alt="" /><img data-pic="bolt" alt="" /></span><img class="series-scene-img" data-scene-src="https://dimbrightideas.com/storybook-reader/series-characters/curious-scene.svg" alt="" decoding="async" /></span>
               <span class="series-banner-text">
                 <span class="series-banner-name"><strong>Curious Little Minds</strong><span class="stack-age">Ages 4&ndash;8</span></span>
-                <span class="series-banner-sub">Ask, test, and discover! &middot; 6 books</span>
+                <span class="series-banner-sub">Asking questions, patterns, inventing, shadows, growing, and measuring &middot; 6 books</span>
               </span>
               <span class="series-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
             </button>
@@ -2068,7 +2072,7 @@
               <span class="series-scene" aria-hidden="true"><span class="series-chars"><img data-pic="petal" alt="" /><img data-pic="nova" alt="" /><img data-pic="rosie" alt="" /></span><img class="series-scene-img" data-scene-src="https://dimbrightideas.com/storybook-reader/series-characters/little-hearts-scene.svg" alt="" decoding="async" /></span>
               <span class="series-banner-text">
                 <span class="series-banner-name"><strong>Little Hearts Big Feelings</strong><span class="stack-age">Ages 2&ndash;4</span></span>
-                <span class="series-banner-sub">Gentle first feelings for little ones &middot; 6 books</span>
+                <span class="series-banner-sub">Sharing, taking turns, manners, gentle hands, and making friends &middot; 6 books</span>
               </span>
               <span class="series-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
             </button>
@@ -2085,7 +2089,7 @@
               <span class="series-scene" aria-hidden="true"><span class="series-chars"><img data-pic="ollie" alt="" /><img data-pic="ember" alt="" /><img data-pic="sage" alt="" /></span><img class="series-scene-img" data-scene-src="https://dimbrightideas.com/storybook-reader/series-characters/little-learning-tools-scene.svg" alt="" decoding="async" /></span>
               <span class="series-banner-text">
                 <span class="series-banner-name"><strong>Little Learning Tools</strong><span class="stack-age">Ages 2&ndash;4</span></span>
-                <span class="series-banner-sub">Little tools for big growing-up skills &middot; 10 books</span>
+                <span class="series-banner-sub">Patience, helping, responsibility, flexibility, calm, confidence, kindness, focus, curiosity, and bravery &middot; 10 books</span>
               </span>
               <span class="series-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
             </button>
