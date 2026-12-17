@@ -234,42 +234,40 @@
       }
       @media (max-width: 1020px) { .shelf-stacks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       @media (max-width: 520px) { .shelf-stacks { grid-template-columns: minmax(0, 1fr); } }
-      /* The library page carries two shelf blocks: the kids' bookshelf
-         (the five children's series) and your own bookshelf (uploads +
-         the sample). In Adult mode your bookshelf leads and the kids'
-         bookshelf folds away behind the bar below it; in Kids mode
+      /* The library page carries three shelf blocks: the kids'
+         bookshelf (the five children's series, each folded behind
+         its own banner, plus the always-open free stories), your
+         own bookshelf (uploads), and the Adult bookshelf. In Adult
+         mode your bookshelf leads and the Adult and Kids bookshelves
+         fold away behind their "Show … Bookshelf" bars; in Kids mode
          the kids' bookshelf leads and is always open. */
       .shelves { display: flex; flex-direction: column; }
       /* Adult mode order: your own bookshelf first, then the
-         "View kids bookshelf" bar, then the kids' bookshelf. */
-      .shelves.is-adult .shelf-block--own { order: -2; }
-      .shelves.is-adult .view-kids-bar { order: -1; }
-      /* Five series stacks, grouped by age: the three 4–8 series
-         share the top row and the two 2–4 series sit wider below
-         them. Narrower screens wrap the stacks rather than squeezing
-         them — two across, then one. */
-      .shelf-stacks--kids { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-      .shelf-stacks--kids > .shelf-stack { grid-column: span 2; }
-      .shelf-stacks--kids > .shelf-stack:nth-child(4),
-      .shelf-stacks--kids > .shelf-stack:nth-child(5) { grid-column: span 3; }
-      @media (max-width: 1020px) {
-        .shelf-stacks--kids { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .shelf-stacks--kids > .shelf-stack,
-        .shelf-stacks--kids > .shelf-stack:nth-child(4),
-        .shelf-stacks--kids > .shelf-stack:nth-child(5) { grid-column: auto; }
+         "Show Adult Bookshelf" bar and the Adult bookshelf, then
+         the "Show Kids Bookshelf" bar and the kids' bookshelf.
+         With both shelves folded, the two bars sit together. */
+      .shelves.is-adult .shelf-block--own { order: -4; }
+      .shelves.is-adult .shelf-toggle-bar--adult { order: -3; }
+      .shelves.is-adult .shelf-block--adult { order: -2; }
+      .shelves.is-adult .shelf-toggle-bar--kids { order: -1; }
+      /* An opened series (and the free-stories stack) shows its pile
+         on its own shelf, centred at a comfortable reading width. */
+      .shelf-stacks--series, .shelf-stacks--singles {
+        grid-template-columns: minmax(0, 600px); justify-content: center;
       }
       .shelf-stacks--own { grid-template-columns: minmax(0, 480px); }
       @media (max-width: 520px) {
-        .shelf-stacks--kids, .shelf-stacks--own { grid-template-columns: minmax(0, 1fr); }
+        .shelf-stacks--series, .shelf-stacks--singles, .shelf-stacks--own {
+          grid-template-columns: minmax(0, 1fr);
+        }
       }
-      #kidsShelfBody[hidden] { display: none; }
-      /* Prominent "View kids bookshelf" bar on the Adult page, right
-         below your own bookshelf — the one control that folds the
-         kids' shelf open or shut. Same purple-to-pink gradient as
-         the Add a book button. Adult mode only — Kids mode always
-         shows the shelf open. */
-      .view-kids-bar { margin: 20px 2px 0; }
-      .view-kids-btn {
+      /* Prominent "Show Adult Bookshelf" / "Show Kids Bookshelf"
+         bars on the Adult page — the controls that fold each shelf
+         open or shut. Same purple-to-pink gradient as the Add a
+         book button. Adult mode only — Kids mode always shows the
+         kids' shelf open and never shows the Adult shelf. */
+      .shelf-toggle-bar { margin: 20px 2px 0; }
+      .shelf-toggle-btn {
         width: 100%; min-height: 60px; padding: 12px 24px; border-radius: 999px;
         border: 2px solid transparent; cursor: pointer;
         background: linear-gradient(135deg, var(--accent) 0%, var(--accent-pink) 130%);
@@ -277,15 +275,80 @@
         display: inline-flex; align-items: center; justify-content: center; gap: 10px;
         box-shadow: 0 10px 24px rgba(124, 58, 237, 0.38);
       }
-      .view-kids-btn:hover { filter: brightness(1.08); }
-      .view-kids-btn:active { transform: scale(0.98); }
+      .shelf-toggle-btn:hover { filter: brightness(1.08); }
+      .shelf-toggle-btn:active { transform: scale(0.98); }
       @media (prefers-color-scheme: dark) {
-        .view-kids-btn { background: var(--accent); color: #1D1733; }
-        .view-kids-btn:hover { background: var(--accent); }
+        .shelf-toggle-btn { background: var(--accent); color: #1D1733; }
+        .shelf-toggle-btn:hover { background: var(--accent); }
       }
-      .view-kids-btn svg { transition: transform 0.2s ease; flex: none; }
-      .view-kids-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
-      @media (prefers-reduced-motion: reduce) { .view-kids-btn svg { transition: none; } .view-kids-btn:active { transform: none; } }
+      .shelf-toggle-btn svg { transition: transform 0.2s ease; flex: none; }
+      .shelf-toggle-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) { .shelf-toggle-btn svg { transition: none; } .shelf-toggle-btn:active { transform: none; } }
+      /* Each series folds behind a banner: its characters, its name
+         and ages, and its tagline. Tapping the banner opens that
+         series' stack and folds any other series shut, so the shelf
+         never grows into one long page of piles. */
+      .series-list { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
+      .series-banner {
+        width: 100%; text-align: left; cursor: pointer;
+        display: flex; align-items: center; gap: 14px;
+        padding: 12px 16px; border-radius: 20px;
+        background: color-mix(in srgb, var(--series-color, var(--accent)) 12%, var(--panel));
+        border: 2px solid color-mix(in srgb, var(--series-color, var(--accent)) 45%, var(--line));
+        box-shadow: var(--shadow-soft); color: var(--ink);
+      }
+      .series-banner:hover { filter: brightness(1.03); }
+      .series-banner:active { transform: scale(0.99); }
+      @media (prefers-reduced-motion: reduce) { .series-banner:active { transform: none; } }
+      .series-chars { display: inline-flex; align-items: center; flex: none; }
+      .series-chars img {
+        width: 54px; height: 54px; border-radius: 50%; background: #FFFFFF;
+        border: 3px solid #FFFFFF; box-shadow: 0 4px 10px rgba(46, 33, 69, 0.25);
+        object-fit: contain; padding: 2px; box-sizing: border-box; flex: none;
+      }
+      .series-chars img + img { margin-left: -14px; }
+      .series-banner-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+      .series-banner-name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+      .series-banner-name strong {
+        font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 800;
+        font-size: 1.18rem; line-height: 1.15;
+      }
+      .series-banner-sub { font-weight: 700; color: var(--ink-soft); font-size: 0.94rem; line-height: 1.35; }
+      .series-chevron {
+        flex: none; width: 38px; height: 38px; border-radius: 50%;
+        display: grid; place-items: center;
+        background: var(--panel); color: var(--accent-dark);
+        border: 2px solid var(--line); box-shadow: var(--shadow-soft);
+      }
+      .series-chevron svg { transition: transform 0.2s ease; display: block; }
+      .series-banner[aria-expanded="true"] .series-chevron svg { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) { .series-chevron svg { transition: none; } }
+      .series-panel .shelf, .singles-shelf { margin-top: 10px; }
+      /* The sample and the free storybooks are not a series, so they
+         never fold: their header and stack stay open at the foot of
+         the kids' shelf, and the page never looks empty. */
+      .singles-head {
+        display: flex; align-items: center; gap: 14px;
+        padding: 12px 16px; border-radius: 20px;
+        background: color-mix(in srgb, #FFC93C 18%, var(--panel));
+        border: 2px solid color-mix(in srgb, #FFC93C 55%, var(--line));
+        box-shadow: var(--shadow-soft);
+      }
+      .singles-star {
+        flex: none; width: 54px; height: 54px; border-radius: 50%;
+        display: grid; place-items: center; color: #5B3413;
+        background: radial-gradient(circle at 35% 30%, #FFE9A8 0%, #FFC93C 70%, #F5A623 100%);
+        border: 3px solid #FFFFFF; box-shadow: 0 4px 10px rgba(46, 33, 69, 0.25);
+      }
+      @media (max-width: 560px) {
+        .series-banner, .singles-head { gap: 10px; padding: 10px 12px; }
+        .series-chars img { width: 42px; height: 42px; }
+        .series-chars img + img { margin-left: -11px; }
+        .singles-star { width: 42px; height: 42px; }
+        .series-banner-name strong { font-size: 1.05rem; }
+        .series-banner-sub { font-size: 0.88rem; }
+        .series-chevron { width: 32px; height: 32px; }
+      }
       .shelf-stack { min-width: 0; }
       /* Each series is a flat pile: the books lie on top of each other and
          each title runs straight across its spine, wrapping to two lines. */
@@ -466,7 +529,6 @@
          covers facing out — instead of lying in the flat piles the
          children's series use. Adult mode only; the block is hidden
          outright in Kids mode (see applyMode). */
-      .shelves.is-adult .shelf-block--adult { order: -1; }
       .adult-books {
         display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
       }
@@ -1243,6 +1305,42 @@
       .account-status .who { color: var(--accent-dark); font-weight: 800; }
       .account-msg { min-height: 1.3em; margin: 8px 2px 0; font-weight: 700; color: var(--accent-dark); }
       .account-msg.error { color: var(--danger); }
+      /* A bright thought for today: Adult mode only, right under the
+         hero card. One thought a day, chosen by the date — words to
+         read, never read aloud. Twilight purple and gold, like the
+         hero above it. */
+      .daily-thought {
+        margin: 18px 2px 0; padding: 18px 22px; border-radius: 22px;
+        border: 3px solid #C9902E;
+        background:
+          radial-gradient(circle at 92% 0%, rgba(255, 217, 100, 0.22), transparent 46%),
+          linear-gradient(120deg, #2A1450 0%, #4C1D95 62%, #6D28D9 100%);
+        color: #FFF7E0; box-shadow: var(--shadow-soft);
+        display: flex; gap: 16px; align-items: flex-start;
+      }
+      .daily-thought-star {
+        flex: none; width: 46px; height: 46px; border-radius: 50%;
+        display: grid; place-items: center; color: #5B3413;
+        background: radial-gradient(circle at 35% 30%, #FFE9A8 0%, #FFC93C 70%, #F5A623 100%);
+        border: 3px solid rgba(255, 247, 224, 0.85);
+        box-shadow: 0 4px 10px rgba(20, 6, 46, 0.45);
+      }
+      .daily-thought-label {
+        margin: 0; font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 800;
+        font-size: 0.98rem; letter-spacing: 0.03em; color: #FFD968;
+      }
+      .daily-thought-text {
+        margin: 4px 0 0; font-size: clamp(1.14rem, 2.6vw, 1.38rem);
+        line-height: 1.45; font-weight: 700;
+      }
+      .daily-thought-date {
+        margin: 8px 0 0; font-size: 0.88rem; font-weight: 700;
+        color: rgba(255, 247, 224, 0.78);
+      }
+      @media (max-width: 560px) {
+        .daily-thought { padding: 14px 16px; gap: 12px; }
+        .daily-thought-star { width: 38px; height: 38px; }
+      }
       .btn-signin {
         min-height: 56px; padding: 10px 24px 10px 12px; font-size: 1.05rem; color: #FFFFFF;
         background: linear-gradient(135deg, var(--accent) 0%, var(--accent-pink) 125%);
@@ -1648,6 +1746,14 @@
           </div>
         </div>
         <p id="libMsg" class="lib-msg" role="status"></p>
+        <div class="daily-thought" id="dailyThoughtCard">
+          <span class="daily-thought-star" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.5L12 17.4l-5.9 3.2 1.3-6.5L2.5 9.5l6.6-.8z"/></svg></span>
+          <div>
+            <p class="daily-thought-label">A Bright Thought for Today</p>
+            <p class="daily-thought-text" id="dailyThoughtText"></p>
+            <p class="daily-thought-date" id="dailyThoughtDate"></p>
+          </div>
+        </div>
         <div class="account-row" id="accountRow">
           <span class="account-chars" aria-hidden="true">
             <img class="char-face" data-pic="lumi" alt="" />
@@ -1674,9 +1780,9 @@
         </div>
         <h2 class="shelf-heading pick-heading">Pick a book to read</h2>
         <div class="shelves" id="shelvesWrap">
-        <div class="shelf-block shelf-block--kids" id="kidsShelfBlock">
+        <div class="shelf-block shelf-block--kids" id="kidsShelfBlock" hidden>
         <div class="shelf-head-row">
-          <h2 class="shelf-heading">Kids&rsquo; bookshelf <span>Every children&rsquo;s book lives on this one shelf &mdash; each series is its own stack</span></h2>
+          <h2 class="shelf-heading">Kids&rsquo; bookshelf <span>Each series is its own stack &mdash; tap a series to open it</span></h2>
           <div class="buddy-spot" id="buddySpot" hidden>
             <img id="buddySpotImg" data-pic="lumi" alt="" />
             <span>Reading with <strong id="buddySpotName"></strong></span>
@@ -1693,55 +1799,112 @@
             <button type="button" class="buddy-btn" data-buddy="bramble" aria-pressed="false" aria-label="Read with Bramble the hedgehog"><img data-pic="bramble" alt="" /><span>Bramble</span></button>
           </div>
         </div>
-        <div class="shelf">
-          <div class="shelf-stacks shelf-stacks--kids">
-            <div class="shelf-stack">
-              <div id="shelfBooks" class="shelf-books"></div>
-              <div class="stack-label" id="brightMindsHeading">
-                <strong>D.I.M. Bright Minds</strong>
-                <span class="stack-age">Ages 4&ndash;8</span>
-                <span class="stack-sub">Feelings adventures in Brightwood</span>
+        <div class="series-list">
+          <div class="series-block">
+            <button class="series-banner" type="button" data-series="bright-minds" aria-expanded="false" aria-controls="seriesPanel-bright-minds" style="--series-color: #7D8C5C">
+              <span class="series-chars" aria-hidden="true"><img data-pic="leo" alt="" /><img data-pic="finn" alt="" /><img data-pic="bramble" alt="" /></span>
+              <span class="series-banner-text">
+                <span class="series-banner-name"><strong>D.I.M. Bright Minds</strong><span class="stack-age">Ages 4&ndash;8</span></span>
+                <span class="series-banner-sub">Feelings adventures in Brightwood &middot; 6 books</span>
+              </span>
+              <span class="series-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="series-panel" id="seriesPanel-bright-minds" hidden>
+              <div class="shelf">
+                <div class="shelf-stacks shelf-stacks--series">
+                  <div class="shelf-stack"><div id="shelfBooks" class="shelf-books"></div></div>
+                </div>
               </div>
             </div>
-            <div class="shelf-stack">
-              <div id="shelfBooksLS" class="shelf-books"></div>
-              <div class="stack-label" id="littleStepsHeading">
-                <strong>Little Steps Big Skills</strong>
-                <span class="stack-age">Ages 4&ndash;8</span>
-                <span class="stack-sub">Little steps today, big skills tomorrow</span>
+          </div>
+          <div class="series-block">
+            <button class="series-banner" type="button" data-series="little-steps" aria-expanded="false" aria-controls="seriesPanel-little-steps" style="--series-color: #2E8C8C">
+              <span class="series-chars" aria-hidden="true"><img data-pic="mochi" alt="" /><img data-pic="bobo" alt="" /><img data-pic="wren" alt="" /></span>
+              <span class="series-banner-text">
+                <span class="series-banner-name"><strong>Little Steps Big Skills</strong><span class="stack-age">Ages 4&ndash;8</span></span>
+                <span class="series-banner-sub">Little steps today, big skills tomorrow &middot; 6 books</span>
+              </span>
+              <span class="series-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="series-panel" id="seriesPanel-little-steps" hidden>
+              <div class="shelf">
+                <div class="shelf-stacks shelf-stacks--series">
+                  <div class="shelf-stack"><div id="shelfBooksLS" class="shelf-books"></div></div>
+                </div>
               </div>
             </div>
-            <div class="shelf-stack">
-              <div id="shelfBooksCLM" class="shelf-books"></div>
-              <div class="stack-label" id="curiousHeading">
-                <strong>Curious Little Minds</strong>
-                <span class="stack-age">Ages 4&ndash;8</span>
-                <span class="stack-sub">Ask, test, and discover!</span>
+          </div>
+          <div class="series-block">
+            <button class="series-banner" type="button" data-series="curious" aria-expanded="false" aria-controls="seriesPanel-curious" style="--series-color: #7B5EA7">
+              <span class="series-chars" aria-hidden="true"><img data-pic="lumi" alt="" /><img data-pic="rex" alt="" /><img data-pic="bolt" alt="" /></span>
+              <span class="series-banner-text">
+                <span class="series-banner-name"><strong>Curious Little Minds</strong><span class="stack-age">Ages 4&ndash;8</span></span>
+                <span class="series-banner-sub">Ask, test, and discover! &middot; 6 books</span>
+              </span>
+              <span class="series-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="series-panel" id="seriesPanel-curious" hidden>
+              <div class="shelf">
+                <div class="shelf-stacks shelf-stacks--series">
+                  <div class="shelf-stack"><div id="shelfBooksCLM" class="shelf-books"></div></div>
+                </div>
               </div>
             </div>
-            <div class="shelf-stack">
-              <div id="shelfBooksLH" class="shelf-books"></div>
-              <div class="stack-label" id="littleHeartsHeading">
-                <strong>Little Hearts Big Feelings</strong>
-                <span class="stack-age">Ages 2&ndash;4</span>
-                <span class="stack-sub">Gentle first feelings for little ones</span>
+          </div>
+          <div class="series-block">
+            <button class="series-banner" type="button" data-series="little-hearts" aria-expanded="false" aria-controls="seriesPanel-little-hearts" style="--series-color: #C97B84">
+              <span class="series-chars" aria-hidden="true"><img data-pic="petal" alt="" /><img data-pic="nova" alt="" /><img data-pic="rosie" alt="" /></span>
+              <span class="series-banner-text">
+                <span class="series-banner-name"><strong>Little Hearts Big Feelings</strong><span class="stack-age">Ages 2&ndash;4</span></span>
+                <span class="series-banner-sub">Gentle first feelings for little ones &middot; 6 books</span>
+              </span>
+              <span class="series-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="series-panel" id="seriesPanel-little-hearts" hidden>
+              <div class="shelf">
+                <div class="shelf-stacks shelf-stacks--series">
+                  <div class="shelf-stack"><div id="shelfBooksLH" class="shelf-books"></div></div>
+                </div>
               </div>
             </div>
-            <div class="shelf-stack">
-              <div id="shelfBooksLLT" class="shelf-books"></div>
-              <div class="stack-label" id="littleLearningToolsHeading">
-                <strong>Little Learning Tools</strong>
-                <span class="stack-age">Ages 2&ndash;4</span>
-                <span class="stack-sub">Little tools for big growing-up skills</span>
+          </div>
+          <div class="series-block">
+            <button class="series-banner" type="button" data-series="little-learning-tools" aria-expanded="false" aria-controls="seriesPanel-little-learning-tools" style="--series-color: #C46A2B">
+              <span class="series-chars" aria-hidden="true"><img data-pic="ollie" alt="" /><img data-pic="ember" alt="" /><img data-pic="sage" alt="" /></span>
+              <span class="series-banner-text">
+                <span class="series-banner-name"><strong>Little Learning Tools</strong><span class="stack-age">Ages 2&ndash;4</span></span>
+                <span class="series-banner-sub">Little tools for big growing-up skills &middot; 10 books</span>
+              </span>
+              <span class="series-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="series-panel" id="seriesPanel-little-learning-tools" hidden>
+              <div class="shelf">
+                <div class="shelf-stacks shelf-stacks--series">
+                  <div class="shelf-stack"><div id="shelfBooksLLT" class="shelf-books"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="series-block">
+            <div class="singles-head">
+              <span class="singles-star" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.5L12 17.4l-5.9 3.2 1.3-6.5L2.5 9.5l6.6-.8z"/></svg></span>
+              <span class="series-banner-text">
+                <span class="series-banner-name"><strong>Free Stories to Try</strong></span>
+                <span class="series-banner-sub">The sample story and two free storybooks &mdash; always open</span>
+              </span>
+            </div>
+            <div class="shelf singles-shelf">
+              <div class="shelf-stacks shelf-stacks--singles">
+                <div class="shelf-stack"><div id="shelfBooksSingles" class="shelf-books"></div></div>
               </div>
             </div>
           </div>
         </div>
         </div>
         </div>
-        <div class="shelf-block shelf-block--own">
+        <div class="shelf-block shelf-block--own" id="ownShelfBlock">
         <div class="shelf-head-row">
-          <h2 class="shelf-heading">Your bookshelf <span>The books added on this device, plus free stories to try</span></h2>
+          <h2 class="shelf-heading">Your bookshelf <span>The books you add on this device</span></h2>
           <div class="shelf-add">
             <div class="add-book-wrap" id="addBookWrap">
               <button id="uploadBtn" class="upload-btn" type="button">
@@ -1757,20 +1920,20 @@
             <p class="upload-note" id="uploadNote">Books you add are saved on this device only.</p>
           </div>
         </div>
-        <div class="shelf">
+        <div class="shelf" id="ownShelf">
           <div class="shelf-stacks shelf-stacks--own">
             <div class="shelf-stack">
               <div id="shelfBooksExtra" class="shelf-books shelf-books--extra"></div>
               <div class="stack-label stack-label--extra">
-                <strong>Your own books &amp; free stories</strong>
-                <span class="stack-sub">Books you add yourself, plus the sample story and two free storybooks to try</span>
+                <strong>Your own books</strong>
+                <span class="stack-sub">Books you add yourself, stacked here ready to read</span>
               </div>
             </div>
           </div>
         </div>
         <div id="emptyState" class="empty-state">No books of your own yet — tap “Add a book (PDF)” above and it will be stacked here on the shelf, ready to read.</div>
         </div>
-        <div class="shelf-block shelf-block--adult" id="adultShelfBlock">
+        <div class="shelf-block shelf-block--adult" id="adultShelfBlock" hidden>
         <div class="shelf-head-row">
           <h2 class="shelf-heading">Adult bookshelf <span>Practical guides for grown-ups, by Dana Lindo</span></h2>
         </div>
@@ -1815,9 +1978,15 @@
           </div>
         </div>
         </div>
-        <div class="view-kids-bar" id="viewKidsBar" hidden>
-          <button id="viewKidsShelfBtn" class="view-kids-btn" type="button" aria-expanded="false" aria-controls="kidsShelfBody">
-            <span id="viewKidsShelfLabel">View kids bookshelf</span>
+        <div class="shelf-toggle-bar shelf-toggle-bar--adult" id="viewAdultBar" hidden>
+          <button id="viewAdultShelfBtn" class="shelf-toggle-btn" type="button" aria-expanded="false" aria-controls="adultShelfBlock">
+            <span id="viewAdultShelfLabel">Show Adult Bookshelf</span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="shelf-toggle-bar shelf-toggle-bar--kids" id="viewKidsBar" hidden>
+          <button id="viewKidsShelfBtn" class="shelf-toggle-btn" type="button" aria-expanded="false" aria-controls="kidsShelfBlock">
+            <span id="viewKidsShelfLabel">Show Kids Bookshelf</span>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
         </div>
@@ -4961,7 +5130,20 @@
         if (shelfCLM) shelfCLM.innerHTML = "";
         var shelfExtra = $("shelfBooksExtra");
         if (shelfExtra) shelfExtra.innerHTML = "";
-        $("emptyState").hidden = books.length > 0;
+        var shelfSingles = $("shelfBooksSingles");
+        if (shelfSingles) shelfSingles.innerHTML = "";
+        /* Your bookshelf holds uploads only. In Kids mode it shows
+           only when a grown-up sent at least one upload there —
+           otherwise the free stories on the kids' shelf are the
+           shelf, and an empty "Your bookshelf" would just confuse. */
+        var visibleUploads = appMode === "kids"
+          ? books.filter(function (rec) { return rec.kidsShelf === true; }).length
+          : books.length;
+        $("emptyState").hidden = visibleUploads > 0;
+        /* No uploads yet: the empty message stands in for the shelf,
+           so the bare frame and its nameplate stay hidden. */
+        $("ownShelf").hidden = visibleUploads === 0;
+        $("ownShelfBlock").hidden = appMode === "kids" && visibleUploads === 0;
         books.sort(function (a, b) { return (b.addedAt || 0) - (a.addedAt || 0); });
         LIBRARY_BOOKS.forEach(function (lb) {
           var bmKey = "brightminds-" + lb.n;
@@ -5236,10 +5418,11 @@
             }
           });
         }
-        /* The sample story and Dana's own uploads stand as their own
-           stack on the same shelf row as the series stacks. */
-        var extraShelf = shelfExtra || shelf;
-        extraShelf.appendChild(makeShelfItem({
+        /* The sample story and the two free storybooks stand as
+           their own always-open stack at the foot of the kids'
+           shelf, below the folded series banners. */
+        var singlesShelf = shelfSingles || shelf;
+        singlesShelf.appendChild(makeShelfItem({
           name: "The Little Star Who Collected Wishes",
           pageCount: 14,
           /* Warm star-yellow, like Twinkle the little star inside. */
@@ -5256,7 +5439,7 @@
            plus an allowance, as with Little Learning Tools) so it
            stays readable across two lines. */
         STANDALONE_FREE_BOOKS.forEach(function (fb) {
-          extraShelf.appendChild(makeShelfItem({
+          singlesShelf.appendChild(makeShelfItem({
             name: fb.title,
             pageCount: fb.pages + (fb.title.length > 24 ? 9 : 0),
             color: fb.color,
@@ -5272,7 +5455,7 @@
              sent it there when uploading; everything else is Adult-mode
              only. Removing a book is a grown-up job too. */
           if (appMode === "kids" && rec.kidsShelf !== true) return;
-          extraShelf.appendChild(makeShelfItem({
+          (shelfExtra || shelf).appendChild(makeShelfItem({
             name: rec.name,
             pageCount: rec.pageCount,
             color: spineColorFor(rec.name || ""),
@@ -10237,31 +10420,144 @@
       var KIDS_EMPTY = "No books of your own on this shelf yet — a grown-up can add books in Adult mode.";
       var ADULT_EMPTY = "No books of your own yet — tap \u201CAdd a book (PDF)\u201D above and it will be stacked here on the shelf, ready to read.";
       function storedPin() { try { return localStorage.getItem(PIN_KEY) || ""; } catch (e) { return ""; } }
-      /* The kids' bookshelf starts folded away on the Adult page so
-         the grown-up's own bookshelf is the focus; the bar below it
-         opens it. Session-only state — every fresh visit to the
-         Adult page starts folded. */
+      /* Both bookshelves start folded away on the Adult page, so
+         the grown-up's own bookshelf and the two "Show … Bookshelf"
+         bars are the focus. Session-only state — every fresh visit
+         to the Adult page starts folded. Kids mode always shows the
+         kids' bookshelf open and never shows the Adult one. */
       var kidsShelfOpen = false;
-      function updateKidsShelf() {
+      var adultShelfOpen = false;
+      function updateShelfToggles() {
         var adult = appMode === "adult";
-        $("kidsShelfBody").hidden = adult && !kidsShelfOpen;
+        $("kidsShelfBlock").hidden = adult && !kidsShelfOpen;
         $("viewKidsShelfBtn").setAttribute("aria-expanded", kidsShelfOpen ? "true" : "false");
-        $("viewKidsShelfLabel").textContent = kidsShelfOpen ? "Hide kids bookshelf" : "View kids bookshelf";
+        $("viewKidsShelfLabel").textContent = kidsShelfOpen ? "Hide Kids Bookshelf" : "Show Kids Bookshelf";
+        $("adultShelfBlock").hidden = !adult || !adultShelfOpen;
+        $("viewAdultShelfBtn").setAttribute("aria-expanded", adultShelfOpen ? "true" : "false");
+        $("viewAdultShelfLabel").textContent = adultShelfOpen ? "Hide Adult Bookshelf" : "Show Adult Bookshelf";
       }
-      function toggleKidsShelf(scrollToShelf) {
-        kidsShelfOpen = !kidsShelfOpen;
-        updateKidsShelf();
-        if (kidsShelfOpen && scrollToShelf) {
-          var block = $("kidsShelfBlock");
-          if (block && block.scrollIntoView) {
-            var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            block.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-          }
+      function scrollShelfIntoView(block) {
+        if (block && block.scrollIntoView) {
+          var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          block.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
         }
       }
       $("viewKidsShelfBtn").addEventListener("click", function () {
-        toggleKidsShelf(true);
+        kidsShelfOpen = !kidsShelfOpen;
+        updateShelfToggles();
+        if (kidsShelfOpen) scrollShelfIntoView($("kidsShelfBlock"));
       });
+      $("viewAdultShelfBtn").addEventListener("click", function () {
+        adultShelfOpen = !adultShelfOpen;
+        updateShelfToggles();
+        if (adultShelfOpen) scrollShelfIntoView($("adultShelfBlock"));
+      });
+      /* Each children's series folds behind its banner, one open at
+         a time: opening a series folds whichever was open, and
+         tapping the open banner folds it shut again. None is open
+         by default — the free stories below the banners keep the
+         shelf from looking empty. Session-only state, like the
+         shelf bars above; it applies in Kids mode too. */
+      var openSeriesId = null;
+      function updateSeriesPanels() {
+        var banners = document.querySelectorAll(".series-banner[data-series]");
+        for (var i = 0; i < banners.length; i++) {
+          var id = banners[i].getAttribute("data-series");
+          var open = id === openSeriesId;
+          banners[i].setAttribute("aria-expanded", open ? "true" : "false");
+          var panel = $("seriesPanel-" + id);
+          if (panel) panel.hidden = !open;
+        }
+      }
+      (function wireSeriesBanners() {
+        var banners = document.querySelectorAll(".series-banner[data-series]");
+        for (var i = 0; i < banners.length; i++) {
+          (function (banner) {
+            banner.addEventListener("click", function () {
+              var id = banner.getAttribute("data-series");
+              openSeriesId = openSeriesId === id ? null : id;
+              updateSeriesPanels();
+            });
+          })(banners[i]);
+        }
+      })();
+      /* A bright thought for today, on the Adult page under the
+         hero. Sixty original thoughts, one picked by the date, so
+         it changes on its own every day and is the same for
+         everyone reading that day. Words to read — the adult side
+         is never read aloud. */
+      var DAILY_THOUGHTS = [
+        "Small steps still move you forward. Take one today and let that be enough to begin.",
+        "You do not have to do everything at once. Do the next kind, useful thing.",
+        "A bright idea grows best when you give it a little time and a lot of heart.",
+        "Progress can be quiet. It still counts.",
+        "Be proud of how far you have come, even while you reach for more.",
+        "Rest is part of the work. A rested mind sees new possibilities.",
+        "You are allowed to learn as you go. Nobody starts out knowing it all.",
+        "One brave breath can make the next step feel smaller.",
+        "Your kindness may be the brightest part of someone else\u2019s day.",
+        "Keep going at your own pace. Steady is still moving.",
+        "Mistakes are not the end of the story. They are often where the learning begins.",
+        "Make room for wonder today. Curiosity keeps the mind young and hopeful.",
+        "You have handled hard days before. You can handle this one too, one hour at a time.",
+        "A tidy corner, a clear list, a deep breath \u2014 small order can bring big calm.",
+        "Believe in the work of your hands. What you make with care matters.",
+        "Today is a fresh page. Write something gentle on it.",
+        "You do not need permission to begin. Start where you are, with what you have.",
+        "Let your light be practical: help one person, solve one problem, share one smile.",
+        "Patience is not waiting with nothing happening. It is trusting growth you cannot see yet.",
+        "Celebrate the little wins. They are building something bigger than you know.",
+        "If the plan changes, you can change with it. Flexible is not the same as giving up.",
+        "Your experience counts. Every lesson you have learned is a tool you carry.",
+        "Choose hope on purpose today. It is a decision you can practice.",
+        "A good day can start with one good thought and one glass of water. Begin simply.",
+        "You are more capable than your worries say you are.",
+        "Give yourself the same grace you so easily give to everyone else.",
+        "Ideas love company. Share yours and watch it grow.",
+        "Slow down enough to notice what is already going right.",
+        "Courage is not the absence of nerves. It is taking the step with them beside you.",
+        "Your story is still being written, and today gets a page.",
+        "Do the hard thing in the smallest possible pieces. Pieces get finished.",
+        "Gratitude turns what you have into enough to start with.",
+        "You can be growing and grateful for who you already are, both at once.",
+        "Let today be about direction, not perfection.",
+        "A kind word costs little and can carry someone a long way.",
+        "When you feel stuck, change one small thing: your view, your list, your next step.",
+        "The work you do in quiet seasons still bears fruit.",
+        "Trust the timing of your life a little more today. Not everything blooms at once.",
+        "You bring something to the table that nobody else brings. Do not forget that.",
+        "Start before you feel ready. Readiness often shows up after the first step.",
+        "Protect your peace like it matters, because it does.",
+        "Learning something new is a gift you give your future self.",
+        "A setback is a chapter, not the whole book.",
+        "Make today lighter for someone. Brightness is contagious.",
+        "You do not have to carry it all alone. Asking for help is a strong move.",
+        "Focus on what you can do in the next ten minutes. Momentum loves a small start.",
+        "Your dreams deserve a plan, and your plan deserves a first step.",
+        "Be patient with yourself. Growth is rarely loud.",
+        "There is always something to learn, even on an ordinary day.",
+        "Let your heart lead, and let your head help with the directions.",
+        "A fresh morning is a quiet invitation to try again.",
+        "You have survived every difficult day so far. That is a strong record.",
+        "Keep your promises to yourself, even the small ones. Trust grows there.",
+        "Joy does not have to be big to be real. Notice the small, good moments.",
+        "When in doubt, be kind, be honest, and take the next step.",
+        "Your best effort today is enough for today.",
+        "Plant seeds of effort now. Harvests come in their season.",
+        "You are allowed to change your mind and choose a better path.",
+        "Let go of yesterday\u2019s weight. Today needs your hands free.",
+        "Shine in your own way. The world does not need a copy; it needs your light."
+      ];
+      function renderDailyThought() {
+        var now = new Date();
+        var dayNumber = Math.floor(
+          Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+        var thought = DAILY_THOUGHTS[dayNumber % DAILY_THOUGHTS.length];
+        $("dailyThoughtText").textContent = thought;
+        $("dailyThoughtDate").textContent = now.toLocaleDateString(undefined, {
+          weekday: "long", month: "long", day: "numeric", year: "numeric"
+        });
+      }
       /* The Add a book tip: hovering the button area shows it where
          hover exists (CSS); phones can't hover, so tapping the "i"
          cue toggles it, and tapping anywhere else puts it away. */
@@ -10299,21 +10595,23 @@
            mode. renderBuddies shows or hides all three for the mode. */
         $("buddyPicker").hidden = adult;
         renderBuddies();
-        /* Adult mode leads with your own bookshelf; the kids'
-           bookshelf sits below it, folded away until the
-           "View kids bookshelf" bar under your shelf is tapped.
-           Kids mode always shows the kids' bookshelf open, first,
-           with no bar. */
+        /* Adult mode leads with your own bookshelf; the Adult and
+           Kids bookshelves sit below it, folded away until their
+           "Show … Bookshelf" bars are tapped. Kids mode always
+           shows the kids' bookshelf open, first, with no bars.
+           The daily thought card belongs to the Adult page. */
         $("shelvesWrap").classList.toggle("is-adult", adult);
         $("viewKidsBar").hidden = !adult;
-        updateKidsShelf();
+        $("viewAdultBar").hidden = !adult;
+        $("dailyThoughtCard").hidden = !adult;
+        renderDailyThought();
+        updateShelfToggles();
         $("uploadBtn").hidden = !adult;
         $("uploadInfoBtn").hidden = !adult;
         $("uploadNote").hidden = !adult;
-        /* The Adult bookshelf is Adult mode only, hidden entirely in
-           Kids mode — adult books never appear for children and never
-           get a Kids visibility switch. */
-        $("adultShelfBlock").hidden = !adult;
+        /* The Adult bookshelf is Adult mode only — updateShelfToggles
+           above hides it entirely in Kids mode, so adult books never
+           appear for children and never get a Kids visibility switch. */
         $("grownUpsBtn").hidden = adult;
         /* The Kids mode switch lives in Adult mode only, and so does
            "Switch to Kids mode" — it's always offered there, whatever
