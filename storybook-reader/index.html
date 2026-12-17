@@ -193,10 +193,12 @@
         .add-book-wrap:focus-within .upload-tip { opacity: 1; visibility: visible; transform: none; }
       }
       @media (prefers-reduced-motion: reduce) { .upload-tip { transition: none; } }
-      /* Add-a-book sits at the top right of the bookshelf heading row */
       .shelf-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px 18px; flex-wrap: wrap; margin: 28px 2px 0; }
       .shelf-head-row .shelf-heading { margin: 0; }
-      .shelf-add { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-left: auto; }
+      .shelf-heading .own-shelf-title { font-family: inherit; font-size: inherit; font-weight: inherit; color: inherit; }
+      /* Add-a-book lives inside the personal bookshelf card, below
+         the empty state or below the books, aligned right. */
+      .shelf-add { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-top: 16px; }
       .shelf-add .upload-note { margin: 0; text-align: right; }
       .upload-btn {
         min-height: 56px; padding: 12px 26px; border-radius: 999px; cursor: pointer; border: 0;
@@ -533,7 +535,7 @@
       .shelf-item.kids-hidden .shelf-book { opacity: 0.5; }
       .empty-state {
         border: 2px dashed var(--line); border-radius: 18px; padding: 22px 20px;
-        text-align: center; color: var(--ink-soft); font-weight: 600; margin-top: 16px;
+        text-align: center; color: var(--ink-soft); font-weight: 600; margin: 0;
         background: color-mix(in srgb, var(--panel) 72%, transparent);
       }
 
@@ -1568,30 +1570,62 @@
         border: 3px solid #FFFFFF; box-shadow: 0 2px 8px rgba(46, 33, 69, 0.28);
       }
       .color-dot[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 2px; }
-      /* Grown-up profile manager (Adult mode only) */
-      .profile-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+      /* Grown-up profile manager (Adult mode only). Kept short so it
+         doesn't fill the page: heading, one small card per child
+         (buddy picture and name — the card itself wears the child's
+         color, so the color is never spelled out), and a small
+         "Add Kid's Profile" button that opens the form card. */
+      .profile-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
       .profile-row {
-        display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-        background: var(--bg); border: 2px solid var(--line); border-radius: 16px; padding: 10px 14px;
+        background: color-mix(in srgb, var(--pc, var(--accent)) 10%, var(--panel));
+        border: 2px solid color-mix(in srgb, var(--pc, var(--accent)) 45%, var(--line));
+        border-radius: 16px; padding: 10px 14px;
       }
-      .profile-row.is-active { border-color: var(--pc, var(--accent)); background: var(--pc-soft, var(--accent-soft)); }
+      .profile-row.is-active {
+        border-color: var(--pc, var(--accent));
+        background: color-mix(in srgb, var(--pc, var(--accent)) 18%, var(--panel));
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--pc, var(--accent)) 35%, transparent);
+      }
+      .profile-row-head { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; }
+      /* Tapping "[Name]'s Profile" opens that child's badges and
+         stars inside their own card — there is no separate badges
+         card on the parent page. */
+      .profile-expand-btn {
+        display: flex; align-items: center; gap: 12px; flex: 1 1 190px; min-width: 0;
+        min-height: 52px; padding: 0; border: 0; border-radius: 12px;
+        background: none; color: inherit; font: inherit; text-align: left;
+      }
       .profile-row img {
         width: 52px; height: 52px; border-radius: 50%; background: #FFFFFF; object-fit: contain;
         padding: 2px; box-sizing: border-box; border: 4px solid var(--pc, var(--accent)); flex: none;
       }
-      .profile-row-info { flex: 1 1 160px; min-width: 0; }
+      .profile-row-info { flex: 1 1 auto; min-width: 0; }
       .profile-row-info strong { display: block; font-size: 1.05rem; overflow-wrap: anywhere; }
-      .profile-row-info span { font-weight: 700; color: var(--ink-soft); font-size: 0.9rem; }
-      .profile-row .pc-now {
-        padding: 3px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
-        background: var(--pc, var(--accent)); color: #FFFFFF;
+      .profile-chevron {
+        flex: none; width: 32px; height: 32px; border-radius: 50%;
+        display: grid; place-items: center;
+        background: var(--panel); color: var(--accent-dark);
+        border: 2px solid var(--line); transition: transform 0.2s ease;
       }
-      .profile-form { border-top: 2px dashed var(--line); padding-top: 16px; }
+      .profile-chevron svg { display: block; }
+      .profile-expand-btn[aria-expanded="true"] .profile-chevron { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) { .profile-chevron { transition: none; } }
+      .profile-badges {
+        margin-top: 12px; padding-top: 12px;
+        border-top: 2px dashed color-mix(in srgb, var(--pc, var(--accent)) 45%, var(--line));
+      }
+      .profile-badges .stats-row { margin-bottom: 12px; }
+      .profile-badges .stat-pill { flex: 1 1 120px; background: var(--panel); padding: 10px 12px; }
+      .profile-badges .stat-pill strong { font-size: 1.3rem; }
+      .profile-add-toggle::before { content: "+"; font-size: 1.1em; line-height: 1; }
+      .profile-form {
+        margin-top: 2px; background: var(--bg); border: 2px solid var(--line);
+        border-radius: 16px; padding: 16px;
+      }
       .profile-form h3 { font-family: "Baloo 2", sans-serif; margin: 0 0 12px; font-size: 1.15rem; }
       .profile-pick-label { font-weight: 800; margin: 0 0 8px; }
       .profile-pick-label span { font-weight: 700; color: var(--ink-soft); font-size: 0.92rem; }
       .profile-buddy-row { display: flex; gap: 6px 8px; flex-wrap: wrap; margin-bottom: 14px; }
-      .profile-sync-note { margin: 12px 0 0; font-weight: 700; color: var(--ink-soft); font-size: 0.92rem; }
       .profile-cap-note { margin: 0 0 12px; font-weight: 800; color: var(--accent-dark); }
 
       /* ---------- Kids / Adult modes ---------- */
@@ -1866,11 +1900,12 @@
         </div>
         <p id="accountMsg" class="account-msg" role="status"></p>
         <div class="section-card" id="profileManager" aria-labelledby="profileManagerTitle" hidden>
-          <h2 id="profileManagerTitle">Kid profiles</h2>
-          <p class="lead">One sign-in and one subscription cover the whole family &mdash; never one per child. Give each child their own profile and they keep their own badges, stars, reading streak, place in every book, reading buddy and color. Add, edit or remove profiles here in Adult mode; children just tap their picture in Kids mode to switch.</p>
+          <h2 id="profileManagerTitle">Kid Profiles</h2>
           <div class="profile-list" id="profileList"></div>
-          <form class="profile-form" id="profileForm">
-            <h3 id="profileFormTitle">Add a kid profile</h3>
+          <p class="dialog-msg" id="profileMsg" role="status"></p>
+          <button class="btn btn-primary btn-small profile-add-toggle" id="profileAddToggle" type="button" aria-expanded="false" aria-controls="profileForm">Add Kid&rsquo;s Profile</button>
+          <form class="profile-form" id="profileForm" hidden>
+            <h3 id="profileFormTitle">Add Kid&rsquo;s Profile</h3>
             <p class="profile-cap-note" id="profileCapNote" hidden>You have 6 profiles &mdash; that&rsquo;s the most one family account can hold. Remove one to add another.</p>
             <div class="form-field">
               <label for="profileName">Child&rsquo;s name</label>
@@ -1882,13 +1917,11 @@
             <div class="profile-color-row" style="margin-top:0">
               <span id="profileColorRow" role="group" aria-label="Choose a profile color" style="display:contents"></span>
             </div>
-            <p class="dialog-msg" id="profileMsg" role="status"></p>
             <div class="dialog-actions">
-              <button class="btn btn-primary" id="profileSaveBtn" type="submit">Add profile</button>
-              <button class="btn btn-ghost" id="profileCancelBtn" type="button" hidden>Cancel edit</button>
+              <button class="btn btn-primary" id="profileSaveBtn" type="submit">Add Profile</button>
+              <button class="btn btn-ghost" id="profileCancelBtn" type="button">Cancel</button>
             </div>
           </form>
-          <p class="profile-sync-note" id="profileSyncNote"></p>
         </div>
         <div class="profile-switcher" id="profileSwitcher" hidden>
           <h2>Who&rsquo;s reading today?</h2>
@@ -2032,8 +2065,20 @@
         </div>
         <div class="shelf-block shelf-block--own" id="ownShelfBlock">
         <div class="shelf-head-row">
-          <h2 class="shelf-heading">Your bookshelf <span>The books you add on this device</span></h2>
-          <div class="shelf-add">
+          <h2 class="shelf-heading"><span class="own-shelf-title" id="ownShelfTitle">Your Bookshelf</span> <span>The books you add on this device</span></h2>
+        </div>
+        <div class="shelf" id="ownShelf">
+          <div class="shelf-stacks shelf-stacks--own" id="ownShelfStacks">
+            <div class="shelf-stack">
+              <div id="shelfBooksExtra" class="shelf-books shelf-books--extra"></div>
+              <div class="stack-label stack-label--extra">
+                <strong>Your own books</strong>
+                <span class="stack-sub">Books you add yourself, stacked here ready to read</span>
+              </div>
+            </div>
+          </div>
+          <div id="emptyState" class="empty-state">No books of your own yet — tap “Add a book (PDF)” below and it will be stacked here on the shelf, ready to read.</div>
+          <div class="shelf-add" id="shelfAdd">
             <div class="add-book-wrap" id="addBookWrap">
               <button id="uploadBtn" class="upload-btn" type="button">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
@@ -2048,18 +2093,6 @@
             <p class="upload-note" id="uploadNote">Books you add are saved on this device only.</p>
           </div>
         </div>
-        <div class="shelf" id="ownShelf">
-          <div class="shelf-stacks shelf-stacks--own">
-            <div class="shelf-stack">
-              <div id="shelfBooksExtra" class="shelf-books shelf-books--extra"></div>
-              <div class="stack-label stack-label--extra">
-                <strong>Your own books</strong>
-                <span class="stack-sub">Books you add yourself, stacked here ready to read</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div id="emptyState" class="empty-state">No books of your own yet — tap “Add a book (PDF)” above and it will be stacked here on the shelf, ready to read.</div>
         </div>
         <div class="shelf-block shelf-block--adult" id="adultShelfBlock" hidden>
         <div class="shelf-head-row">
@@ -3126,6 +3159,46 @@
           deleted: deleted
         };
       }
+      /* The migrated first profile starts life as the placeholder
+         "Reader 1". While it's the only profile it stays, ready to
+         rename, holding whatever progress was migrated into it.
+         Once a real named profile exists, the placeholder must not
+         sit alongside it: its badges, reading days, book places and
+         feeling are absorbed into the first real profile and the
+         placeholder is removed (tombstoned, so a copy on another
+         device can't bring it back). */
+      function isPlaceholderProfile(p) {
+        return !!p && p.id === "kid-first" && p.name === "Reader 1";
+      }
+      function absorbPlaceholder(state) {
+        if (!state || state.profiles.length < 2) return state;
+        var placeholder = null, target = null;
+        state.profiles.forEach(function (p) {
+          if (isPlaceholderProfile(p)) placeholder = p;
+          else if (!target) target = p;
+        });
+        if (!placeholder || !target) return state;
+        Object.keys(placeholder.badges).forEach(function (k) {
+          if (!target.badges[k]) target.badges[k] = placeholder.badges[k];
+        });
+        Object.keys(placeholder.pages).forEach(function (k) {
+          if (!target.pages[k]) target.pages[k] = placeholder.pages[k];
+        });
+        placeholder.readDays.forEach(function (d) {
+          if (target.readDays.indexOf(d) === -1) target.readDays.push(d);
+        });
+        target.readDays.sort();
+        if (!target.feeling) target.feeling = placeholder.feeling;
+        var now = Date.now();
+        target.updated = now;
+        state.profiles = state.profiles.filter(function (p) { return p !== placeholder; });
+        state.deleted[placeholder.id] = now;
+        if (state.activeId === placeholder.id) {
+          state.activeId = target.id;
+          state.activeUpdated = now;
+        }
+        return state;
+      }
       function legacyProfileState() {
         /* First run with profiles: whatever badges, streak, book
            places, buddy and feeling were saved the old single way
@@ -3156,7 +3229,14 @@
       function loadProfileState() {
         try {
           var saved = cleanProfileState(JSON.parse(localStorage.getItem(PROFILE_KEY) || "null"));
-          if (saved) return saved;
+          if (saved) {
+            var count = saved.profiles.length;
+            absorbPlaceholder(saved);
+            if (saved.profiles.length !== count) {
+              try { localStorage.setItem(PROFILE_KEY, JSON.stringify(saved)); } catch (e) {}
+            }
+            return saved;
+          }
         } catch (e) {}
         var migrated = legacyProfileState();
         try { localStorage.setItem(PROFILE_KEY, JSON.stringify(migrated)); } catch (e) {}
@@ -3232,19 +3312,20 @@
         if (!profiles.length) return local;
         var activeId = (cloud.activeUpdated > local.activeUpdated ? cloud : local).activeId;
         if (!profiles.some(function (p) { return p.id === activeId; })) activeId = profiles[0].id;
-        if (profiles.length > PROFILE_MAX) {
-          var keep = profiles.slice(0, PROFILE_MAX);
-          if (!keep.some(function (p) { return p.id === activeId; })) {
-            keep[PROFILE_MAX - 1] = profiles.filter(function (p) { return p.id === activeId; })[0];
-          }
-          profiles = keep;
-        }
-        return {
+        var merged = absorbPlaceholder({
           activeId: activeId,
           activeUpdated: Math.max(local.activeUpdated, cloud.activeUpdated),
           profiles: profiles,
           deleted: deleted
-        };
+        });
+        if (merged.profiles.length > PROFILE_MAX) {
+          var keep = merged.profiles.slice(0, PROFILE_MAX);
+          if (!keep.some(function (p) { return p.id === merged.activeId; })) {
+            keep[PROFILE_MAX - 1] = merged.profiles.filter(function (p) { return p.id === merged.activeId; })[0];
+          }
+          merged.profiles = keep;
+        }
+        return merged;
       }
       var profilesCloudUid = null;
       function loadProfilesFromCloud() {
@@ -3368,6 +3449,25 @@
       var formBuddyId = "lumi";
       var formColorId = "purple";
       var armedDeleteId = null;
+      var expandedProfileId = null;
+      /* The add/edit form stays folded away behind the small
+         "Add Kid's Profile" button so the page doesn't fill up;
+         tapping the button (or Edit on a card) opens the form
+         card, and saving or cancelling folds it away again. */
+      var profileFormOpen = false;
+      function setProfileFormOpen(open) {
+        profileFormOpen = !!open;
+        $("profileForm").hidden = !profileFormOpen;
+        var toggle = $("profileAddToggle");
+        toggle.hidden = profileFormOpen;
+        toggle.setAttribute("aria-expanded", profileFormOpen ? "true" : "false");
+      }
+      function closeProfileForm(returnFocus) {
+        resetProfileForm();
+        setProfileFormOpen(false);
+        updateProfileCap();
+        if (returnFocus) $("profileAddToggle").focus();
+      }
       function setProfileMsg(text, isError) {
         var m = $("profileMsg");
         m.textContent = text || "";
@@ -3413,50 +3513,62 @@
         $("profileName").value = "";
         formBuddyId = "lumi";
         formColorId = "purple";
-        $("profileFormTitle").textContent = "Add a kid profile";
-        $("profileSaveBtn").textContent = "Add profile";
-        $("profileCancelBtn").hidden = true;
+        $("profileFormTitle").textContent = "Add Kid’s Profile";
+        $("profileSaveBtn").textContent = "Add Profile";
         renderProfileFormPickers();
       }
       resetProfileForm();
+      $("profileAddToggle").addEventListener("click", function () {
+        resetProfileForm();
+        setProfileMsg("");
+        updateProfileCap();
+        setProfileFormOpen(true);
+        $("profileName").focus();
+      });
       function renderProfileManager() {
         var active = activeProfile();
         var list = $("profileList");
         list.innerHTML = "";
-        profileState.profiles.forEach(function (p) {
+        profileState.profiles.forEach(function (p, idx) {
           var color = profileColor(p.color);
-          var stars = Object.keys(p.badges).length;
+          var buddy = profileBuddy(p.buddy);
+          var expanded = expandedProfileId === p.id;
           var row = document.createElement("div");
           row.className = "profile-row" + (p.id === active.id ? " is-active" : "");
           row.style.setProperty("--pc", color.strong);
-          row.style.setProperty("--pc-soft", color.soft);
+          var head = document.createElement("div");
+          head.className = "profile-row-head";
+          var expandBtn = document.createElement("button");
+          expandBtn.type = "button";
+          expandBtn.className = "profile-expand-btn";
+          expandBtn.setAttribute("data-profile-id", p.id);
+          expandBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+          expandBtn.setAttribute("aria-controls", "profileBadges-" + idx);
+          expandBtn.setAttribute("aria-label", p.name + "’s Profile — badges and stars");
+          expandBtn.addEventListener("click", function () {
+            expandedProfileId = expandedProfileId === p.id ? null : p.id;
+            renderProfileManager();
+            var btns = $("profileList").querySelectorAll(".profile-expand-btn");
+            for (var i = 0; i < btns.length; i++) {
+              if (btns[i].getAttribute("data-profile-id") === p.id) btns[i].focus();
+            }
+          });
           var img = document.createElement("img");
           img.src = PICS[p.buddy];
-          img.alt = "";
-          var info = document.createElement("div");
+          img.alt = buddy.name + " the " + buddy.kind;
+          var info = document.createElement("span");
           info.className = "profile-row-info";
           var name = document.createElement("strong");
-          name.textContent = p.name;
-          var meta = document.createElement("span");
-          meta.textContent = stars + (stars === 1 ? " star" : " stars") +
-            " · buddy " + profileBuddy(p.buddy).name + " · " + color.label.toLowerCase() + " page";
+          name.textContent = p.name + "’s Profile";
           info.appendChild(name);
-          info.appendChild(meta);
-          row.appendChild(img);
-          row.appendChild(info);
-          if (p.id === active.id) {
-            var now = document.createElement("span");
-            now.className = "pc-now";
-            now.textContent = "Reading now";
-            row.appendChild(now);
-          } else {
-            var readBtn = document.createElement("button");
-            readBtn.type = "button";
-            readBtn.className = "btn btn-ghost btn-small";
-            readBtn.textContent = "Read as " + p.name;
-            readBtn.addEventListener("click", function () { setActiveProfile(p.id); });
-            row.appendChild(readBtn);
-          }
+          var chevron = document.createElement("span");
+          chevron.className = "profile-chevron";
+          chevron.setAttribute("aria-hidden", "true");
+          chevron.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+          expandBtn.appendChild(img);
+          expandBtn.appendChild(info);
+          expandBtn.appendChild(chevron);
+          head.appendChild(expandBtn);
           var editBtn = document.createElement("button");
           editBtn.type = "button";
           editBtn.className = "btn btn-ghost btn-small";
@@ -3468,15 +3580,15 @@
             $("profileName").value = p.name;
             formBuddyId = p.buddy;
             formColorId = p.color;
-            $("profileFormTitle").textContent = "Edit " + p.name + "'s profile";
-            $("profileSaveBtn").textContent = "Save changes";
-            $("profileCancelBtn").hidden = false;
+            $("profileFormTitle").textContent = "Edit " + p.name + "’s Profile";
+            $("profileSaveBtn").textContent = "Save Changes";
             setProfileMsg("");
             renderProfileFormPickers();
             updateProfileCap();
+            setProfileFormOpen(true);
             $("profileName").focus();
           });
-          row.appendChild(editBtn);
+          head.appendChild(editBtn);
           var delBtn = document.createElement("button");
           delBtn.type = "button";
           delBtn.className = "btn btn-ghost btn-small btn-danger" +
@@ -3484,12 +3596,65 @@
           delBtn.textContent = armedDeleteId === p.id ? "Tap again to remove" : "Remove";
           delBtn.setAttribute("aria-label", "Remove " + p.name + "'s profile and their badges");
           delBtn.addEventListener("click", function () { removeProfile(p.id); });
-          row.appendChild(delBtn);
+          head.appendChild(delBtn);
+          row.appendChild(head);
+          /* This child's badges and stars, inside their own card.
+             Built fresh on every render so a badge earned since the
+             page opened is already here when the card is tapped. */
+          var panel = document.createElement("div");
+          panel.className = "profile-badges";
+          panel.id = "profileBadges-" + idx;
+          panel.hidden = !expanded;
+          if (expanded) {
+            var keys = Object.keys(p.badges);
+            var streak = calcStreak(p.readDays);
+            var stats = document.createElement("div");
+            stats.className = "stats-row";
+            var pill = function (value, label, star) {
+              var el = document.createElement("div");
+              el.className = "stat-pill";
+              var strong = document.createElement("strong");
+              strong.textContent = value;
+              if (star) {
+                var starEl = document.createElement("span");
+                starEl.className = "stars-star";
+                starEl.setAttribute("aria-hidden", "true");
+                starEl.textContent = " ★";
+                strong.appendChild(starEl);
+              }
+              var span = document.createElement("span");
+              span.textContent = label;
+              el.appendChild(strong);
+              el.appendChild(span);
+              return el;
+            };
+            stats.appendChild(pill(String(keys.length), "Stars earned", true));
+            stats.appendChild(pill(streak + (streak === 1 ? " day" : " days"), "Reading streak", false));
+            stats.appendChild(pill(String(keys.length), "Books finished", false));
+            panel.appendChild(stats);
+            var badgeList = document.createElement("div");
+            badgeList.className = "badge-list";
+            if (!keys.length) {
+              var empty = document.createElement("span");
+              empty.className = "badge-empty";
+              empty.textContent = "No badges yet.";
+              badgeList.appendChild(empty);
+            } else {
+              keys.sort(function (a, b) {
+                return (p.badges[b].date || "").localeCompare(p.badges[a].date || "");
+              });
+              keys.forEach(function (k) {
+                var chip = document.createElement("span");
+                chip.className = "badge-chip";
+                chip.textContent = "★ " + p.badges[k].name;
+                badgeList.appendChild(chip);
+              });
+            }
+            panel.appendChild(badgeList);
+          }
+          row.appendChild(panel);
           list.appendChild(row);
         });
-        $("profileSyncNote").textContent = (typeof authUser !== "undefined" && authUser)
-          ? "Signed in — profiles, badges and book places follow your account to your other devices."
-          : "Profiles are saved on this device. Sign in above and they will follow your account to your other devices too.";
         updateProfileCap();
       }
       function updateProfileCap() {
@@ -3517,15 +3682,15 @@
           profileState.activeId = profileState.profiles[0].id;
           profileState.activeUpdated = Date.now();
         }
-        if (editingProfileId === id) resetProfileForm();
+        if (expandedProfileId === id) expandedProfileId = null;
+        if (editingProfileId === id) closeProfileForm(false);
         persistProfiles(null);
         setProfileMsg(p.name + "'s profile is removed.");
         refreshProfileUI(true);
       }
       $("profileCancelBtn").addEventListener("click", function () {
-        resetProfileForm();
+        closeProfileForm(true);
         setProfileMsg("");
-        updateProfileCap();
       });
       $("profileForm").addEventListener("submit", function (e) {
         e.preventDefault();
@@ -3537,29 +3702,46 @@
         }
         if (editingProfileId) {
           var p = profileById(editingProfileId);
-          if (!p) { resetProfileForm(); return; }
+          if (!p) { closeProfileForm(false); return; }
           p.name = name;
           p.buddy = formBuddyId;
           p.color = formColorId;
           persistProfiles(p);
-          resetProfileForm();
+          closeProfileForm(false);
           setProfileMsg(name + "'s profile is saved.");
           refreshProfileUI(false);
           return;
         }
-        if (profileState.profiles.length >= PROFILE_MAX) {
+        /* The first real profile replaces the "Reader 1"
+           placeholder instead of sitting beside it, absorbing
+           whatever progress was migrated into the placeholder. */
+        var placeholder = profileState.profiles.length === 1 &&
+          isPlaceholderProfile(profileState.profiles[0])
+          ? profileState.profiles[0] : null;
+        if (!placeholder && profileState.profiles.length >= PROFILE_MAX) {
           setProfileMsg("That's 6 profiles — remove one before adding another.", true);
           return;
         }
         var now = Date.now();
         var created = cleanProfile({
           id: newProfileId(), name: name, buddy: formBuddyId, color: formColorId,
-          badges: {}, readDays: [], pages: {}, feeling: null,
+          badges: placeholder ? placeholder.badges : {},
+          readDays: placeholder ? placeholder.readDays : [],
+          pages: placeholder ? placeholder.pages : {},
+          feeling: placeholder ? placeholder.feeling : null,
           created: now, updated: now
         });
-        profileState.profiles.push(created);
-        persistProfiles(null);
-        resetProfileForm();
+        if (placeholder) {
+          profileState.profiles = [created];
+          profileState.deleted[placeholder.id] = now;
+          profileState.activeId = created.id;
+          profileState.activeUpdated = now;
+          if (expandedProfileId === placeholder.id) expandedProfileId = created.id;
+        } else {
+          profileState.profiles.push(created);
+        }
+        persistProfiles(created);
+        closeProfileForm(false);
         setProfileMsg(name + " is all set — switch to Kids mode and tap their picture to read as " + name + ".");
         refreshProfileUI(false);
       });
@@ -4505,6 +4687,12 @@
       }
       function renderAccount() {
         var status = $("accountStatus");
+        /* The personal bookshelf wears the signed-in reader's first
+           name; a guest just gets "Your Bookshelf". */
+        var firstName = authUser
+          ? String(authUser.displayName || "").trim().split(/\s+/)[0] : "";
+        $("ownShelfTitle").textContent = firstName
+          ? firstName + "’s Bookshelf" : "Your Bookshelf";
         if (authUser) {
           var who = authUser.displayName || authUser.email || "you";
           status.innerHTML = "";
@@ -5835,9 +6023,11 @@
           ? books.filter(function (rec) { return rec.kidsShelf === true; }).length
           : books.length;
         $("emptyState").hidden = visibleUploads > 0;
-        /* No uploads yet: the empty message stands in for the shelf,
-           so the bare frame and its nameplate stay hidden. */
-        $("ownShelf").hidden = visibleUploads === 0;
+        /* The personal bookshelf is one card either way: with no
+           uploads it holds the empty message and the Add a book
+           button below it; with uploads the books take the empty
+           message's place and the button sits below them. */
+        $("ownShelfStacks").hidden = visibleUploads === 0;
         $("ownShelfBlock").hidden = appMode === "kids" && visibleUploads === 0;
         books.sort(function (a, b) { return (b.addedAt || 0) - (a.addedAt || 0); });
         LIBRARY_BOOKS.forEach(function (lb) {
@@ -8561,13 +8751,18 @@
         $("streakCount").textContent = streak + (streak===1?" day":" days");
         $("badgesCount").textContent = String(keys.length);
         var list=$("badgesList"); list.innerHTML="";
-        if(!keys.length){ list.innerHTML='<span class="badge-empty">No badges yet — finish your first book and it will appear here.</span>'; return; }
-        keys.sort(function(a,b){ return (p.badges[b].date||"").localeCompare(p.badges[a].date||""); });
-        keys.forEach(function(k){
-          var chip=document.createElement("span"); chip.className="badge-chip";
-          chip.textContent="★ " + p.badges[k].name;
-          list.appendChild(chip);
-        });
+        if(!keys.length){ list.innerHTML='<span class="badge-empty">No badges yet — finish your first book and it will appear here.</span>'; }
+        else {
+          keys.sort(function(a,b){ return (p.badges[b].date||"").localeCompare(p.badges[a].date||""); });
+          keys.forEach(function(k){
+            var chip=document.createElement("span"); chip.className="badge-chip";
+            chip.textContent="★ " + p.badges[k].name;
+            list.appendChild(chip);
+          });
+        }
+        /* The parent page shows these same badges inside each
+           child's profile card — keep that copy fresh too. */
+        renderProfileManager();
       }
       function checkFinished(){
         if(!current) return;
@@ -8602,10 +8797,15 @@
         if(isNew){ p.badges[key]={name:storedName, date:todayStr()}; saveProgressData(p); renderProgress(); }
         var banner=$("finishBanner");
         banner.hidden=false;
+        /* Kids find badges on the standalone card; on the parent
+           page they live inside the child's profile card. */
+        var findIt = appMode === "adult"
+          ? "in " + activeProfile().name + "’s Profile"
+          : "on your shelf under \u201C" + $("progressTitle").textContent + "\u201D";
         if (noBadge) {
-          banner.textContent = isNew ? ("You finished “"+name+"”! You earned a ★ star — find it on your shelf under \u201C"+$("progressTitle").textContent+"\u201D.") : ("You finished “"+name+"”! ★ Star already earned — well done, reader.");
+          banner.textContent = isNew ? ("You finished “"+name+"”! You earned a ★ star — find it "+findIt+".") : ("You finished “"+name+"”! ★ Star already earned — well done, reader.");
         } else {
-          banner.textContent = isNew ? ("You finished “"+name+"”! You earned a ★ star and the “"+badgeName+"” badge — find it on your shelf under \u201C"+$("progressTitle").textContent+"\u201D.") : ("You finished “"+name+"”! ★ Badge already earned — well done, reader.");
+          banner.textContent = isNew ? ("You finished “"+name+"”! You earned a ★ star and the “"+badgeName+"” badge — find it "+findIt+".") : ("You finished “"+name+"”! ★ Badge already earned — well done, reader.");
         }
       }
       // Bedtime
@@ -11122,7 +11322,7 @@
       var pinState = "enter"; // "enter" | "setup" | "reset"
       var pendingPinReset = false;
       var KIDS_EMPTY = "No books of your own on this shelf yet — a grown-up can add books in Adult mode.";
-      var ADULT_EMPTY = "No books of your own yet — tap \u201CAdd a book (PDF)\u201D above and it will be stacked here on the shelf, ready to read.";
+      var ADULT_EMPTY = "No books of your own yet — tap \u201CAdd a book (PDF)\u201D below and it will be stacked here on the shelf, ready to read.";
       function storedPin() { try { return localStorage.getItem(PIN_KEY) || ""; } catch (e) { return ""; } }
       /* Both bookshelves start folded away on the Adult page, so
          the grown-up's own bookshelf and the two "Show … Bookshelf"
@@ -11304,6 +11504,10 @@
            page also takes on the reading child's color. */
         $("profileSwitcher").hidden = adult;
         $("profileManager").hidden = !adult;
+        /* On the parent page each child's badges and stars live
+           inside their own profile card, so the standalone badges
+           card is Kids mode only. */
+        $("progressCard").hidden = adult;
         applyKidTheme();
         renderProfileSwitcher();
         renderProfileManager();
@@ -11319,6 +11523,7 @@
         $("dailyThoughtCard").hidden = !adult;
         renderDailyThought();
         updateShelfToggles();
+        $("shelfAdd").hidden = !adult;
         $("uploadBtn").hidden = !adult;
         $("uploadInfoBtn").hidden = !adult;
         $("uploadNote").hidden = !adult;
