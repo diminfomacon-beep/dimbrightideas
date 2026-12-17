@@ -286,15 +286,20 @@
       .shelf-toggle-btn svg { transition: transform 0.2s ease; flex: none; }
       .shelf-toggle-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
       @media (prefers-reduced-motion: reduce) { .shelf-toggle-btn svg { transition: none; } .shelf-toggle-btn:active { transform: none; } }
-      /* Each series folds behind a banner: its characters, its name
-         and ages, and its tagline. Tapping the banner opens that
-         series' stack and folds any other series shut, so the shelf
-         never grows into one long page of piles. */
+      /* Each series folds behind a banner: its character group in
+         their scene on the left, its name and ages, and its tagline.
+         Tapping the banner opens that series' stack and folds any
+         other series shut, so the shelf never grows into one long
+         page of piles. The scene picture sits flush against the
+         banner's left edge and fills its full height, its left
+         corners rounded to the banner's own curve (20px radius less
+         the 2px border); the character circles show in that same
+         spot until the picture arrives, and stay if it never does. */
       .series-list { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
       .series-banner {
         width: 100%; text-align: left; cursor: pointer;
-        display: flex; align-items: center; gap: 14px;
-        padding: 12px 16px; border-radius: 20px;
+        display: flex; align-items: stretch; gap: 14px;
+        padding: 0; border-radius: 20px; overflow: hidden;
         background: color-mix(in srgb, var(--series-color, var(--accent)) 12%, var(--panel));
         border: 2px solid color-mix(in srgb, var(--series-color, var(--accent)) 45%, var(--line));
         box-shadow: var(--shadow-soft); color: var(--ink);
@@ -302,6 +307,32 @@
       .series-banner:hover { filter: brightness(1.03); }
       .series-banner:active { transform: scale(0.99); }
       @media (prefers-reduced-motion: reduce) { .series-banner:active { transform: none; } }
+      .series-scene {
+        position: relative; flex: 0 0 clamp(170px, 30%, 230px);
+        min-height: 138px; display: grid; place-items: center;
+        border-radius: 18px 0 0 18px; overflow: hidden;
+        background: color-mix(in srgb, var(--series-color, var(--accent)) 22%, var(--panel));
+      }
+      /* A soft copy of the scene behind the picture itself: on a
+         narrow banner the whole group is shown uncropped (below),
+         and this fills the bands above and below it with the
+         scene's own colours instead of a flat tint. */
+      .series-scene::before {
+        content: ""; position: absolute; inset: 0;
+        background-image: var(--scene-img, none);
+        background-size: cover; background-position: center;
+        opacity: 0; transition: opacity 0.3s ease;
+      }
+      .series-scene-img {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: cover; object-position: center;
+        border-radius: 18px 0 0 18px; opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      .series-banner.has-scene .series-scene::before,
+      .series-banner.has-scene .series-scene-img { opacity: 1; }
+      .series-banner.has-scene .series-chars { visibility: hidden; }
+      @media (prefers-reduced-motion: reduce) { .series-scene-img, .series-scene::before { transition: none; } }
       .series-chars { display: inline-flex; align-items: center; flex: none; }
       .series-chars img {
         width: 54px; height: 54px; border-radius: 50%; background: #FFFFFF;
@@ -309,7 +340,7 @@
         object-fit: contain; padding: 2px; box-sizing: border-box; flex: none;
       }
       .series-chars img + img { margin-left: -14px; }
-      .series-banner-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+      .series-banner-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 14px 0; }
       .series-banner-name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
       .series-banner-name strong {
         font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 800;
@@ -317,7 +348,8 @@
       }
       .series-banner-sub { font-weight: 700; color: var(--ink-soft); font-size: 0.94rem; line-height: 1.35; }
       .series-chevron {
-        flex: none; width: 38px; height: 38px; border-radius: 50%;
+        flex: none; align-self: center; margin-right: 16px;
+        width: 38px; height: 38px; border-radius: 50%;
         display: grid; place-items: center;
         background: var(--panel); color: var(--accent-dark);
         border: 2px solid var(--line); box-shadow: var(--shadow-soft);
@@ -342,6 +374,7 @@
         display: flex; align-items: center; gap: 14px;
         padding: 2px 2px 0;
       }
+      .singles-head .series-banner-text { padding: 0; }
       .singles-shelf {
         margin-top: 14px; border-radius: 18px;
         box-shadow: inset 0 14px 30px rgba(95, 58, 30, 0.14), inset 0 -6px 0 rgba(95, 58, 30, 0.10);
@@ -353,7 +386,22 @@
         border: 3px solid #FFFFFF; box-shadow: 0 4px 10px rgba(46, 33, 69, 0.25);
       }
       @media (max-width: 560px) {
-        .series-banner { gap: 10px; padding: 10px 12px; }
+        .series-banner { gap: 10px; }
+        /* The scene keeps the left of the banner on a phone too,
+           wide enough that the group at its edges is not cropped
+           away; the chevron tucks into the banner's bottom-right
+           corner so the words keep the rest of the width. */
+        .series-scene { flex-basis: 44%; min-height: 112px; }
+        /* A phone banner is too narrow to fill with the wide scene
+           without cropping the characters at its edges, so the
+           whole group shows and the blurred scene fills around it. */
+        .series-scene::before { filter: blur(14px) saturate(1.15); transform: scale(1.2); }
+        .series-scene-img { object-fit: contain; }
+        .series-banner { position: relative; }
+        .series-banner-text { padding: 12px 12px 12px 0; }
+        /* Keep the tagline clear of the chevron in the corner. */
+        .series-banner .series-banner-sub { padding-right: 40px; }
+        .singles-head .series-banner-text { padding: 0; }
         .series-block--singles { padding: 12px; border-radius: 20px; }
         .singles-head { gap: 10px; padding: 0 2px; }
         .singles-shelf { margin-top: 12px; }
@@ -362,7 +410,10 @@
         .singles-star { width: 42px; height: 42px; }
         .series-banner-name strong { font-size: 1.05rem; }
         .series-banner-sub { font-size: 0.88rem; }
-        .series-chevron { width: 32px; height: 32px; }
+        .series-chevron {
+          position: absolute; right: 10px; bottom: 10px;
+          width: 32px; height: 32px; margin-right: 0;
+        }
       }
       .shelf-stack { min-width: 0; }
       /* Each series is a flat pile: the books lie on top of each other and
@@ -1963,7 +2014,7 @@
         <div class="series-list">
           <div class="series-block">
             <button class="series-banner" type="button" data-series="bright-minds" aria-expanded="false" aria-controls="seriesPanel-bright-minds" style="--series-color: #7D8C5C">
-              <span class="series-chars" aria-hidden="true"><img data-pic="leo" alt="" /><img data-pic="finn" alt="" /><img data-pic="bramble" alt="" /></span>
+              <span class="series-scene" aria-hidden="true"><span class="series-chars"><img data-pic="leo" alt="" /><img data-pic="finn" alt="" /><img data-pic="bramble" alt="" /></span><img class="series-scene-img" data-scene-src="https://dimbrightideas.com/storybook-reader/series-characters/brightwood-scene.svg" alt="" decoding="async" /></span>
               <span class="series-banner-text">
                 <span class="series-banner-name"><strong>D.I.M. Bright Minds</strong><span class="stack-age">Ages 4&ndash;8</span></span>
                 <span class="series-banner-sub">Feelings adventures in Brightwood &middot; 6 books</span>
@@ -1980,7 +2031,7 @@
           </div>
           <div class="series-block">
             <button class="series-banner" type="button" data-series="little-steps" aria-expanded="false" aria-controls="seriesPanel-little-steps" style="--series-color: #2E8C8C">
-              <span class="series-chars" aria-hidden="true"><img data-pic="mochi" alt="" /><img data-pic="bobo" alt="" /><img data-pic="wren" alt="" /></span>
+              <span class="series-scene" aria-hidden="true"><span class="series-chars"><img data-pic="mochi" alt="" /><img data-pic="bobo" alt="" /><img data-pic="wren" alt="" /></span><img class="series-scene-img" data-scene-src="https://dimbrightideas.com/storybook-reader/series-characters/little-steps-scene.svg" alt="" decoding="async" /></span>
               <span class="series-banner-text">
                 <span class="series-banner-name"><strong>Little Steps Big Skills</strong><span class="stack-age">Ages 4&ndash;8</span></span>
                 <span class="series-banner-sub">Little steps today, big skills tomorrow &middot; 6 books</span>
@@ -1997,7 +2048,7 @@
           </div>
           <div class="series-block">
             <button class="series-banner" type="button" data-series="curious" aria-expanded="false" aria-controls="seriesPanel-curious" style="--series-color: #7B5EA7">
-              <span class="series-chars" aria-hidden="true"><img data-pic="lumi" alt="" /><img data-pic="rex" alt="" /><img data-pic="bolt" alt="" /></span>
+              <span class="series-scene" aria-hidden="true"><span class="series-chars"><img data-pic="lumi" alt="" /><img data-pic="rex" alt="" /><img data-pic="bolt" alt="" /></span><img class="series-scene-img" data-scene-src="https://dimbrightideas.com/storybook-reader/series-characters/curious-scene.svg" alt="" decoding="async" /></span>
               <span class="series-banner-text">
                 <span class="series-banner-name"><strong>Curious Little Minds</strong><span class="stack-age">Ages 4&ndash;8</span></span>
                 <span class="series-banner-sub">Ask, test, and discover! &middot; 6 books</span>
@@ -2014,7 +2065,7 @@
           </div>
           <div class="series-block">
             <button class="series-banner" type="button" data-series="little-hearts" aria-expanded="false" aria-controls="seriesPanel-little-hearts" style="--series-color: #C97B84">
-              <span class="series-chars" aria-hidden="true"><img data-pic="petal" alt="" /><img data-pic="nova" alt="" /><img data-pic="rosie" alt="" /></span>
+              <span class="series-scene" aria-hidden="true"><span class="series-chars"><img data-pic="petal" alt="" /><img data-pic="nova" alt="" /><img data-pic="rosie" alt="" /></span><img class="series-scene-img" data-scene-src="https://dimbrightideas.com/storybook-reader/series-characters/little-hearts-scene.svg" alt="" decoding="async" /></span>
               <span class="series-banner-text">
                 <span class="series-banner-name"><strong>Little Hearts Big Feelings</strong><span class="stack-age">Ages 2&ndash;4</span></span>
                 <span class="series-banner-sub">Gentle first feelings for little ones &middot; 6 books</span>
@@ -2031,7 +2082,7 @@
           </div>
           <div class="series-block">
             <button class="series-banner" type="button" data-series="little-learning-tools" aria-expanded="false" aria-controls="seriesPanel-little-learning-tools" style="--series-color: #C46A2B">
-              <span class="series-chars" aria-hidden="true"><img data-pic="ollie" alt="" /><img data-pic="ember" alt="" /><img data-pic="sage" alt="" /></span>
+              <span class="series-scene" aria-hidden="true"><span class="series-chars"><img data-pic="ollie" alt="" /><img data-pic="ember" alt="" /><img data-pic="sage" alt="" /></span><img class="series-scene-img" data-scene-src="https://dimbrightideas.com/storybook-reader/series-characters/little-learning-tools-scene.svg" alt="" decoding="async" /></span>
               <span class="series-banner-text">
                 <span class="series-banner-name"><strong>Little Learning Tools</strong><span class="stack-age">Ages 2&ndash;4</span></span>
                 <span class="series-banner-sub">Little tools for big growing-up skills &middot; 10 books</span>
@@ -11339,6 +11390,7 @@
         $("adultShelfBlock").hidden = !adult || !adultShelfOpen;
         $("viewAdultShelfBtn").setAttribute("aria-expanded", adultShelfOpen ? "true" : "false");
         $("viewAdultShelfLabel").textContent = adultShelfOpen ? "Hide Adult Bookshelf" : "Show Adult Bookshelf";
+        if (!$("kidsShelfBlock").hidden) loadSeriesScenes();
       }
       function scrollShelfIntoView(block) {
         if (block && block.scrollIntoView) {
@@ -11385,6 +11437,33 @@
           })(banners[i]);
         }
       })();
+      /* Each banner's scene picture lives on the website, not in
+         this file, and is fetched only once the kids' bookshelf is
+         first shown. The character circles hold its place while it
+         loads; the picture fades over them only when it has truly
+         arrived, so a missing or failed picture simply leaves the
+         circles showing. */
+      var seriesScenesRequested = false;
+      function loadSeriesScenes() {
+        if (seriesScenesRequested) return;
+        seriesScenesRequested = true;
+        var imgs = document.querySelectorAll(".series-scene-img[data-scene-src]");
+        for (var i = 0; i < imgs.length; i++) {
+          (function (img) {
+            var probe = new Image();
+            probe.onload = function () {
+              img.src = probe.src;
+              var banner = img.closest ? img.closest(".series-banner") : null;
+              if (banner) {
+                banner.style.setProperty("--scene-img", 'url("' + probe.src + '")');
+                banner.classList.add("has-scene");
+              }
+            };
+            probe.onerror = function () { /* circles stay */ };
+            probe.src = img.getAttribute("data-scene-src");
+          })(imgs[i]);
+        }
+      }
       /* A bright thought for today, on the Adult page under the
          hero. Sixty original thoughts, one picked by the date, so
          it changes on its own every day and is the same for
