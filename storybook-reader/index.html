@@ -2102,7 +2102,7 @@
               <span class="singles-star" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.5L12 17.4l-5.9 3.2 1.3-6.5L2.5 9.5l6.6-.8z"/></svg></span>
               <span class="series-banner-text">
                 <span class="series-banner-name"><strong>Free Stories to Try</strong></span>
-                <span class="series-banner-sub">The sample story and two free storybooks &mdash; always open</span>
+                <span class="series-banner-sub">The sample story and four free storybooks &mdash; always open</span>
               </span>
             </div>
             <div class="shelf singles-shelf">
@@ -3864,12 +3864,13 @@
          copyright page (page 2) is skipped by Read to me, and its
          recorded narration is found in RECORDED_BOOKS below. */
       var SAMPLE_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/sample-little-star.pdf";
-      /* Two standalone storybooks (not part of a series) stand on
-         the same shelf stack as the sample story, free for now.
+      /* Four standalone storybooks stand on the same shelf stack
+         as the sample story, free for now: Gia's Adventures, Cathy
+         and Kerry, and Toni Rogers' two Pippa the Quail books.
          Like the sample, each is a public PDF in the same R2
          bucket with its own builtinId — so it resumes where the
-         reader left off, its copyright page (page 2) is skipped
-         by Read to me, and its recorded narration is found in
+         reader left off, its copyright page is skipped by Read
+         to me (see copyrightSkipPages), and its recorded narration is found in
          RECORDED_BOOKS below. No lock, price or pre-order: they
          open for everyone, in Kids and Adult mode alike. */
       var STANDALONE_FREE_BOOKS = [
@@ -3894,6 +3895,28 @@
           color: "#C2612F",
           light: false,
           pdfUrl: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/cathy-and-kerry.pdf"
+        },
+        {
+          builtinId: "pippa-book-1",
+          title: "Pippa and the Last Sunflower Seed",
+          readerName: "Pippa and the Last Sunflower Seed \u2014 Pippa the Quail, Book 1",
+          hint: "Open \u201CPippa and the Last Sunflower Seed\u201D by Toni Rogers \u2014 Pippa the Quail, Book 1, ages 4\u20137 \u2014 free to read",
+          pages: 24,
+          /* Deep quail chestnut, like Pippa's speckled feathers. */
+          color: "#7C4A21",
+          light: false,
+          pdfUrl: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/pippa-book-1.pdf"
+        },
+        {
+          builtinId: "pippa-book-2",
+          title: "Pippa\u2019s Turn in the Dust",
+          readerName: "Pippa\u2019s Turn in the Dust \u2014 Pippa the Quail, Book 2",
+          hint: "Open \u201CPippa\u2019s Turn in the Dust\u201D by Toni Rogers \u2014 Pippa the Quail, Book 2, ages 4\u20137 \u2014 free to read",
+          pages: 22,
+          /* Warm sandy dust, with dark lettering. */
+          color: "#C9A86A",
+          light: true,
+          pdfUrl: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/pippa-book-2.pdf"
         }
       ];
       function openLibraryBook1(startPage) {
@@ -6354,7 +6377,7 @@
             }
           });
         }
-        /* The sample story and the two free storybooks stand as
+        /* The sample story and the four free storybooks stand as
            their own always-open stack at the foot of the kids'
            shelf, below the folded series banners. */
         var singlesShelf = shelfSingles || shelf;
@@ -6369,11 +6392,11 @@
           hint: "Open the sample story, \u201CThe Little Star Who Collected Wishes\u201D by Dana Lindo",
           open: openSampleBook
         }));
-        /* The two standalone free storybooks stand with the sample,
-           wearing a Free tag where the sample wears Sample. Cathy
-           and Kerry's long title gets a chunkier spine (page count
-           plus an allowance, as with Little Learning Tools) so it
-           stays readable across two lines. */
+        /* The standalone free storybooks stand with the sample,
+           wearing a Free tag where the sample wears Sample. A long
+           title (Cathy and Kerry, Pippa Book 1) gets a chunkier
+           spine (page count plus an allowance, as with Little
+           Learning Tools) so it stays readable across two lines. */
         STANDALONE_FREE_BOOKS.forEach(function (fb) {
           singlesShelf.appendChild(makeShelfItem({
             name: fb.title,
@@ -7366,9 +7389,13 @@
           }
         },
         /* The standalone free storybooks: cover title, then story
-           pages 3 to the last story page. Page 2 is the copyright
-           page in both, so it is never recorded; the back cover
-           past the last recorded page reads in the device voice,
+           pages to the last story page. Gia and Cathy and Kerry
+           carry their copyright page at page 2, so it is never
+           recorded. The Pippa books open with the cover spread
+           split across pages 1-2, so their recorded title sits on
+           page 2 (the front cover) and their copyright pages are
+           never recorded either (see copyrightSkipPages). Pages
+           past the last recorded page read in the device voice,
            exactly as with the sample story. */
         "gias-adventures": {
           url: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/gias-adventures-narration.mp3",
@@ -7388,6 +7415,30 @@
             6: [29.75, 34.43], 7: [34.78, 42.46], 8: [42.81, 47.15], 9: [47.5, 51.98],
             10: [52.33, 55.95], 11: [56.3, 60.88], 12: [61.23, 69.99], 13: [70.34, 78.54],
             14: [78.89, 87.575], 15: [87.925, 96.665], 16: [97.015, 105.18]
+          }
+        },
+        "pippa-book-1": {
+          url: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/pippa-book-1-narration.mp3",
+          lastPage: 23,
+          segments: {
+            2: [0, 5.18], 5: [5.53, 10.15], 6: [10.5, 24.605],
+            7: [24.955, 43.475], 8: [43.825, 57.95], 9: [58.3, 70.351],
+            10: [70.701, 83.462], 11: [83.812, 98.076], 12: [98.426, 115.315],
+            13: [115.665, 135.485], 14: [135.835, 146.967], 15: [147.317, 163.924],
+            16: [164.274, 177.655], 17: [178.005, 195.085], 18: [195.435, 217.397],
+            19: [217.747, 233.396], 23: [233.746, 241.377]
+          }
+        },
+        "pippa-book-2": {
+          url: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/pippa-book-2-narration.mp3",
+          lastPage: 20,
+          segments: {
+            2: [0, 6.24], 4: [6.59, 24.239], 5: [24.589, 43.713],
+            6: [44.063, 58.299], 7: [58.649, 72.242], 8: [72.592, 92.832],
+            9: [93.182, 105.922], 10: [106.272, 126.889], 11: [127.239, 139.494],
+            12: [139.844, 157.075], 13: [157.425, 174.777], 14: [175.127, 192.204],
+            15: [192.554, 212.432], 16: [212.782, 229.832], 17: [230.182, 250.346],
+            20: [250.696, 255.857]
           }
         },
         "brightminds-2": {
@@ -7631,12 +7682,20 @@
          duplicated cover is page 2 and the copyright page is
          page 3 — both are skipped, in the recorded reading (their
          segments start at page 4) and in the device voice alike.
-         Adult books' page 2 is a real title page and uploaded
-         books may have a story page there, so neither skips. */
+         The Pippa books open with the cover spread split across
+         pages 1–2 (back cover, then front cover, where the
+         recorded title sits), so page 1 is skipped and the
+         reading turns straight to the front cover; their title
+         and copyright pages (Book 1: pages 3–4; Book 2: page 3)
+         are skipped too. Adult books' page 2 is a real title page
+         and uploaded books may have a story page there, so
+         neither skips. */
       function copyrightSkipPages(builtinId) {
         if (!builtinId || builtinId.indexOf("adult-") === 0) return [];
         if (builtinId === "brightminds-3" || builtinId === "brightminds-4" ||
             builtinId === "brightminds-5") return [2, 3];
+        if (builtinId === "pippa-book-1") return [1, 3, 4];
+        if (builtinId === "pippa-book-2") return [1, 3];
         return [2];
       }
       function recordedConfigFor(rec) {
