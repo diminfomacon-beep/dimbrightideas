@@ -4564,6 +4564,7 @@
          button opens the same page with no book attached, through
          openSubscribePage below. */
       function openBuyPage() {
+        syncSubscribeOptions();
         $("lockedPanel").hidden = false;
         libraryView.hidden = true;
         readerView.hidden = true;
@@ -4936,19 +4937,36 @@
         if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request" || code === "auth/user-cancelled") return "sign-in was cancelled.";
         return (e && e.message) || code || "something went wrong.";
       }
-      /* The Subscribe button in the sign-in bar shows only for a
-         signed-in reader with no active subscription: a subscription
-         id stored on this device that has not been marked lapsed.
-         Tapping it opens the buy page (openSubscribePage). */
-      function hasActiveSubscription() {
+      /* Full access = no Subscribe offer: a paid subscription id
+         not marked lapsed (expired token still counts, it
+         refreshes on open), or an unexpired code/subscription
+         token — code readers hold no subscription id. */
+      function hasFullAccess() {
         try {
-          if (localStorage.getItem("dim_sub_lapsed") === "1") return false;
-          return !!localStorage.getItem("dim_subscription_id");
+          if (localStorage.getItem("dim_sub_lapsed") !== "1" &&
+              localStorage.getItem("dim_subscription_id")) return true;
+          var t = bothGateToken();
+          if (!t || bothGateTokenExpired()) return false;
+          var kinds = [];
+          if (gateToken() === t) kinds.push(lsGet("dim_gate_kind"));
+          if (gateTokenLH() === t) kinds.push(lsGet("dim_gate_kind_lh"));
+          return kinds.indexOf("code") !== -1 ||
+                 kinds.indexOf("subscription") !== -1;
         } catch (e) { return false; }
+      }
+      /* Buy page Monthly/Yearly follow the same rule; book/series
+         buying, code box and pre-orders stay either way. */
+      function syncSubscribeOptions() {
+        var hide = hasFullAccess();
+        var btns = document.querySelectorAll('[data-buy="subscribe"]');
+        for (var i = 0; i < btns.length; i++) {
+          if (btns[i].parentElement) btns[i].parentElement.hidden = hide;
+        }
       }
       function updateSubscribeBtn() {
         var btn = $("subscribeBtn");
-        if (btn) btn.hidden = !(authUser && !hasActiveSubscription());
+        if (btn) btn.hidden = !(authUser && !hasFullAccess());
+        syncSubscribeOptions();
         /* Access changes pass through here; keep the Adult shelf
            line matching what the reader can open. */
         renderAdultShelf();
