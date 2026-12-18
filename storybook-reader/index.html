@@ -164,8 +164,8 @@
       @media (prefers-reduced-motion: reduce) { .hero-star { animation: none; } }
       @media (max-width: 560px) { .hero-char { height: 48%; } }
       @media (max-width: 430px) { .hero-char { display: none; } }
-      /* "Pick a book to read" sits right above the shelves; the first
-         shelf heading row tucks up close beneath it. */
+      /* "Pick a book to read" heads the shelves in Kids mode and
+         your own bookshelf in Adult mode (see the order rules). */
       .pick-heading { margin-bottom: 2px; }
       .shelves .shelf-head-row { margin-top: 14px; }
       /* The how-it-works words live in a tip on the Add a book button:
@@ -239,19 +239,25 @@
       /* The library page carries three shelf blocks: the kids'
          bookshelf (the five children's series, each folded behind
          its own banner, plus the always-open free stories), your
-         own bookshelf (uploads), and the Adult bookshelf. In Adult
-         mode your bookshelf leads and the Adult and Kids bookshelves
-         fold away behind their "Show … Bookshelf" bars; in Kids mode
-         the kids' bookshelf leads and is always open. */
+         own bookshelf (uploads), the Adult bookshelf, and the folded
+         Kid Profiles card. In Adult mode the Adult and Kids
+         bookshelves fold away behind their "Show … Bookshelf" bars;
+         in Kids mode the kids' bookshelf leads and is always open. */
       .shelves { display: flex; flex-direction: column; }
-      /* Adult mode order: your own bookshelf first, then the
-         "Show Adult Bookshelf" bar and the Adult bookshelf, then
-         the "Show Kids Bookshelf" bar and the kids' bookshelf.
-         With both shelves folded, the two bars sit together. */
-      .shelves.is-adult .shelf-block--own { order: -4; }
-      .shelves.is-adult .shelf-toggle-bar--adult { order: -3; }
-      .shelves.is-adult .shelf-block--adult { order: -2; }
-      .shelves.is-adult .shelf-toggle-bar--kids { order: -1; }
+      /* Adult page order, after the sign-in card and the sample
+         spine above this wrap: the "Show Adult Bookshelf" bar and
+         the Adult bookshelf, then Kid Profiles (folded), then the
+         "Show Kids Bookshelf" bar and the kids' bookshelf, then
+         "Pick a book to read" over your own bookshelf. Kids mode
+         keeps DOM order: the heading, then the kids' bookshelf
+         open, then your bookshelf. */
+      .shelves.is-adult .shelf-toggle-bar--adult { order: 1; }
+      .shelves.is-adult .shelf-block--adult { order: 2; }
+      .shelves.is-adult #profileManager { order: 3; }
+      .shelves.is-adult .shelf-toggle-bar--kids { order: 4; }
+      .shelves.is-adult .shelf-block--kids { order: 5; }
+      .shelves.is-adult .pick-heading { order: 6; }
+      .shelves.is-adult .shelf-block--own { order: 7; }
       /* An opened series (and the free-stories stack) shows its pile
          on its own shelf, centred at a comfortable reading width. */
       .shelf-stacks--series, .shelf-stacks--singles {
@@ -1429,6 +1435,87 @@
         .daily-thought { padding: 14px 16px; gap: 12px; }
         .daily-thought-star { width: 38px; height: 38px; }
       }
+      /* The adult sample sits out front on the Adult page — just its
+         spine showing, title down the spine — so a grown-up can try
+         it without opening the folded Adult bookshelf. Adult mode
+         only (see applyMode); the same book also stands inside the
+         Adult bookshelf. Tapping anywhere on the card opens it. */
+      .adult-sample-teaser {
+        width: 100%; margin: 16px 2px 0; padding: 16px 20px;
+        display: flex; align-items: center; gap: 20px; text-align: left;
+        border-radius: 22px; border: 3px solid var(--accent-pink);
+        background: linear-gradient(120deg, var(--accent-soft) 0%, var(--panel) 58%, color-mix(in srgb, var(--accent-pink) 12%, var(--panel)) 100%);
+        color: var(--ink); box-shadow: var(--shadow-soft); cursor: pointer;
+      }
+      .adult-sample-teaser:hover { filter: brightness(1.03); }
+      .adult-sample-teaser:active { transform: scale(0.99); }
+      .sample-spine-wrap { flex: none; display: flex; flex-direction: column; align-items: center; }
+      .sample-spine {
+        position: relative; width: 58px; height: 198px;
+        display: grid; place-items: center;
+        border: 1px solid rgba(50, 32, 16, 0.45); border-radius: 5px 8px 8px 5px;
+        background: linear-gradient(90deg, #5B21B6 0%, #7C3AED 34%, #DB2777 100%);
+        box-shadow: inset 5px 0 8px rgba(255, 255, 255, 0.28), inset -6px 0 10px rgba(0, 0, 0, 0.32), 4px 6px 12px rgba(60, 40, 20, 0.35);
+        transform: rotate(-2deg); transform-origin: 50% 100%;
+        transition: transform 0.25s ease;
+      }
+      /* Gold rules near the top and foot of the spine, like a real
+         book's binding bands. */
+      .sample-spine::before, .sample-spine::after {
+        content: ""; position: absolute; left: 7px; right: 7px; height: 3px;
+        border-top: 2px solid #FFD968; border-bottom: 2px solid #FFD968;
+        pointer-events: none;
+      }
+      .sample-spine::before { top: 10px; }
+      .sample-spine::after { bottom: 10px; }
+      .adult-sample-teaser:hover .sample-spine,
+      .adult-sample-teaser:focus-visible .sample-spine { transform: rotate(0deg) translateY(-5px); }
+      @media (prefers-reduced-motion: reduce) {
+        .sample-spine { transition: none; }
+        .adult-sample-teaser:active { transform: none; }
+        .adult-sample-teaser:hover .sample-spine,
+        .adult-sample-teaser:focus-visible .sample-spine { transform: rotate(-2deg); }
+      }
+      .sample-spine-title {
+        writing-mode: vertical-rl; white-space: nowrap;
+        max-height: calc(100% - 36px); overflow: hidden;
+        font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 800;
+        font-size: 0.82rem; letter-spacing: 0.02em; line-height: 1;
+        color: #FFF7E0; text-shadow: 0 1px 2px rgba(40, 24, 8, 0.55);
+      }
+      .sample-spine-plank {
+        width: 92px; height: 10px; margin-top: 2px;
+        border-radius: 3px 3px 6px 6px;
+        background: linear-gradient(180deg, var(--wood-light) 0, var(--wood) 4px, var(--wood-dark) 10px);
+        box-shadow: 0 4px 8px rgba(60, 40, 20, 0.28);
+      }
+      .sample-teaser-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+      .sample-teaser-tag {
+        display: inline-flex; align-items: center; min-height: 28px;
+        padding: 3px 14px; border-radius: 999px;
+        font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 800;
+        font-size: 0.86rem; letter-spacing: 0.08em; text-transform: uppercase;
+        color: #3B1D6B; background: linear-gradient(180deg, #FFD968, #F5B82E);
+        border: 2px solid #FFF7E0; box-shadow: 0 3px 8px rgba(60, 40, 20, 0.28);
+      }
+      .sample-teaser-prompt {
+        font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 800;
+        font-size: clamp(1.35rem, 4vw, 1.8rem); line-height: 1.15; color: var(--ink);
+      }
+      .sample-teaser-sub { font-weight: 800; color: var(--accent-dark); font-size: 1rem; }
+      .sample-teaser-arrow {
+        flex: none; width: 44px; height: 44px; border-radius: 50%;
+        display: grid; place-items: center; color: #FFFFFF;
+        background: linear-gradient(135deg, #7C3AED 0%, #DB2777 130%);
+        box-shadow: 0 6px 14px rgba(124, 58, 237, 0.35);
+      }
+      @media (max-width: 560px) {
+        .adult-sample-teaser { padding: 14px 16px; gap: 14px; }
+        .sample-spine { width: 52px; height: 190px; }
+        .sample-spine-title { font-size: 0.78rem; }
+        .sample-spine-plank { width: 80px; }
+        .sample-teaser-arrow { width: 38px; height: 38px; }
+      }
       .btn-signin {
         min-height: 56px; padding: 10px 24px 10px 12px; font-size: 1.05rem; color: #FFFFFF;
         background: linear-gradient(135deg, var(--accent) 0%, var(--accent-pink) 125%);
@@ -1649,6 +1736,26 @@
          color, so the color is never spelled out), and a small
          "Add Kid's Profile" button that opens the form card. */
       .profile-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+      /* The whole Kid Profiles section folds away behind its
+         Show/Hide toggle, collapsed by default, so several profiles
+         don't fill the Adult page. */
+      .profile-manager-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; }
+      .section-card .profile-manager-head h2 { margin: 0; }
+      .profile-manager-toggle {
+        min-height: 48px; padding: 10px 20px; border-radius: 999px;
+        border: 2px solid transparent; cursor: pointer;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-pink) 130%);
+        color: #fff; font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 800; font-size: 1rem;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        box-shadow: 0 8px 20px rgba(124, 58, 237, 0.32);
+      }
+      .profile-manager-toggle:hover { filter: brightness(1.08); }
+      .profile-manager-toggle:active { transform: scale(0.98); }
+      @media (prefers-color-scheme: dark) { .profile-manager-toggle { background: var(--accent); color: #1D1733; } }
+      .profile-manager-toggle svg { transition: transform 0.2s ease; flex: none; }
+      .profile-manager-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) { .profile-manager-toggle svg { transition: none; } .profile-manager-toggle:active { transform: none; } }
+      .profile-manager-body { margin-top: 14px; }
       .profile-row {
         background: color-mix(in srgb, var(--pc, var(--accent)) 10%, var(--panel));
         border: 2px solid color-mix(in srgb, var(--pc, var(--accent)) 45%, var(--line));
@@ -1977,30 +2084,18 @@
           <button id="subscribeBtn" class="btn btn-primary btn-small" type="button" hidden>Subscribe</button>
         </div>
         <p id="accountMsg" class="account-msg" role="status"></p>
-        <div class="section-card" id="profileManager" aria-labelledby="profileManagerTitle" hidden>
-          <h2 id="profileManagerTitle">Kid Profiles</h2>
-          <div class="profile-list" id="profileList"></div>
-          <p class="dialog-msg" id="profileMsg" role="status"></p>
-          <button class="btn btn-primary btn-small profile-add-toggle" id="profileAddToggle" type="button" aria-expanded="false" aria-controls="profileForm">Add Kid&rsquo;s Profile</button>
-          <form class="profile-form" id="profileForm" hidden>
-            <h3 id="profileFormTitle">Add Kid&rsquo;s Profile</h3>
-            <p class="profile-cap-note" id="profileCapNote" hidden>You have 6 profiles &mdash; that&rsquo;s the most one family account can hold. Remove one to add another.</p>
-            <div class="form-field">
-              <label for="profileName">Child&rsquo;s name</label>
-              <input id="profileName" type="text" maxlength="24" autocomplete="off" placeholder="e.g. Maya" />
-            </div>
-            <p class="profile-pick-label">Reading buddy <span>Shown as their picture, and floats along in their books</span></p>
-            <div class="profile-buddy-row" id="profileBuddyRow" role="group" aria-label="Choose a reading buddy"></div>
-            <p class="profile-pick-label">Profile color <span>The Kids page wears this color while they read</span></p>
-            <div class="profile-color-row" style="margin-top:0">
-              <span id="profileColorRow" role="group" aria-label="Choose a profile color" style="display:contents"></span>
-            </div>
-            <div class="dialog-actions">
-              <button class="btn btn-primary" id="profileSaveBtn" type="submit">Add Profile</button>
-              <button class="btn btn-ghost" id="profileCancelBtn" type="button">Cancel</button>
-            </div>
-          </form>
-        </div>
+        <button type="button" class="adult-sample-teaser" id="adultSampleTeaser" data-adult-open="woman-rediscovered" aria-label="Open A Woman Rediscovered — free sample, read and listen" hidden>
+          <span class="sample-spine-wrap" aria-hidden="true">
+            <span class="sample-spine"><span class="sample-spine-title">A Woman Rediscovered</span></span>
+            <span class="sample-spine-plank"></span>
+          </span>
+          <span class="sample-teaser-text">
+            <span class="sample-teaser-tag">Sample</span>
+            <span class="sample-teaser-prompt">Try it out!</span>
+            <span class="sample-teaser-sub">Read &amp; listen free &mdash; tap to open</span>
+          </span>
+          <span class="sample-teaser-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span>
+        </button>
         <div class="profile-switcher" id="profileSwitcher" hidden>
           <h2 id="profileSwitcherTitle">Who&rsquo;s reading today?</h2>
           <p class="profile-now" id="profileNowLine"></p>
@@ -2017,8 +2112,8 @@
           <figure class="char-fig"><span class="char-card"><img data-pic="wren" alt="" /></span><figcaption><strong>Wren</strong><span>Creative &amp; imaginative</span></figcaption></figure>
           <figure class="char-fig"><span class="char-card"><img data-pic="bramble" alt="" /></span><figcaption><strong>Bramble</strong><span>Thoughtful &amp; brave</span></figcaption></figure>
         </div>
-        <h2 class="shelf-heading pick-heading">Pick a book to read</h2>
         <div class="shelves" id="shelvesWrap">
+        <h2 class="shelf-heading pick-heading">Pick a book to read</h2>
         <div class="shelf-block shelf-block--kids" id="kidsShelfBlock" hidden>
         <div class="shelf-head-row">
           <h2 class="shelf-heading">Kids&rsquo; bookshelf <span>Each series is its own stack &mdash; tap a series to open it</span></h2>
@@ -2235,6 +2330,38 @@
             <span id="viewAdultShelfLabel">Show Adult Bookshelf</span>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
+        </div>
+        <div class="section-card" id="profileManager" aria-labelledby="profileManagerTitle" hidden>
+          <div class="profile-manager-head">
+            <h2 id="profileManagerTitle">Kid Profiles</h2>
+            <button id="profileManagerToggle" class="profile-manager-toggle" type="button" aria-expanded="false" aria-controls="profileManagerBody">
+              <span id="profileManagerToggleLabel">Show Kid Profiles</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="profile-manager-body" id="profileManagerBody" hidden>
+          <div class="profile-list" id="profileList"></div>
+          <p class="dialog-msg" id="profileMsg" role="status"></p>
+          <button class="btn btn-primary btn-small profile-add-toggle" id="profileAddToggle" type="button" aria-expanded="false" aria-controls="profileForm">Add Kid&rsquo;s Profile</button>
+          <form class="profile-form" id="profileForm" hidden>
+            <h3 id="profileFormTitle">Add Kid&rsquo;s Profile</h3>
+            <p class="profile-cap-note" id="profileCapNote" hidden>You have 6 profiles &mdash; that&rsquo;s the most one family account can hold. Remove one to add another.</p>
+            <div class="form-field">
+              <label for="profileName">Child&rsquo;s name</label>
+              <input id="profileName" type="text" maxlength="24" autocomplete="off" placeholder="e.g. Maya" />
+            </div>
+            <p class="profile-pick-label">Reading buddy <span>Shown as their picture, and floats along in their books</span></p>
+            <div class="profile-buddy-row" id="profileBuddyRow" role="group" aria-label="Choose a reading buddy"></div>
+            <p class="profile-pick-label">Profile color <span>The Kids page wears this color while they read</span></p>
+            <div class="profile-color-row" style="margin-top:0">
+              <span id="profileColorRow" role="group" aria-label="Choose a profile color" style="display:contents"></span>
+            </div>
+            <div class="dialog-actions">
+              <button class="btn btn-primary" id="profileSaveBtn" type="submit">Add Profile</button>
+              <button class="btn btn-ghost" id="profileCancelBtn" type="button">Cancel</button>
+            </div>
+          </form>
+          </div>
         </div>
         <div class="shelf-toggle-bar shelf-toggle-bar--kids" id="viewKidsBar" hidden>
           <button id="viewKidsShelfBtn" class="shelf-toggle-btn" type="button" aria-expanded="false" aria-controls="kidsShelfBlock">
@@ -3656,6 +3783,17 @@
         renderProfileFormPickers();
       }
       resetProfileForm();
+      /* Kid Profiles starts folded away on the Adult page; the
+         Show/Hide toggle reveals the profile cards and everything
+         inside (add, edit, remove, badges, device lock) as before.
+         Session-only, like the bookshelf folds. */
+      var profileManagerOpen = false;
+      $("profileManagerToggle").addEventListener("click", function () {
+        profileManagerOpen = !profileManagerOpen;
+        $("profileManagerBody").hidden = !profileManagerOpen;
+        $("profileManagerToggle").setAttribute("aria-expanded", profileManagerOpen ? "true" : "false");
+        $("profileManagerToggleLabel").textContent = profileManagerOpen ? "Hide Kid Profiles" : "Show Kid Profiles";
+      });
       $("profileAddToggle").addEventListener("click", function () {
         resetProfileForm();
         setProfileMsg("");
@@ -4334,8 +4472,9 @@
           state.textContent = book.freeSample ? "Read & listen free"
             : owned ? "Yours \u2014 tap to read the whole book" : "Read the free preview";
           state.classList.toggle("is-owned", owned && !book.freeSample);
-          var btn = document.querySelector('[data-adult-open="' + book.slug + '"]');
-          if (btn) {
+          /* The sample also stands out front as a spine on the Adult
+             page, so a book can have more than one open button. */
+          document.querySelectorAll('[data-adult-open="' + book.slug + '"]').forEach(function (btn) {
             btn.setAttribute("aria-label", book.freeSample
               ? "Open " + book.title + " \u2014 free sample, read and listen"
               : owned
@@ -4347,7 +4486,7 @@
               : owned
               ? "Full book unlocked \u00B7 Tap to read"
               : "Free preview \u00B7 Included with a subscription \u00B7 $4.99 to read";
-          }
+          });
         });
       }
       document.querySelectorAll("[data-adult-open]").forEach(function (btn) {
@@ -11891,6 +12030,12 @@
         $("viewKidsBar").hidden = !adult;
         $("viewAdultBar").hidden = !adult;
         $("dailyThoughtCard").hidden = !adult;
+        /* The sample spine out front is Adult mode only, like the
+           Adult bookshelf it also stands in — never in Kids mode.
+           Clear the status line too, so an adult book's name from
+           an "Opening…" message never carries into Kids mode. */
+        $("adultSampleTeaser").hidden = !adult;
+        if (!adult) setLibMsg("");
         renderDailyThought();
         updateShelfToggles();
         $("shelfAdd").hidden = !adult;
