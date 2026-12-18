@@ -4048,13 +4048,36 @@
           pdfUrl: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/pippa-book-2.pdf"
         }
       ];
+      /* Download a book PDF with live progress so the shelf message
+         shows "Opening … 42%" instead of sitting silent for seconds.
+         Falls back to a plain arrayBuffer when streaming or the
+         Content-Length header is unavailable. */
+      function fetchWithProgress(r) {
+        var total = Number(r.headers.get("Content-Length")) || 0;
+        if (!r.body || !r.body.getReader || !total) return r.arrayBuffer();
+        var reader = r.body.getReader(), chunks = [], got = 0, lastPct = -1;
+        function pump() {
+          return reader.read().then(function (res) {
+            if (res.done) {
+              var buf = new Uint8Array(got), off = 0;
+              chunks.forEach(function (c) { buf.set(c, off); off += c.length; });
+              return buf.buffer;
+            }
+            chunks.push(res.value); got += res.value.length;
+            var pct = Math.min(99, Math.round(got / total * 100));
+            if (pct !== lastPct) { lastPct = pct; setLibMsg("Opening your book\u2026 " + pct + "%"); }
+            return pump();
+          });
+        }
+        return pump();
+      }
       function openLibraryBook1(startPage) {
         var lb = LIBRARY_BOOKS[0];
         if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
         setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
         fetch(BOOK1_PDF_URL).then(function (r) {
           if (!r.ok) throw new Error("fetch");
-          return r.arrayBuffer();
+          return fetchWithProgress(r);
         }).then(function (buf) {
           return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
         }).then(function (pdf) {
@@ -4085,7 +4108,7 @@
         setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
         fetch(LH_BOOK1_PDF_URL).then(function (r) {
           if (!r.ok) throw new Error("fetch");
-          return r.arrayBuffer();
+          return fetchWithProgress(r);
         }).then(function (buf) {
           return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
         }).then(function (pdf) {
@@ -4115,7 +4138,7 @@
         setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
         fetch(LLT_BOOK1_PDF_URL).then(function (r) {
           if (!r.ok) throw new Error("fetch");
-          return r.arrayBuffer();
+          return fetchWithProgress(r);
         }).then(function (buf) {
           return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
         }).then(function (pdf) {
@@ -4144,7 +4167,7 @@
         setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
         fetch(LS_BOOK1_PDF_URL).then(function (r) {
           if (!r.ok) throw new Error("fetch");
-          return r.arrayBuffer();
+          return fetchWithProgress(r);
         }).then(function (buf) {
           return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
         }).then(function (pdf) {
@@ -4173,7 +4196,7 @@
         setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
         fetch(CLM_BOOK1_PDF_URL).then(function (r) {
           if (!r.ok) throw new Error("fetch");
-          return r.arrayBuffer();
+          return fetchWithProgress(r);
         }).then(function (buf) {
           return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
         }).then(function (pdf) {
@@ -4270,7 +4293,7 @@
         setLibMsg("Opening \u201C" + book.title + "\u201D\u2026");
         fetch(book.previewUrl).then(function (r) {
           if (!r.ok) throw new Error("fetch");
-          return r.arrayBuffer();
+          return fetchWithProgress(r);
         }).then(function (buf) {
           return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
         }).then(function (pdf) {
@@ -5469,7 +5492,7 @@
             if (r.status === 401) { var e = gateErr(MSG_SIGNIN); e.status = 401; throw e; }
             if (r.status === 502) throw gateErr(MSG_PAYPAL);
             if (!r.ok) throw gateErr("That book could not be opened just now. Please try again in a minute.");
-            return r.arrayBuffer();
+            return fetchWithProgress(r);
           });
         }
         return attempt().catch(function (err) {
@@ -5550,7 +5573,7 @@
             if (r.status === 401) { var e = gateErr(MSG_SIGNIN); e.status = 401; throw e; }
             if (r.status === 502) throw gateErr(MSG_PAYPAL);
             if (!r.ok) throw gateErr("That book could not be opened just now. Please try again in a minute.");
-            return r.arrayBuffer();
+            return fetchWithProgress(r);
           });
         }
         return attempt().catch(function (err) {
@@ -5608,7 +5631,7 @@
             if (r.status === 401) { var e = gateErr(MSG_SIGNIN); e.status = 401; throw e; }
             if (r.status === 502) throw gateErr(MSG_PAYPAL);
             if (!r.ok) throw gateErr("That book could not be opened just now. Please try again in a minute.");
-            return r.arrayBuffer();
+            return fetchWithProgress(r);
           });
         }
         function trySubscription(err) {
@@ -5678,7 +5701,7 @@
             if (r.status === 401) { var e = gateErr(MSG_SIGNIN); e.status = 401; throw e; }
             if (r.status === 502) throw gateErr(MSG_PAYPAL);
             if (!r.ok) throw gateErr("That book could not be opened just now. Please try again in a minute.");
-            return r.arrayBuffer();
+            return fetchWithProgress(r);
           });
         }
         function trySubscription(err) {
@@ -5745,7 +5768,7 @@
             if (r.status === 401) { var e = gateErr(MSG_SIGNIN); e.status = 401; throw e; }
             if (r.status === 502) throw gateErr(MSG_PAYPAL);
             if (!r.ok) throw gateErr("That book could not be opened just now. Please try again in a minute.");
-            return r.arrayBuffer();
+            return fetchWithProgress(r);
           });
         }
         function trySubscription(err) {
@@ -5837,7 +5860,7 @@
             }
             if (r.status === 502) throw gateErr(MSG_PAYPAL);
             if (!r.ok) throw gateErr("That book could not be opened just now. Please try again in a minute.");
-            return r.arrayBuffer();
+            return fetchWithProgress(r);
           });
         }
         function subscriptionAttempt() {
@@ -8526,7 +8549,7 @@
         setLibMsg("Opening the sample story…");
         fetch(SAMPLE_PDF_URL).then(function (r) {
           if (!r.ok) throw new Error("fetch");
-          return r.arrayBuffer();
+          return fetchWithProgress(r);
         }).then(function (buf) {
           return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
         }).then(function (pdf) {
@@ -8553,7 +8576,7 @@
         setLibMsg("Opening \u201C" + fb.title + "\u201D\u2026");
         fetch(fb.pdfUrl).then(function (r) {
           if (!r.ok) throw new Error("fetch");
-          return r.arrayBuffer();
+          return fetchWithProgress(r);
         }).then(function (buf) {
           return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
         }).then(function (pdf) {
