@@ -83,6 +83,13 @@
 .lb-next { right:10px; }
 .lb-cap { position:absolute; bottom:56px; left:50%; transform:translateX(-50%); color:#fff; font-size:15px; text-align:center; max-width:92vw; text-shadow:0 1px 4px rgba(0,0,0,.7); }
 .lb-count { position:absolute; bottom:16px; left:50%; transform:translateX(-50%); color:#fff; font-size:14px; background:rgba(0,0,0,.5); padding:6px 14px; border-radius:999px; }
+/* On-card photo arrows: scroll a product's photos in place, no zoom needed. */
+.prod-photo-wrap { position:relative; margin-bottom:10px; }
+.prod-photo-wrap .prod-img { margin-bottom:0; }
+.card-arrow { position:absolute; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%; border:0; background:rgba(25,25,112,.72); color:#fff; font-size:26px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:2; -webkit-tap-highlight-color:transparent; }
+.card-arrow:active { background:rgba(25,25,112,.95); }
+.card-prev { left:6px; } .card-next { right:6px; }
+.card-photo-count { position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,.55); color:#fff; font-size:12px; padding:3px 9px; border-radius:999px; z-index:2; pointer-events:none; }
 /* Floating cart button: Dimmi in a solid teal circle, stays on screen while scrolling. */
 .floating-cart { position:fixed; right:16px; bottom:16px; z-index:100; width:76px; height:76px; border-radius:50%; background:#0e4d42; box-shadow:0 4px 14px rgba(0,0,0,.30); display:flex; align-items:center; justify-content:center; text-decoration:none; }
 .floating-cart img { width:64px; height:64px; border-radius:50%; object-fit:cover; display:block; }
@@ -623,6 +630,68 @@ function toggleSiteNav(btn){var nav=btn.closest('.site-nav');if(!nav)return;var 
         }
       });
     });
+  }
+
+  // ---- On-card arrows: scroll photos in place without opening the lightbox ----
+  function cardAllOptions(card) {
+    var url = '', slot = card.querySelector('.btn-slot');
+    if (slot) { var fr = slot.querySelector('iframe'); url = fr ? (fr.getAttribute('src') || '') : (slot.getAttribute('data-url') || ''); }
+    var m = url.match(/[?&]vars=([^&]*)/); if (!m || !m[1]) return [];
+    var raw = ''; try { raw = decodeURIComponent(m[1]); } catch (e) { raw = m[1]; }
+    var names = [];
+    raw.split('|||').forEach(function (g) {
+      var ci = g.indexOf(':'); var opts = ci !== -1 ? g.slice(ci + 1) : g;
+      opts.split(',').forEach(function (it) {
+        var s = it.trim(), pi = s.indexOf('|');
+        var n = (pi !== -1 ? s.slice(0, pi) : s).trim();
+        if (n && names.indexOf(n) === -1) names.push(n);
+      });
+    });
+    return names;
+  }
+  function initCardArrows(card) {
+    if (!card || card.getAttribute('data-arrows')) return;
+    var img = card.querySelector('.prod-img'), h3 = card.querySelector('h3');
+    if (!img || !h3 || typeof PHOTO === 'undefined') return;
+    var display = h3.textContent.trim();
+    var photos = [img.getAttribute('src') || img.src];
+    cardAllOptions(card).forEach(function (name) {
+      var f = PHOTO[display + ' - ' + name];
+      if (f) { var u = 'https://dimbrightideas.com/photos/' + encodeURIComponent(f); if (photos.indexOf(u) === -1) photos.push(u); }
+    });
+    card.setAttribute('data-arrows', '1');
+    if (photos.length < 2) return;
+    var wrap = document.createElement('div'); wrap.className = 'prod-photo-wrap';
+    img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
+    var idx = 0;
+    var count = document.createElement('span'); count.className = 'card-photo-count';
+    function show(i) {
+      idx = (i + photos.length) % photos.length;
+      img.src = photos[idx]; img.style.display = '';
+      count.textContent = (idx + 1) + ' / ' + photos.length;
+    }
+    [['card-prev', '\u2039', 'Previous photo', -1], ['card-next', '\u203a', 'Next photo', 1]].forEach(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'card-arrow ' + a[0]; b.innerHTML = a[1];
+      b.setAttribute('aria-label', a[2] + ' for ' + display);
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); show(idx + a[3]); });
+      wrap.appendChild(b);
+    });
+    wrap.appendChild(count); show(0);
+    var sx = null;
+    wrap.addEventListener('touchstart', function (e) { sx = e.changedTouches[0].clientX; }, { passive: true });
+    wrap.addEventListener('touchend', function (e) {
+      if (sx === null) return;
+      var dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 45) show(idx + (dx < 0 ? 1 : -1));
+      sx = null;
+    }, { passive: true });
+  }
+  function initAllCardArrows() { document.querySelectorAll('.card').forEach(initCardArrows); }
+  initAllCardArrows();
+  var catalogEl = document.getElementById('catalog');
+  if (catalogEl && window.MutationObserver) {
+    new MutationObserver(function () { initAllCardArrows(); }).observe(catalogEl, { childList: true, subtree: true });
   }
   document.addEventListener('click', function (e) {
     var t = e.target;
