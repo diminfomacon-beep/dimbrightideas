@@ -2596,6 +2596,15 @@
           <label class="voice-wrap">Voice
             <select id="voiceSel" aria-label="Reading voice"></select>
           </label>
+          <label class="voice-wrap">Speed
+            <select id="speedSel" aria-label="Narration speed">
+              <option value="0.75">0.75&times;</option>
+              <option value="1" selected>1&times;</option>
+              <option value="1.25">1.25&times;</option>
+              <option value="1.5">1.5&times;</option>
+              <option value="2">2&times;</option>
+            </select>
+          </label>
           <span class="spacer"></span>
           <button id="keepBtn" class="btn btn-ghost" type="button" aria-pressed="false">Keep reading the whole book</button>
           <button id="wordsBtn" class="btn btn-ghost" type="button" aria-expanded="false">
@@ -7093,6 +7102,12 @@
       var synth = window.speechSynthesis || null;
       var speakToken = 0, narrationPaused = false, narrationActive = false, keepReading = false;
       var VOICE_KEY = "storybook-voice-v1";
+      var SPEED_KEY = "storybook-speed-v1";
+      var narrationSpeed = 1;
+      try {
+        var savedSpeed = parseFloat(localStorage.getItem(SPEED_KEY));
+        if ([0.75, 1, 1.25, 1.5, 2].indexOf(savedSpeed) !== -1) narrationSpeed = savedSpeed;
+      } catch (e) {}
       
       var manualVoiceURI = "";
       try { manualVoiceURI = localStorage.getItem(VOICE_KEY) || ""; } catch (e) {}
@@ -7668,7 +7683,7 @@
         if (!recordedAudio) {
           var audio = new Audio();
           audio.preload = "metadata";
-          audio.playbackRate = 1;
+          audio.playbackRate = narrationSpeed;
           audio.addEventListener("error", function () {
             if (recordedActive) recordedFallback(speakToken);
             else recordedFailed = true;
@@ -7790,7 +7805,7 @@
       }
       function playRecordedAudio(token) {
         var audio = ensureRecordedAudio(recordedCfg);
-        audio.playbackRate = 1;
+        audio.playbackRate = narrationSpeed;
         var promise = audio.play();
         if (promise && promise.catch) {
           promise.catch(function (err) {
@@ -8021,7 +8036,7 @@
         var utter = new SpeechSynthesisUtterance(parts.join("\n"));
         var voice = chosenVoice();
         if (voice) { utter.voice = voice; utter.lang = voice.lang; }
-        utter.rate = bedtimeOn ? 0.78 : 0.96;
+        utter.rate = (bedtimeOn ? 0.78 : 0.96) * narrationSpeed;
         utter.onend = function () {
           if (token !== speakToken) return;
           narrationActive = false; narrationPaused = false;
@@ -8549,6 +8564,17 @@
         /* The picker governs the device voice only, so changing it
            during the recorded reading leaves the recording playing. */
         if (narrationActive && !recordedActive) { stopNarration(); speakCurrent(true); }
+      });
+      $("speedSel").value = String(narrationSpeed);
+      $("speedSel").addEventListener("change", function (e) {
+        narrationSpeed = parseFloat(e.target.value) || 1;
+        try { localStorage.setItem(SPEED_KEY, String(narrationSpeed)); } catch (err) {}
+        /* Recorded narration changes speed live; page turns follow
+           the audio position, so they speed up or slow down too. */
+        if (recordedAudio) recordedAudio.playbackRate = narrationSpeed;
+        /* A device-voice utterance cannot change rate mid-sentence,
+           so restart the showing pages at the new speed. */
+        if (narrationActive && !recordedActive && !narrationPaused) { stopNarration(); speakCurrent(true); }
       });
       $("wordsBtn").addEventListener("click", function () {
         var panel = $("wordsPanel");
