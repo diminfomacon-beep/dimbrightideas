@@ -793,6 +793,29 @@
       }
       .narrate-msg { width: 100%; margin: 2px 2px 0; color: var(--ink-soft); font-weight: 700; min-height: 1.2em; }
       .narrate-msg:empty { min-height: 0; margin: 0; }
+      /* Floating "Read to me" pill on the book itself, so it is
+         obvious the moment a book opens with no scrolling and no
+         layout shift. It hides while narration is playing and
+         comes back when paused, stopped, or finished. The full
+         narrate bar below keeps Pause/Stop/Voice/Speed. */
+      .read-overlay {
+        position: absolute; left: 50%; bottom: 14px; z-index: 8;
+        transform: translateX(-50%); white-space: nowrap;
+        min-height: 52px; padding: 12px 26px; font-size: 1.05rem;
+        border: 3px solid #FFFFFF;
+        box-shadow: 0 10px 24px rgba(46, 33, 69, 0.45);
+        animation: readOverlayPulse 2.2s ease-in-out infinite;
+      }
+      .read-overlay[hidden] { display: none; }
+      .read-overlay:active { transform: translateX(-50%) scale(0.97); }
+      @keyframes readOverlayPulse {
+        0%, 100% { box-shadow: 0 10px 24px rgba(46, 33, 69, 0.45), 0 0 0 0 rgba(124, 58, 237, 0.45); }
+        50% { box-shadow: 0 10px 24px rgba(46, 33, 69, 0.45), 0 0 0 9px rgba(124, 58, 237, 0); }
+      }
+      @media (prefers-reduced-motion: reduce) { .read-overlay { animation: none; } }
+      @media (max-width: 480px) {
+        .read-overlay { bottom: 10px; min-height: 48px; padding: 10px 20px; font-size: 0.98rem; }
+      }
 
       .words-panel {
         margin-top: 14px; background: var(--panel); border: 2px solid var(--line);
@@ -2551,6 +2574,10 @@
             <button class="reader-buddy" id="readerBuddy" type="button" hidden aria-label="Your reading buddy. Tap for encouragement.">
               <span class="buddy-bubble" id="buddyBubble" aria-hidden="true"></span>
               <img id="readerBuddyImg" data-pic="lumi" alt="" />
+            </button>
+            <button class="btn btn-primary read-overlay" id="readOverlayBtn" type="button" hidden>
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+              <span id="readOverlayLabel">Read to me</span>
             </button>
           </div>
           <div id="stageMsg" class="stage-msg" hidden>Opening your book…</div>
@@ -8553,6 +8580,35 @@
         $("playLabel").textContent = "Keep reading";
       });
       $("stopBtn").addEventListener("click", function () { stopNarration(); setNarrateMsg(""); });
+      /* Floating pill mirrors the narrate bar's play button: tapping
+         it presses Read to me, then it gets out of the way while the
+         story is being read. A short idle delay before it returns
+         keeps it from flashing between auto-turned pages. */
+      var readOverlayIdleSince = 0;
+      function syncReadOverlay() {
+        var btn = $("readOverlayBtn");
+        if (!current || readerView.hidden || !stageMsg.hidden || flipping ||
+            (narrationActive && !narrationPaused)) {
+          btn.hidden = true;
+          if (narrationActive) readOverlayIdleSince = 0;
+          return;
+        }
+        if (narrationPaused) {
+          $("readOverlayLabel").textContent = "Keep reading";
+          btn.hidden = false;
+          return;
+        }
+        if (!readOverlayIdleSince) readOverlayIdleSince = Date.now();
+        $("readOverlayLabel").textContent = "Read to me";
+        btn.hidden = Date.now() - readOverlayIdleSince < 900;
+      }
+      setInterval(syncReadOverlay, 250);
+      $("readOverlayBtn").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+      $("readOverlayBtn").addEventListener("click", function () {
+        $("readOverlayBtn").hidden = true;
+        readOverlayIdleSince = 0;
+        $("playBtn").click();
+      });
       $("keepBtn").addEventListener("click", function () {
         keepReading = !keepReading;
         $("keepBtn").setAttribute("aria-pressed", String(keepReading));
