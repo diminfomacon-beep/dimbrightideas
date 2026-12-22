@@ -113,7 +113,7 @@
 
         function clearCart() {
             if (!confirm("Are you sure you want to clear your cart? This will remove all items.")) return;
-            ['final_shopping_cart', 'my_bundle', 'my_custom_bundle'].forEach(k => localStorage.removeItem(k));
+            localStorage.removeItem('final_shopping_cart');
             renderMasterCart();
         }
 
@@ -121,23 +121,9 @@
 
                 function renderMasterCart() {
             const standardItems = JSON.parse(localStorage.getItem('final_shopping_cart')) || [];
-            const bundleItems = JSON.parse(localStorage.getItem('my_bundle')) || [];
-            const customBundleItems = JSON.parse(localStorage.getItem('my_custom_bundle')) || [];
-        
-            // Combine all lists and move '.message' (notes/links) into '.details'
-            const finalCart = [
-                ...standardItems,
-                ...bundleItems.map(item => ({
-                    ...item,
-                    details: item.message || "No notes provided",
-                    qty: 1
-                })),
-                ...customBundleItems.map(item => ({
-                    ...item,
-                    details: item.message || "No notes provided",
-                    qty: 1
-                }))
-            ];
+            // Staged bundle items (my_custom_bundle) stay in the bundle bucket only.
+            // They enter the cart solely as one Bundle Pack via Lock In & Add Bundle to Cart.
+            const finalCart = standardItems;
         
             const container = document.getElementById('master-list');            
             const promoInput = document.getElementById('promo-input').value.trim().toUpperCase();
@@ -275,11 +261,7 @@
 
   async function sendOrderEmail() {
     const s = JSON.parse(localStorage.getItem('final_shopping_cart')) || [];
-    const b = JSON.parse(localStorage.getItem('my_bundle')) || [];
-    const cb = JSON.parse(localStorage.getItem('my_custom_bundle')) || [];
-
-    // 1. Combine all items to find the image link
-    const allItems = [...s, ...b, ...cb];
+    const allItems = [...s];
     let photoLink = "";
 
     // Search for a Cloudinary URL in the details/message of any item
@@ -292,8 +274,6 @@
     // 2. Build the order list text
     let summary = "";
     s.forEach(i => summary += `• ${i.name} (x${i.qty})\n  Details: ${i.details || 'None'}\n\n`);
-    b.forEach(i => summary += `• Bundle: ${i.name}\n  Details: ${i.message || 'None'}\n\n`);
-    cb.forEach(i => summary += `• Custom: ${i.name}\n  Details: ${i.message || 'None'}\n\n`);
 
     // 3. Map the data to your specific Template Variables
     const templateParams = {
@@ -314,31 +294,12 @@
 paypal.Buttons({
     createOrder: (data, actions) => {
         const standardItems = JSON.parse(localStorage.getItem('final_shopping_cart')) || [];
-        const bundleItems = JSON.parse(localStorage.getItem('my_bundle')) || [];
-        const customBundleItems = JSON.parse(localStorage.getItem('my_custom_bundle')) || [];
-
-        // 1. Build the item list including Varieties/Add-ons in the description
-        let allItems = [
-            ...standardItems.map(item => ({
+        let allItems = standardItems.map(item => ({
                 name: item.name,
-                // Concatenate variety and add-ons into the description
                 description: `${item.variety || ''} ${item.addons || ''} ${item.details || ''}`.trim() || "Standard Item",
                 unit_amount: { currency_code: "USD", value: item.price.toFixed(2) },
                 quantity: item.qty || 1
-            })),
-            ...bundleItems.map(item => ({
-                name: item.name,
-                description: item.message || "Bundle Item",
-                unit_amount: { currency_code: "USD", value: item.price.toFixed(2) },
-                quantity: 1
-            })),
-            ...customBundleItems.map(item => ({
-                name: item.name,
-                description: item.message || "Custom Bundle",
-                unit_amount: { currency_code: "USD", value: item.price.toFixed(2) },
-                quantity: 1
-            }))
-        ];
+            }));
 
         const subtotal = document.getElementById('sub-total').textContent;
         const discount = parseFloat(document.getElementById('discount-amt').textContent);
@@ -397,7 +358,7 @@ paypal.Buttons({
         }
 
         // 3. ALWAYS clear cart and redirect, even if email failed
-        ['final_shopping_cart', 'my_bundle', 'my_custom_bundle'].forEach(k => localStorage.removeItem(k));
+        localStorage.removeItem('final_shopping_cart');
         window.location.href = "thank-you.html";
         
     }).catch(err => {

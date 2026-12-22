@@ -740,6 +740,34 @@ function toggleSiteNav(btn){var nav=btn.closest('.site-nav');if(!nav)return;var 
   setInterval(updateFloatingCart, 1000);
 })();
 </script>
+<button type="button" id="jump-to-bundle" style="display:none;position:fixed;left:16px;bottom:16px;z-index:101;background:#191970;color:#fff;border:0;border-radius:999px;padding:14px 20px;font-size:1rem;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;">📦 Jump to Bundle (<span id="jump-bundle-count">0</span>)</button>
+<script>
+// ---- Jump to Bundle: appears once bundle bucket has items, scrolls to bucket ----
+(function () {
+  var btn = document.getElementById('jump-to-bundle');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var wrap = document.getElementById('bundle-wrap');
+    if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  function updateJump() {
+    var n = 0;
+    try {
+      var b = JSON.parse(localStorage.getItem('my_custom_bundle')) || [];
+      b.forEach(function (i) { n += (i.qty || 1); });
+    } catch (e) {}
+    var wrap = document.getElementById('bundle-wrap');
+    var near = false;
+    if (wrap) { var r = wrap.getBoundingClientRect(); near = r.top < window.innerHeight && r.bottom > 0; }
+    btn.style.display = (n > 0 && !near) ? 'block' : 'none';
+    var c = document.getElementById('jump-bundle-count');
+    if (c) c.textContent = n;
+  }
+  updateJump();
+  setInterval(updateJump, 800);
+  window.addEventListener('scroll', updateJump, { passive: true });
+})();
+</script>
 <!-- Elfsight AI Chatbot | floating chat bubble -->
 <style>.floating-cart{bottom:104px !important}</style>
 <script src="https://elfsightcdn.com/platform.js" async></script>
