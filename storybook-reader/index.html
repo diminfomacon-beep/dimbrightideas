@@ -1919,21 +1919,11 @@
           <p class="profile-now" id="profileNowLine" hidden></p>
           <div class="profile-chips" id="profileChips" role="group" aria-label="Choose who is reading"></div>
           <div class="profile-color-row">
-            <span id="kidColorLabel">Pick your color</span>
-            <span id="kidColorRow" role="group" aria-labelledby="kidColorLabel" style="display:contents"></span>
+            <button type="button" id="kidColorPill" aria-expanded="false" style="border-radius:999px;padding:8px 18px;border:2px solid #c9a227;background:#fff8e6;font:inherit;font-weight:700;cursor:pointer">Pick your color</button>
+            <span id="kidColorRow" role="group" aria-label="Pick your color" hidden style="display:none;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px"></span>
           </div>
+          <script>document.getElementById("kidColorPill").addEventListener("click",function(){var r=document.getElementById("kidColorRow");var open=r.hidden;r.hidden=!open;r.style.display=open?"flex":"none";this.setAttribute("aria-expanded",open?"true":"false");});</script>
         </div>
-        <div class="shelves" id="shelvesWrap">
-        <h2 class="shelf-heading pick-heading">Pick a book to read</h2>
-        <div class="shelf-block shelf-block--kids" id="kidsShelfBlock" hidden>
-        <div class="shelf-head-row">
-          <h2 class="shelf-heading">Kids&rsquo; bookshelf <span>Each series is its own stack &mdash; tap a series to open it</span></h2>
-          <div class="buddy-spot" id="buddySpot" hidden>
-            <img id="buddySpotImg" data-pic="lumi" alt="" />
-            <span>Reading with <strong id="buddySpotName"></strong></span>
-          </div>
-        </div>
-        <div id="kidsShelfBody">
         <div class="buddy-picker" id="buddyPicker">
           <p>Pick a reading buddy, tap them for a cheer while you read.</p>
           <div class="buddy-row" id="buddyRow" role="group" aria-label="Reading buddies">
@@ -1944,7 +1934,18 @@
             <button type="button" class="buddy-btn" data-buddy="bramble" aria-pressed="false" aria-label="Read with Bramble the hedgehog"><img data-pic="bramble" alt="" /><span>Bramble</span><span class="buddy-desc">Thoughtful &amp; brave</span></button>
           </div>
         </div>
-        <div class="series-list">
+                <div class="shelves" id="shelvesWrap">
+        <h2 class="shelf-heading pick-heading">Pick a book to read</h2>
+        <div class="shelf-block shelf-block--kids" id="kidsShelfBlock" hidden>
+        <div class="shelf-head-row">
+          <h2 class="shelf-heading">Kids&rsquo; bookshelf <span>Each series is its own stack &mdash; tap a series to open it</span></h2>
+          <div class="buddy-spot" id="buddySpot" hidden>
+            <img id="buddySpotImg" data-pic="lumi" alt="" />
+            <span>Reading with <strong id="buddySpotName"></strong></span>
+          </div>
+        </div>
+        <div id="kidsShelfBody">
+<div class="series-list">
           <div class="series-block">
             <button class="series-banner" type="button" data-series="bright-minds" aria-expanded="false" aria-controls="seriesPanel-bright-minds" style="--series-color: #7D8C5C">
               <span class="series-scene" aria-hidden="true"><span class="series-chars"><img data-pic="leo" alt="" /><img data-pic="finn" alt="" /><img data-pic="bramble" alt="" /></span><img class="series-scene-img" data-scene-src="https://dimbrightideas.com/storybook-reader/series-characters/brightwood-scene.svg" alt="" decoding="async" /></span>
