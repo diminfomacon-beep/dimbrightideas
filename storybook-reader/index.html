@@ -1755,7 +1755,10 @@
       /* Optional per-device lock, Adult mode only: one short row
          under the child's name. Shared is the default — no row is
          pressed until a grown-up chooses it for this device. */
-      .profile-device-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; }
+      .device-setup{border:2px solid #e8dcc3;background:#fffaf0;border-radius:16px;padding:14px;margin:0 0 14px}
+.device-setup h3{margin:0 0 4px}.device-setup p{margin:0 0 10px}
+.device-setup-btns{display:flex;flex-wrap:wrap;gap:8px}
+.profile-device-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; }
       .profile-device-note { font-weight: 800; color: var(--accent-dark); font-size: 0.92rem; }
 
       /* ---------- Kids / Adult modes ---------- */
@@ -2161,6 +2164,7 @@
             </button>
           </div>
           <div class="profile-manager-body" id="profileManagerBody" hidden>
+          <div class="device-setup" id="deviceSetup"></div>
           <div class="profile-list" id="profileList"></div>
           <p class="dialog-msg" id="profileMsg" role="status"></p>
           <button class="btn btn-primary btn-small profile-add-toggle" id="profileAddToggle" type="button" aria-expanded="false" aria-controls="profileForm">Add Kid&rsquo;s Profile</button>
@@ -3694,7 +3698,57 @@
         setProfileFormOpen(true);
         $("profileName").focus();
       });
+      function renderDeviceSetup() {
+        var box = $("deviceSetup"); if (!box) return;
+        box.innerHTML = "";
+        var locked = deviceLockedProfile();
+        var h = document.createElement("h3"); h.textContent = "This device"; box.appendChild(h);
+        var note = document.createElement("p");
+        if (!(typeof authUser !== "undefined" && authUser)) {
+          note.textContent = "Sign in above, then choose: shared device (kids pick their profile) or lock this device to one kid.";
+          box.appendChild(note); return;
+        }
+        note.textContent = locked
+          ? "Locked to " + locked.name + " — only " + locked.name + " shows on this device. A grown-up code is needed to unlock."
+          : "Shared device — kids pick their profile. Or lock this device to one kid.";
+        box.appendChild(note);
+        var btns = document.createElement("div"); btns.className = "device-setup-btns";
+        var shared = document.createElement("button");
+        shared.type = "button";
+        shared.className = "btn btn-small " + (!locked ? "btn-primary" : "btn-ghost");
+        shared.textContent = locked ? "Unlock — Shared Device" : "Shared Device \u2713";
+        shared.setAttribute("aria-pressed", !locked ? "true" : "false");
+        shared.addEventListener("click", function () {
+          setDeviceLockId(null);
+          setProfileMsg("Shared device — kids can pick their profile.");
+          refreshProfileUI(true);
+        });
+        btns.appendChild(shared);
+        profileState.profiles.forEach(function (p) {
+          if (isPlaceholderProfile(p)) return;
+          var b = document.createElement("button");
+          b.type = "button";
+          var here = locked && locked.id === p.id;
+          b.className = "btn btn-small " + (here ? "btn-primary" : "btn-ghost");
+          b.textContent = (here ? "\u2713 Locked to " : "Lock to ") + p.name;
+          b.setAttribute("aria-pressed", here ? "true" : "false");
+          b.addEventListener("click", function () {
+            var pin = ""; try { pin = localStorage.getItem("storybook-grownup-code") || ""; } catch (e) {}
+            if (!pin) {
+              setProfileMsg("Set your grown-up code first — that code unlocks this device.", true);
+              if (typeof openPinDialog === "function") openPinDialog("setup");
+              return;
+            }
+            setDeviceLockId(p.id); enforceDeviceLock();
+            setProfileMsg("Done — this device opens as " + p.name + " only. Grown-up code unlocks it.");
+            refreshProfileUI(true);
+          });
+          btns.appendChild(b);
+        });
+        box.appendChild(btns);
+      }
       function renderProfileManager() {
+        renderDeviceSetup();
         var active = activeProfile();
         var list = $("profileList");
         list.innerHTML = "";
