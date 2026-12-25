@@ -168,10 +168,11 @@
       /* "Pick a book to read" heads the shelves in Kids mode and
          your own bookshelf in Adult mode (see the order rules). */
       .pick-heading { margin-bottom: 2px; }
-      .kids-shelf-banner{margin:22px 2px 8px;padding:14px 18px;text-align:center;background:linear-gradient(180deg,#fff8e6,#f7e8c3);border:3px double #c9a227;border-radius:18px;color:#17483b;font-family:Georgia,serif;font-size:1.7rem;font-weight:700;letter-spacing:.02em;box-shadow:0 4px 14px rgba(95,58,30,.14)}
+      .kids-shelf-banner{margin:22px 2px 8px;padding:12px 18px 10px;text-align:center;background:linear-gradient(180deg,#fff8e6,#f7e8c3);border:3px double #c9a227;border-radius:18px;color:#17483b;font-family:Georgia,serif;font-size:1.7rem;font-weight:700;letter-spacing:.02em;box-shadow:0 4px 14px rgba(95,58,30,.14)}
       .shelves.is-adult .kids-shelf-banner{display:none}
-      .series-chevron::before{content:"";width:19px;height:32px;flex:none;background:url(tap-hand.svg) center/contain no-repeat}
-      .tap-hand{height:36px;width:auto;vertical-align:-10px;margin-right:4px}
+      .kids-shelf-banner .pick-heading{margin:2px 0 0;font-size:1.05rem;font-weight:600;color:#5b4a1f;letter-spacing:.01em}
+      .series-chevron::before{content:"";width:18px;height:18px;flex:none;background:url(tap-hand.svg) center/contain no-repeat}
+      .tap-hand{height:22px;width:auto;vertical-align:-4px;margin-right:4px}
       .shelves .shelf-head-row { margin-top: 14px; }
       
       .add-book-wrap { position: relative; display: inline-flex; align-items: center; gap: 8px; }
@@ -1175,7 +1176,7 @@
       .llt-books { display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:14px; margin-top:14px; }
       .llt-book { position:relative; padding:0; border:0; background:none; cursor:pointer; text-align:center; color:var(--ink); }
       .llt-book img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:16px; display:block; box-shadow:var(--shadow-soft); }
-      .llt-book .spine-num { position:absolute; top:8px; left:8px; width:36px; height:36px; margin:0; font-size:1.05rem; }
+      .llt-book .spine-num { position:absolute; top:8px; left:8px; width:36px; height:22px; margin:0; font-size:1.05rem; }
       .llt-book-name { display:block; font-family:"Baloo 2",sans-serif; font-weight:700; font-size:0.98rem; line-height:1.2; margin-top:7px; }
       .llt-cards { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; max-width:560px; margin:0 auto; }
       .llt-card { padding:8px; border:3px solid var(--line); border-radius:20px; background:var(--bg); cursor:pointer; color:var(--ink); font-weight:800; font-size:1.05rem; line-height:1.2; }
@@ -1939,8 +1940,7 @@
           </div>
         </div>
                 <div class="shelves" id="shelvesWrap">
-        <div class="kids-shelf-banner">Kids Bookshelf</div>
-        <h2 class="shelf-heading pick-heading">Pick a book to read</h2>
+        <div class="kids-shelf-banner">Kids Bookshelf<h2 class="shelf-heading pick-heading">Pick a book to read</h2></div>
         <div class="shelf-block shelf-block--kids" id="kidsShelfBlock" hidden>
         <div class="shelf-head-row">
           <h2 class="shelf-heading"><span><img class="tap-hand" src="tap-hand.svg" alt="" aria-hidden="true" />Tap a series to open it</span></h2>
@@ -2040,8 +2040,7 @@
             <div class="singles-head">
               <span class="singles-star" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.5L12 17.4l-5.9 3.2 1.3-6.5L2.5 9.5l6.6-.8z"/></svg></span>
               <span class="series-banner-text">
-                <span class="series-banner-name"><strong>Free Stories to Try</strong></span>
-                <span class="series-banner-sub">The sample story and four free storybooks &mdash; always open</span>
+                <span class="series-banner-name"><strong>Free Stories</strong></span>
               </span>
             </div>
             <div class="shelf singles-shelf">
