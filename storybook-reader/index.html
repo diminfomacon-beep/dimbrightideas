@@ -804,8 +804,10 @@
       }
 
       .page-row {
-        display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 6px;
+        display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 6px; flex-wrap: wrap;
       }
+      .begin-btn { min-height: 48px; }
+      .begin-btn:disabled { opacity: .45; }
       .nav-btn {
         width: 60px; height: 60px; min-height: 60px; border-radius: 50%; border: 0;
         background: var(--accent); color: #fff; display: grid; place-items: center;
@@ -2475,6 +2477,10 @@
         </div>
 
         <div class="page-row">
+          <button id="beginBtn" class="btn btn-ghost begin-btn" type="button" aria-label="Back to the beginning of the book">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14"/><path d="m18 6-6 6 6 6"/></svg>
+            Back to beginning
+          </button>
           <button id="prevBtn" class="nav-btn" type="button" aria-label="Previous page">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
           </button>
@@ -6891,6 +6897,7 @@
         lastStageWidth = slotR.getBoundingClientRect().width;
         $("prevBtn").disabled = !canPrev;
         $("nextBtn").disabled = !canNext;
+        $("beginBtn").disabled = current.start <= 1;
         $("zonePrev").disabled = !canPrev;
         $("zoneNext").disabled = !canNext;
         updateNoWordsNote();
@@ -8651,6 +8658,7 @@
       $("pageSlider").addEventListener("change", function (e) {
         jumpToPage(parseInt(e.target.value, 10) || 1);
       });
+      $("beginBtn").addEventListener("click", function () { jumpToPage(1); });
       $("gridBtn").addEventListener("click", function () {
         var panel = $("overviewPanel");
         var open = panel.hidden;
