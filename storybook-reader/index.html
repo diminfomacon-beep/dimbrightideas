@@ -532,6 +532,16 @@
         width: 10px; height: 20px; background: #B3372F; pointer-events: none;
         clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
       }
+      /* Finished book = gold star; whole series finished = badge medal */
+      .spine-award {
+        position: absolute; left: 3px; top: 50%; transform: translateY(-50%); z-index: 4;
+        width: 26px; height: 26px; border-radius: 50%; pointer-events: none;
+        display: flex; align-items: center; justify-content: center;
+        background: radial-gradient(circle at 35% 30%, #FFE9A8 0%, #FFC93C 70%, #F5A623 100%);
+        border: 2px solid rgba(255,247,234,.95); color: #8A5A00;
+        font-size: 17px; line-height: 1; box-shadow: 0 1px 4px rgba(40,24,8,.45);
+      }
+      .spine-award svg { display:block; }
       .spine-remove {
         position: absolute; top: -10px; right: -10px; z-index: 6;
         min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px;
@@ -6022,12 +6032,29 @@
           setTimeout(function () { item.classList.remove("pulled"); shelfOpening = false; }, 500);
         }, 480);
       }
+      function awardForName(name) {
+        try {
+          var fin = (activeProfile() || {}).finished || {};
+          var done = function (t) {
+            if (fin["name:" + t]) return true;
+            return Object.keys(fin).some(function (k) { return fin[k] && fin[k].name === t; });
+          };
+          if (!done(name)) return null;
+          var allSeries = [LIBRARY_BOOKS, LITTLE_HEARTS_BOOKS, LITTLE_LEARNING_TOOLS_BOOKS, LITTLE_STEPS_BOOKS, CURIOUS_BOOKS];
+          for (var i = 0; i < allSeries.length; i++) {
+            var books = allSeries[i];
+            if (books.some(function (b) { return b.title === name; }) &&
+                books.every(function (b) { return done(b.title); })) return "badge";
+          }
+          return "star";
+        } catch (e) { return null; }
+      }
       function makeShelfItem(opts) {
         var item = document.createElement("div");
         item.className = "shelf-item" + ((opts.kidsToggle && !opts.kidsToggle.shown) ? " kids-hidden" : "");
         var btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "shelf-book" + ((opts.sample || opts.tag) ? " has-tag" : "") + (opts.ribbon ? " has-ribbon" : "") + (opts.locked ? " is-locked" : "") + (opts.kidsToggle ? " has-vis" : "") + (opts.light ? " is-light" : "");
+        btn.className = "shelf-book" + ((opts.sample || opts.tag) ? " has-tag" : "") + ((opts.ribbon || awardForName(opts.name)) ? " has-ribbon" : "") + (opts.locked ? " is-locked" : "") + (opts.kidsToggle ? " has-vis" : "") + (opts.light ? " is-light" : "");
         
         var t = Math.max(30, Math.min(46, Math.round(22 + (opts.pageCount || 6) * 0.55)));
         btn.style.height = t + "px";
@@ -6047,7 +6074,17 @@
         title.className = "spine-title";
         title.textContent = opts.name;
         btn.appendChild(title);
-        if (opts.ribbon) {
+        var award = awardForName(opts.name);
+        if (award) {
+          var aw = document.createElement("span");
+          aw.className = "spine-award";
+          aw.setAttribute("aria-hidden", "true");
+          aw.title = award === "badge" ? "Series finished \u2014 badge earned" : "Finished \u2014 star earned";
+          aw.innerHTML = award === "badge"
+            ? '<svg viewBox="0 0 24 24" width="19" height="19"><path d="M8 13 L5.5 21 L9.5 18.6 L12 21.5 L14.5 18.6 L18.5 21 L16 13 Z" fill="#B3372F"/><circle cx="12" cy="9" r="6.2" fill="#FFC93C" stroke="#B97F00" stroke-width="1.4"/><path d="M12 5.2l1.15 2.45 2.65.32-1.95 1.83.52 2.62L12 11.1l-2.37 1.32.52-2.62-1.95-1.83 2.65-.32z" fill="#FFF3C4"/></svg>'
+            : "\u2605";
+          btn.appendChild(aw);
+        } else if (opts.ribbon) {
           var ribbon = document.createElement("span");
           ribbon.className = "spine-ribbon";
           ribbon.setAttribute("aria-hidden", "true");
