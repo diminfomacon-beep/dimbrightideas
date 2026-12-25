@@ -168,6 +168,9 @@
       /* "Pick a book to read" heads the shelves in Kids mode and
          your own bookshelf in Adult mode (see the order rules). */
       .pick-heading { margin-bottom: 2px; }
+      .kids-shelf-banner{margin:22px 2px 8px;padding:14px 18px;text-align:center;background:linear-gradient(180deg,#fff8e6,#f7e8c3);border:3px double #c9a227;border-radius:18px;color:#17483b;font-family:Georgia,serif;font-size:1.7rem;font-weight:700;letter-spacing:.02em;box-shadow:0 4px 14px rgba(95,58,30,.14)}
+      .shelves.is-adult .kids-shelf-banner{display:none}
+      .series-chevron::before{content:"👆";font-size:1.05rem;margin-right:2px}
       .shelves .shelf-head-row { margin-top: 14px; }
       
       .add-book-wrap { position: relative; display: inline-flex; align-items: center; gap: 8px; }
@@ -1935,10 +1938,11 @@
           </div>
         </div>
                 <div class="shelves" id="shelvesWrap">
+        <div class="kids-shelf-banner">Kids Bookshelf</div>
         <h2 class="shelf-heading pick-heading">Pick a book to read</h2>
         <div class="shelf-block shelf-block--kids" id="kidsShelfBlock" hidden>
         <div class="shelf-head-row">
-          <h2 class="shelf-heading">Kids&rsquo; bookshelf <span>Each series is its own stack &mdash; tap a series to open it</span></h2>
+          <h2 class="shelf-heading"><span>👆 Tap a series to open it</span></h2>
           <div class="buddy-spot" id="buddySpot" hidden>
             <img id="buddySpotImg" data-pic="lumi" alt="" />
             <span>Reading with <strong id="buddySpotName"></strong></span>
