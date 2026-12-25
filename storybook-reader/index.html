@@ -960,6 +960,7 @@
       .riddle-answer { background:var(--panel); border:2px dashed var(--line); border-radius:10px; padding:10px 12px; font-weight:800; }
       /* Play Nook tabs: Memory match | Word search | Word scramble | Riddles */
       .corner-tabs { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+      .nook-sub { font-family:"Baloo 2",sans-serif; font-size:1.15rem; margin:14px 0 10px; }
       .corner-tab {
         min-height:52px; padding:10px 22px; border-radius:999px;
         border:2px solid var(--line); background:var(--bg); color:var(--ink);
@@ -2232,7 +2233,6 @@
 
         <div class="section-card" id="riddlesCard" aria-labelledby="riddlesTitle">
           <h2 id="riddlesTitle">Kids Play Nook</h2>
-          <p class="lead" id="playNookLead">Four little games to play together, all from the stories: match the feeling faces, hunt for hidden words, unscramble book words, or puzzle over a riddle &mdash; plus the hands-on activities from the Brightwood and Little Learning Tools books, remade to play right here.</p>
           <div id="adultNookSoon" class="nook-soon" hidden>
             <div class="nook-soon-sign" role="status">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
@@ -2241,7 +2241,8 @@
             </div>
           </div>
           <div id="playNookGames">
-          <div class="corner-tabs" role="tablist" aria-label="Play Nook games">
+          <h3 class="nook-sub">Games and Puzzles</h3>
+          <div class="corner-tabs" role="tablist" aria-label="Games and Puzzles">
             <button id="tabMemory" class="corner-tab" type="button" role="tab" aria-selected="true" aria-controls="memoryPanel">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
               Memory match
@@ -2258,6 +2259,9 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4v1"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
               Riddles
             </button>
+          </div>
+          <h3 class="nook-sub">Book Activities</h3>
+          <div class="corner-tabs" role="tablist" aria-label="Book Activities">
             <button id="tabActivities" class="corner-tab" type="button" role="tab" aria-selected="false" aria-controls="activitiesPanel">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.7-1.5-3.9-2-8-2v14c4.1 0 6.3.5 8 2 1.7-1.5 3.9-2 8-2V4c-4.1 0-6.3.5-8 2Z"/><path d="M12 6v14"/></svg>
               The Brightwood Explorers activities
@@ -2268,10 +2272,6 @@
             </button>
           </div>
           <div id="memoryPanel" role="tabpanel" aria-labelledby="tabMemory">
-            <div class="host-row">
-              <img data-pic="finn" alt="" />
-              <p><strong>Finn</strong> hosts Memory match &mdash; playful and adventurous, he loves a good game!</p>
-            </div>
             <div class="memory-grid" id="memoryGrid"></div>
             <p class="memory-status" id="memoryStatus" role="status"></p>
             <div class="memory-actions">
@@ -2279,10 +2279,6 @@
             </div>
           </div>
           <div id="searchPanel" role="tabpanel" aria-labelledby="tabSearch" hidden>
-            <div class="host-row">
-              <img data-pic="lumi" alt="" />
-              <p><strong>Lumi</strong> hosts Word search &mdash; curious and cheerful, she loves discovering hidden words!</p>
-            </div>
             <div class="ws-wrap">
               <div class="ws-grid" id="wsGrid" role="group" aria-label="Word search letters"></div>
               <div class="ws-words" id="wsWords"></div>
@@ -2293,10 +2289,6 @@
             </div>
           </div>
           <div id="scramblePanel" role="tabpanel" aria-labelledby="tabScramble" hidden>
-            <div class="host-row">
-              <img data-pic="wren" alt="" />
-              <p><strong>Wren</strong> hosts Word scramble &mdash; creative and imaginative, she loves playing with words!</p>
-            </div>
             <div class="scr-wrap">
               <p class="scr-progress" id="scrProgress"></p>
               <p class="scr-clue" id="scrClue"></p>
@@ -2311,19 +2303,10 @@
             </div>
           </div>
           <div id="riddlesPanel" role="tabpanel" aria-labelledby="tabRiddles" hidden>
-            <div class="host-row">
-              <img data-pic="bramble" alt="" />
-              <p><strong>Bramble</strong> hosts Riddles &mdash; thoughtful and brave, he loves a good puzzle!</p>
-            </div>
             <div class="riddles-grid" id="riddlesGrid"></div>
           </div>
           <div id="activitiesPanel" role="tabpanel" aria-labelledby="tabActivities" hidden>
-            <div class="host-row">
-              <img data-pic="wren" alt="" />
-              <p><strong>Wren</strong> keeps the book activities &mdash; the hands-on activities from the Brightwood books, remade so you can play them right here on the screen!</p>
-            </div>
             <div id="activitiesHome">
-              <p class="act-intro">Tap an activity to play it right here in the Play Nook &mdash; match the feelings, make choices, hunt for hidden treasures, and more, all with the books' own pages and pictures. The books are numbered just like on the shelf, so you can always find the one you want.</p>
               <div id="activitiesList"></div>
             </div>
             <div id="activityPlayer" hidden>
@@ -2351,7 +2334,6 @@
           </div>
           <div id="lltPanel" role="tabpanel" aria-labelledby="tabLLT" hidden>
             <div id="lltHome">
-              <p class="act-intro">Little activities for little hands, from the Little Learning Tools books &mdash; tap a book, then tap an activity to play it right here. Grown-ups, read the words aloud and play together!</p>
               <div id="lltList" class="llt-books"></div>
             </div>
             <div id="lltBook" hidden>
@@ -11679,7 +11661,6 @@
         $("modeLabel").textContent = adult ? "Adult mode" : "Kids mode";
         
         $("riddlesTitle").textContent = adult ? "Adult Play Nook" : "Kids Play Nook";
-        $("playNookLead").hidden = adult;
         $("playNookGames").hidden = adult;
         $("adultNookSoon").hidden = !adult;
         $("emptyState").textContent = adult ? ADULT_EMPTY : KIDS_EMPTY;
