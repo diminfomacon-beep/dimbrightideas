@@ -241,8 +241,8 @@
       .shelves.is-adult #profileManager { order: 3; }
       .shelves.is-adult .shelf-toggle-bar--kids { order: 4; }
       .shelves.is-adult .shelf-block--kids { order: 5; }
-      .shelves.is-adult .pick-heading { order: 6; }
-      .shelves.is-adult .shelf-block--own { order: 7; }
+      .shelves.is-adult .pick-heading { display: none; }
+      .shelves.is-adult .shelf-block--own { order: 2; }
       /* An opened series (and the free-stories stack) shows its pile
          on its own shelf, centred at a comfortable reading width. */
       .shelf-stacks--series, .shelf-stacks--singles {
@@ -2147,9 +2147,9 @@
             <span class="shelf-card-books"><img src="books-stack.svg" alt="" /></span>
             <span class="shelf-card-foot"><span class="shelf-card-title" id="viewKidsShelfLabel">Kids Bookshelf</span><span class="shelf-card-sub" id="kidsShelfSub">For kids</span></span>
           </button>
-          <button id="viewMyShelfBtn" class="shelf-card shelf-card--my" type="button" aria-controls="ownShelfBlock">
+          <button id="viewMyShelfBtn" class="shelf-card shelf-card--my" type="button" aria-expanded="false" aria-controls="ownShelfBlock">
             <span class="shelf-card-books"><img src="books-stack.svg" alt="" /></span>
-            <span class="shelf-card-foot"><span class="shelf-card-title">My Bookshelf</span><span class="shelf-card-sub">Your books</span></span>
+            <span class="shelf-card-foot"><span class="shelf-card-title">My Bookshelf</span><span class="shelf-card-sub">Add a book (PDF)</span></span>
           </button>
         </div>
         <div class="section-card" id="profileManager" aria-labelledby="profileManagerTitle" hidden>
@@ -6094,7 +6094,7 @@
         $("emptyState").hidden = visibleUploads > 0;
         
         $("ownShelfStacks").hidden = visibleUploads === 0;
-        $("ownShelfBlock").hidden = appMode === "kids" && visibleUploads === 0;
+        $("ownShelfBlock").hidden = appMode === "adult" ? !(typeof myShelfOpen !== "undefined" && myShelfOpen) : visibleUploads === 0;
         books.sort(function (a, b) { return (b.addedAt || 0) - (a.addedAt || 0); });
         LIBRARY_BOOKS.forEach(function (lb) {
           var bmKey = "brightminds-" + lb.n;
@@ -11352,6 +11352,7 @@
       
       var kidsShelfOpen = false;
       var adultShelfOpen = false;
+      var myShelfOpen = false;
       function updateShelfToggles() {
         var adult = appMode === "adult";
         $("kidsShelfBlock").hidden = adult && !kidsShelfOpen;
@@ -11360,6 +11361,8 @@
         $("viewKidsShelfLabel").textContent = "Kids Bookshelf";
         var ksub = $("kidsShelfSub"); if (ksub && typeof profiles !== "undefined" && profiles.length) ksub.textContent = profiles.map(function(p){return p.name;}).join(" \u00b7 ");
         $("adultShelfBlock").hidden = !adult || !adultShelfOpen;
+        if (adult) $("ownShelfBlock").hidden = !myShelfOpen;
+        $("viewMyShelfBtn").setAttribute("aria-expanded", myShelfOpen ? "true" : "false");
         $("viewAdultShelfBtn").setAttribute("aria-expanded", adultShelfOpen ? "true" : "false");
         $("viewAdultShelfLabel").textContent = "Adult Bookshelf";
         if (!$("kidsShelfBlock").hidden) loadSeriesScenes();
@@ -11382,7 +11385,9 @@
         if (adultShelfOpen) scrollShelfIntoView($("adultShelfBlock"));
       });
       $("viewMyShelfBtn").addEventListener("click", function () {
-        scrollShelfIntoView($("ownShelfBlock"));
+        myShelfOpen = !myShelfOpen;
+        updateShelfToggles();
+        if (myShelfOpen) scrollShelfIntoView($("ownShelfBlock"));
       });
       
       var openSeriesId = null;
