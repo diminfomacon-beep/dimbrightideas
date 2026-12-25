@@ -2260,10 +2260,10 @@
           <h3 class="nook-sub">Book Activities</h3>
           <div class="corner-tabs" role="tablist" aria-label="Book Activities">
             <button id="tabActivities" class="corner-tab" type="button" role="tab" aria-selected="false" aria-controls="activitiesPanel">
-<img src="series-characters/brightwood-scene.jpg" alt=""><span>The Brightwood Explorers activities</span>
+<img src="series-characters/brightwood-scene.svg" alt=""><span>The Brightwood Explorers activities</span>
             </button>
             <button id="tabLLT" class="corner-tab" type="button" role="tab" aria-selected="false" aria-controls="lltPanel">
-<img src="series-characters/little-learning-tools-scene.jpg" alt=""><span>Little Learning Tools activities</span>
+<img src="series-characters/little-learning-tools-scene.svg" alt=""><span>Little Learning Tools activities</span>
             </button>
           </div>
           <div id="memoryPanel" role="tabpanel" aria-labelledby="tabMemory">
@@ -2302,7 +2302,12 @@
           </div>
           <div id="activitiesPanel" role="tabpanel" aria-labelledby="tabActivities" hidden>
             <div id="activitiesHome">
-              <div id="activitiesList"></div>
+              <div id="activitiesList" class="llt-books"></div>
+            </div>
+            <div id="activitiesBook" hidden>
+              <button id="activitiesBackBtn" class="btn btn-ghost btn-small" type="button">All books</button>
+              <div id="activitiesBookHead"></div>
+              <div id="activitiesActs" class="act-list"></div>
             </div>
             <div id="activityPlayer" hidden>
               <button id="playBackBtn" class="btn btn-ghost btn-small" type="button">
@@ -9644,6 +9649,7 @@
            Tools tab — bring it home to this panel. */
         $("activitiesPanel").appendChild($("activityPlayer"));
         $("activitiesHome").hidden = true;
+        if($("activitiesBook")) $("activitiesBook").hidden = true;
         $("activityPlayer").hidden = false;
         $("playTitle").textContent = act.name;
         $("playFrom").textContent = "Book " + lb.n + " \u00B7 " + lb.title + (lb.subtitle ? " \u2014 " + lb.subtitle : "");
@@ -9656,7 +9662,7 @@
         var wasLLT = !!(playCtx && playCtx.llt);
         playCtx = null;
         $("activityPlayer").hidden = true;
-        $(wasLLT ? "lltBook" : "activitiesHome").hidden = false;
+        $(wasLLT ? "lltBook" : "activitiesBook").hidden = false;
       }
       function startPlayActivity(){
         if (!playCtx) return;
@@ -10448,69 +10454,54 @@
       function renderActivities(){
         var wrap = $("activitiesList");
         if (!wrap) return;
-        /* Rebuilding the shelf closes any activity in progress, so
-           the panel never shows a game for a book that has changed. */
-        var player = $("activityPlayer"), home = $("activitiesHome");
-        if (player && home) { player.hidden = true; home.hidden = false; playCtx = null; }
+        var player = $("activityPlayer"), home = $("activitiesHome"), bookView = $("activitiesBook");
+        if (player && home) { player.hidden = true; home.hidden = false; if(bookView) bookView.hidden = true; playCtx = null; }
         wrap.innerHTML = "";
         LIBRARY_BOOKS.forEach(function(lb){
           var acts = (BOOK_ACTIVITIES[lb.n] || []).filter(function(a){ return !!PLAY_ACTIVITIES[lb.n + ":" + a.p]; });
           if (!acts.length) return;
-          /* A book a grown-up hid from the kids' shelf keeps its
-             activities off the kids' Play Nook too. */
           if (appMode === "kids" && !shownToKids("brightminds-" + lb.n)) return;
-          var block = document.createElement("div");
-          block.className = "act-book";
-          var head = document.createElement("div");
-          head.className = "act-book-head";
-          var num = document.createElement("span");
-          num.className = "act-book-num";
-          num.style.backgroundColor = lb.color;
-          num.textContent = lb.n;
-          num.setAttribute("aria-hidden", "true");
-          var nameWrap = document.createElement("span");
-          nameWrap.className = "act-book-name";
-          nameWrap.textContent = "Book " + lb.n + " \u00B7 " + lb.title;
-          var sub = document.createElement("span");
-          sub.className = "act-book-sub";
-          sub.textContent = lb.subtitle || "";
-          nameWrap.appendChild(sub);
-          var progLine = document.createElement("span");
-          progLine.className = "act-book-sub";
-          progLine.setAttribute("data-act-progress", "brightminds-" + lb.n);
-          progLine.textContent = activityProgressText(activeProfile(), "brightminds-" + lb.n);
-          nameWrap.appendChild(progLine);
-          head.appendChild(num);
-          head.appendChild(nameWrap);
-          block.appendChild(head);
-          var list = document.createElement("div");
-          list.className = "act-list";
-          acts.forEach(function(a){
-            var b = document.createElement("button");
-            b.type = "button";
-            var doneIds = (activeProfile().activities || {})["brightminds-" + lb.n] || [];
-            var isDone = doneIds.indexOf(String(a.p)) !== -1;
-            b.className = "act-btn" + (isDone ? " is-done" : "");
-            b.setAttribute("data-act-book", "brightminds-" + lb.n);
-            b.setAttribute("data-act-id", String(a.p));
-            var label = document.createElement("span");
-            label.textContent = a.name;
-            var pg = document.createElement("span");
-            pg.className = "act-play";
-            pg.innerHTML = isDone ? "\u2713 Done" : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.9C8 3.4 7 4 7 4.8z"/></svg>Play';
-            b.appendChild(label);
-            b.appendChild(pg);
-            b.setAttribute("aria-label", a.name + " \u2014 from Book " + lb.n + ", \u201C" + lb.title + "\u201D. Play the activity here.");
-            b.addEventListener("click", function(){ openPlayActivity(lb, a); });
-            list.appendChild(b);
-          });
-          block.appendChild(list);
-          wrap.appendChild(block);
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "llt-book";
+          var img = document.createElement("img"); img.alt = ""; img.src = PICS[lb.coverKey] || "";
+          b.appendChild(img);
+          var num = document.createElement("span"); num.className = "spine-num"; num.textContent = lb.n; num.setAttribute("aria-hidden","true"); b.appendChild(num);
+          var nm = document.createElement("span"); nm.className = "llt-book-name"; nm.textContent = "Book " + lb.n + " \u00B7 " + lb.title; b.appendChild(nm);
+          var prog = document.createElement("span"); prog.className = "act-book-sub"; prog.setAttribute("data-act-progress","brightminds-"+lb.n); prog.textContent = activityProgressText(activeProfile(), "brightminds-" + lb.n); b.appendChild(prog);
+          b.setAttribute("aria-label", "Book " + lb.n + ", \u201C" + lb.title + "\u201D \u2014 Brightwood Explorers activities");
+          b.addEventListener("click", function(){ openBrightwoodBook(lb, acts); });
+          wrap.appendChild(b);
         });
         renderLLTActivities();
       }
+      function openBrightwoodBook(lb, acts){
+        $("activitiesHome").hidden = true;
+        $("activitiesBook").hidden = false;
+        var head = $("activitiesBookHead"); head.innerHTML = "";
+        var headRow = document.createElement("div"); headRow.className = "act-book-head"; headRow.style.marginTop = "14px";
+        var num = document.createElement("span"); num.className = "act-book-num"; num.style.backgroundColor = lb.color; num.textContent = lb.n; headRow.appendChild(num);
+        var nameWrap = document.createElement("span"); nameWrap.className = "act-book-name"; nameWrap.textContent = "Book " + lb.n + " \u00B7 " + lb.title;
+        var sub = document.createElement("span"); sub.className = "act-book-sub"; sub.textContent = lb.subtitle || ""; nameWrap.appendChild(sub);
+        var prog = document.createElement("span"); prog.className = "act-book-sub"; prog.setAttribute("data-act-progress","brightminds-"+lb.n); prog.textContent = activityProgressText(activeProfile(), "brightminds-" + lb.n); nameWrap.appendChild(prog);
+        headRow.appendChild(nameWrap); head.appendChild(headRow);
+        var list = $("activitiesActs"); list.innerHTML = "";
+        acts.forEach(function(a){
+          var doneIds = (activeProfile().activities || {})["brightminds-" + lb.n] || [];
+          var isDone = doneIds.indexOf(String(a.p)) !== -1;
+          var b = document.createElement("button"); b.type = "button";
+          b.className = "act-btn" + (isDone ? " is-done" : "");
+          b.setAttribute("data-act-book", "brightminds-" + lb.n); b.setAttribute("data-act-id", String(a.p));
+          var label = document.createElement("span"); label.textContent = a.name; b.appendChild(label);
+          var pg = document.createElement("span"); pg.className = "act-play";
+          pg.innerHTML = isDone ? "\u2713 Done" : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.9C8 3.4 7 4 7 4.8z"/></svg>Play';
+          b.appendChild(pg);
+          b.setAttribute("aria-label", a.name + " \u2014 from Book " + lb.n + ", \u201C" + lb.title + "\u201D. Play the activity here.");
+          b.addEventListener("click", function(){ openPlayActivity(lb, a); });
+          list.appendChild(b);
+        });
+      }
+      document.addEventListener("click", function(e){ if(e.target && e.target.id === "activitiesBackBtn"){ $("activitiesBook").hidden = true; $("activitiesHome").hidden = false; } });
 
-      
       function lltQ(q){ return { name:"Your Turn", how:"Talk about it together!", kind:"q", q:q, done:"Lovely talking together!" }; }
       function lltTr(name, how, pts){ return { name:name, how:how, kind:"trace", pts:pts, done:"You traced the whole path!" }; }
       var LLT_ACT = {
