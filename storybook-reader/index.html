@@ -10464,7 +10464,7 @@
           if (appMode === "kids" && !shownToKids("brightminds-" + lb.n)) return;
           var b = document.createElement("button");
           b.type = "button"; b.className = "llt-book";
-          var img = document.createElement("img"); img.alt = ""; img.src = PICS[lb.coverKey] || "";
+          var img = document.createElement("img"); img.alt = ""; img.loading = "lazy"; img.src = "covers/brightwood-book-" + lb.n + ".svg?v=dec25";
           b.appendChild(img);
           var num = document.createElement("span"); num.className = "spine-num"; num.textContent = lb.n; num.setAttribute("aria-hidden","true"); b.appendChild(num);
           var nm = document.createElement("span"); nm.className = "llt-book-name"; nm.textContent = "Book " + lb.n + " \u00B7 " + lb.title; b.appendChild(nm);
