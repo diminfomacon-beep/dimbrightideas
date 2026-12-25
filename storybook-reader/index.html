@@ -273,6 +273,22 @@
       .shelf-toggle-btn svg { transition: transform 0.2s ease; flex: none; }
       .shelf-toggle-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
       @media (prefers-reduced-motion: reduce) { .shelf-toggle-btn svg { transition: none; } .shelf-toggle-btn:active { transform: none; } }
+      .shelf-cards { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin: 20px 2px 0; }
+      .shelves.is-adult .shelf-cards { order: 1; }
+      .shelf-card { padding: 0; overflow: hidden; cursor: pointer; border-radius: 18px; background: #FBF3DF;
+        border: 2px solid #C9A24B; box-shadow: inset 0 0 0 3px #FBF3DF, inset 0 0 0 5px rgba(201,162,75,.55), var(--shadow-soft);
+        display: flex; flex-direction: column; font: inherit; }
+      .shelf-card[aria-expanded="true"] { outline: 3px solid #E3B341; outline-offset: 2px; }
+      .shelf-card-books { display: block; padding: 14px 10px 8px; }
+      .shelf-card-books img { width: 100%; max-width: 190px; height: auto; display: block; margin: 0 auto; }
+      .shelf-card--kids .shelf-card-books img { transform: scaleX(-1); }
+      .shelf-card-foot { margin-top: auto; padding: 12px 6px 14px; color: #FFF8E7; text-align: center; }
+      .shelf-card--adult .shelf-card-foot { background: linear-gradient(180deg,#6B4226,#4A2C17); }
+      .shelf-card--kids .shelf-card-foot { background: linear-gradient(180deg,#0E7C7B,#095E5D); }
+      .shelf-card--my .shelf-card-foot { background: linear-gradient(180deg,#7B3FA0,#5B2A7A); }
+      .shelf-card-title { display: block; font-family: Georgia, "Times New Roman", serif; font-weight: 700;
+        font-size: clamp(1rem, 3.4vw, 1.3rem); line-height: 1.2; }
+      .shelf-card-sub { display: block; margin-top: 4px; font-weight: 800; font-size: .85rem; }
       
       .series-list { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
       .series-banner {
@@ -1356,38 +1372,29 @@
       .account-msg.error { color: var(--danger); }
       
       .daily-thought {
-        margin: 18px 2px 0; padding: 18px 22px; border-radius: 22px;
-        border: 3px solid #C9902E;
-        background:
-          radial-gradient(circle at 92% 0%, rgba(255, 217, 100, 0.22), transparent 46%),
-          linear-gradient(120deg, #2A1450 0%, #4C1D95 62%, #6D28D9 100%);
-        color: #FFF7E0; box-shadow: var(--shadow-soft);
-        display: flex; gap: 16px; align-items: flex-start;
+        position: relative; margin: 18px 2px 0; padding: 26px 30px 30px; border-radius: 18px;
+        border: 2px solid #C9A24B; text-align: center;
+        background: linear-gradient(180deg, #FFF9EA 0%, #FBF0D8 100%);
+        box-shadow: inset 0 0 0 4px #FFF9EA, inset 0 0 0 6px rgba(201,162,75,.6), var(--shadow-soft);
+        color: #14532D;
       }
-      .daily-thought-star {
-        flex: none; width: 46px; height: 46px; border-radius: 50%;
-        display: grid; place-items: center; color: #5B3413;
-        background: radial-gradient(circle at 35% 30%, #FFE9A8 0%, #FFC93C 70%, #F5A623 100%);
-        border: 3px solid rgba(255, 247, 224, 0.85);
-        box-shadow: 0 4px 10px rgba(20, 6, 46, 0.45);
+      .daily-thought::before, .daily-thought::after {
+        content: "\2766"; position: absolute; color: #B8860B; font-size: 1.15rem; line-height: 1;
       }
+      .daily-thought::before { top: 12px; left: 16px; }
+      .daily-thought::after { bottom: 12px; right: 16px; transform: rotate(180deg); }
+      .daily-thought-star, .daily-thought-date { display: none; }
       .daily-thought-label {
-        margin: 0; font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 800;
-        font-size: 0.98rem; letter-spacing: 0.03em; color: #FFD968;
+        margin: 0; font-family: "Nunito", sans-serif; font-weight: 900; text-transform: uppercase;
+        font-size: .95rem; letter-spacing: .18em; color: #9A6B14;
       }
+      .daily-thought-divider { margin: 10px auto 4px; color: #B8860B; font-size: .8rem; letter-spacing: .6em; }
       .daily-thought-text {
-        margin: 4px 0 0; font-size: clamp(1.14rem, 2.6vw, 1.38rem);
-        line-height: 1.45; font-weight: 700;
+        margin: 6px 0 0; font-family: Georgia, "Times New Roman", serif; font-weight: 700;
+        font-size: clamp(1.35rem, 4.6vw, 1.9rem); line-height: 1.3; color: #14532D;
       }
-      .daily-thought-date {
-        margin: 8px 0 0; font-size: 0.88rem; font-weight: 700;
-        color: rgba(255, 247, 224, 0.78);
-      }
-      @media (max-width: 560px) {
-        .daily-thought { padding: 14px 16px; gap: 12px; }
-        .daily-thought-star { width: 38px; height: 38px; }
-      }
-      
+      @media (max-width: 560px) { .daily-thought { padding: 20px 18px 24px; } }
+
       .adult-sample-teaser {
         width: 100%; margin: 16px 2px 0; padding: 16px 20px;
         display: flex; align-items: center; gap: 20px; text-align: left;
@@ -1881,6 +1888,7 @@
           <span class="daily-thought-star" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.5L12 17.4l-5.9 3.2 1.3-6.5L2.5 9.5l6.6-.8z"/></svg></span>
           <div>
             <p class="daily-thought-label">A Bright Thought for Today</p>
+            <p class="daily-thought-divider" aria-hidden="true">&mdash; &#9670; &mdash;</p>
             <p class="daily-thought-text" id="dailyThoughtText"></p>
             <p class="daily-thought-date" id="dailyThoughtDate"></p>
           </div>
@@ -2143,10 +2151,18 @@
           </div>
         </div>
         </div>
-        <div class="shelf-toggle-bar shelf-toggle-bar--adult" id="viewAdultBar" hidden>
-          <button id="viewAdultShelfBtn" class="shelf-toggle-btn" type="button" aria-expanded="false" aria-controls="adultShelfBlock">
-            <span id="viewAdultShelfLabel">Show Adult Bookshelf</span>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        <div class="shelf-cards" id="shelfCards" hidden>
+          <button id="viewAdultShelfBtn" class="shelf-card shelf-card--adult" type="button" aria-expanded="false" aria-controls="adultShelfBlock">
+            <span class="shelf-card-books"><img src="books-stack.svg" alt="" /></span>
+            <span class="shelf-card-foot"><span class="shelf-card-title" id="viewAdultShelfLabel">Adult Bookshelf</span><span class="shelf-card-sub">For you</span></span>
+          </button>
+          <button id="viewKidsShelfBtn" class="shelf-card shelf-card--kids" type="button" aria-expanded="false" aria-controls="kidsShelfBlock">
+            <span class="shelf-card-books"><img src="books-stack.svg" alt="" /></span>
+            <span class="shelf-card-foot"><span class="shelf-card-title" id="viewKidsShelfLabel">Kids Bookshelf</span><span class="shelf-card-sub" id="kidsShelfSub">For kids</span></span>
+          </button>
+          <button id="viewMyShelfBtn" class="shelf-card shelf-card--my" type="button" aria-controls="ownShelfBlock">
+            <span class="shelf-card-books"><img src="books-stack.svg" alt="" /></span>
+            <span class="shelf-card-foot"><span class="shelf-card-title">My Bookshelf</span><span class="shelf-card-sub">Your books</span></span>
           </button>
         </div>
         <div class="section-card" id="profileManager" aria-labelledby="profileManagerTitle" hidden>
@@ -2180,12 +2196,6 @@
             </div>
           </form>
           </div>
-        </div>
-        <div class="shelf-toggle-bar shelf-toggle-bar--kids" id="viewKidsBar" hidden>
-          <button id="viewKidsShelfBtn" class="shelf-toggle-btn" type="button" aria-expanded="false" aria-controls="kidsShelfBlock">
-            <span id="viewKidsShelfLabel">Show Kids Bookshelf</span>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
         </div>
         </div>
 
@@ -11359,10 +11369,11 @@
         var adult = appMode === "adult";
         $("kidsShelfBlock").hidden = adult && !kidsShelfOpen;
         $("viewKidsShelfBtn").setAttribute("aria-expanded", kidsShelfOpen ? "true" : "false");
-        $("viewKidsShelfLabel").textContent = kidsShelfOpen ? "Hide Kids Bookshelf" : "Show Kids Bookshelf";
+        $("viewKidsShelfLabel").textContent = "Kids Bookshelf";
+        var ksub = $("kidsShelfSub"); if (ksub && typeof profiles !== "undefined" && profiles.length) ksub.textContent = profiles.map(function(p){return p.name;}).join(" \u00b7 ");
         $("adultShelfBlock").hidden = !adult || !adultShelfOpen;
         $("viewAdultShelfBtn").setAttribute("aria-expanded", adultShelfOpen ? "true" : "false");
-        $("viewAdultShelfLabel").textContent = adultShelfOpen ? "Hide Adult Bookshelf" : "Show Adult Bookshelf";
+        $("viewAdultShelfLabel").textContent = "Adult Bookshelf";
         if (!$("kidsShelfBlock").hidden) loadSeriesScenes();
         if (!$("adultShelfBlock").hidden) loadWomanCover();
       }
@@ -11381,6 +11392,9 @@
         adultShelfOpen = !adultShelfOpen;
         updateShelfToggles();
         if (adultShelfOpen) scrollShelfIntoView($("adultShelfBlock"));
+      });
+      $("viewMyShelfBtn").addEventListener("click", function () {
+        scrollShelfIntoView($("ownShelfBlock"));
       });
       
       var openSeriesId = null;
@@ -11548,8 +11562,7 @@
         renderBuddies();
         
         $("shelvesWrap").classList.toggle("is-adult", adult);
-        $("viewKidsBar").hidden = !adult;
-        $("viewAdultBar").hidden = !adult;
+        $("shelfCards").hidden = !adult;
         $("dailyThoughtCard").hidden = !adult;
         
         $("adultSampleTeaser").hidden = !adult;
