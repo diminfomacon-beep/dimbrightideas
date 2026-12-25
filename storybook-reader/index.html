@@ -11368,6 +11368,7 @@
       function updateShelfToggles() {
         var adult = appMode === "adult";
         $("kidsShelfBlock").hidden = adult && !kidsShelfOpen;
+        $("profileManager").hidden = !adult || !kidsShelfOpen;
         $("viewKidsShelfBtn").setAttribute("aria-expanded", kidsShelfOpen ? "true" : "false");
         $("viewKidsShelfLabel").textContent = "Kids Bookshelf";
         var ksub = $("kidsShelfSub"); if (ksub && typeof profiles !== "undefined" && profiles.length) ksub.textContent = profiles.map(function(p){return p.name;}).join(" \u00b7 ");
