@@ -161,6 +161,10 @@
       @media (prefers-reduced-motion: reduce) { .hero-star { animation: none; } }
       @media (max-width: 560px) { .hero-char { height: 48%; } }
       @media (max-width: 430px) { .hero-char { display: none; } }
+      .hero-card{height:auto;aspect-ratio:1200/360;border:none;background:transparent;box-shadow:none;overflow:visible;container-type:inline-size}
+      .hero-banner{width:100%;height:auto;display:block}
+      .hero-plate{position:absolute;left:50.1%;top:78.6%;transform:translate(-50%,-50%);width:21%;text-align:center;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:Georgia,serif;font-size:4.1cqw;letter-spacing:.05em;color:#45320e;text-shadow:0 1px 0 rgba(255,242,205,.65);pointer-events:none}
+
       /* "Pick a book to read" heads the shelves in Kids mode and
          your own bookshelf in Adult mode (see the order rules). */
       .pick-heading { margin-bottom: 2px; }
@@ -1869,124 +1873,8 @@
           <button id="kidsModeBtn" class="btn btn-ghost btn-small" type="button" hidden>Switch to Kids mode</button>
         </div>
         <div class="hero-card">
-          <svg class="hero-scene" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-            <defs>
-              <linearGradient id="heroSky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#22104A" />
-                <stop offset="0.55" stop-color="#4C1D95" />
-                <stop offset="1" stop-color="#6D28D9" />
-              </linearGradient>
-              <radialGradient id="heroGlow" cx="0.5" cy="0.5" r="0.5">
-                <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.20" />
-                <stop offset="1" stop-color="#FFFFFF" stop-opacity="0" />
-              </radialGradient>
-              <linearGradient id="heroWood" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#A9743F" />
-                <stop offset="1" stop-color="#5F3A1E" />
-              </linearGradient>
-              <mask id="heroMoonCut">
-                <rect width="1200" height="300" fill="#FFFFFF" />
-                <circle cx="1080" cy="44" r="30" fill="#000000" />
-              </mask>
-            </defs>
-            <rect width="1200" height="300" fill="url(#heroSky)" />
-            <ellipse cx="600" cy="120" rx="430" ry="150" fill="url(#heroGlow)" />
-            <!-- crescent moon -->
-            <circle cx="1058" cy="62" r="46" fill="#FFE9A8" opacity="0.18" />
-            <circle cx="1058" cy="62" r="33" fill="#FFE9A8" mask="url(#heroMoonCut)" />
-            <!-- stars -->
-            <g fill="#FFF3C4">
-              <circle cx="70" cy="42" r="3" />
-              <circle cx="180" cy="96" r="2.4" />
-              <circle cx="300" cy="34" r="2.8" />
-              <circle cx="430" cy="70" r="2.2" />
-              <circle cx="540" cy="28" r="3" />
-              <circle cx="700" cy="52" r="2.4" />
-              <circle cx="820" cy="30" r="2.8" />
-              <circle cx="930" cy="88" r="2.2" />
-              <circle cx="1150" cy="130" r="2.6" />
-              <circle cx="40" cy="140" r="2.2" />
-              <circle cx="1120" cy="180" r="2.2" />
-              <circle cx="250" cy="150" r="2" />
-            </g>
-            <g fill="#FFE9A8">
-              <path class="hero-star" style="animation-delay: 0s" transform="translate(140 52)" d="M0 -11 L2.8 -2.8 L11 0 L2.8 2.8 L0 11 L-2.8 2.8 L-11 0 L-2.8 -2.8 Z" />
-              <path class="hero-star" style="animation-delay: 0.9s" transform="translate(648 96)" d="M0 -9 L2.3 -2.3 L9 0 L2.3 2.3 L0 9 L-2.3 2.3 L-9 0 L-2.3 -2.3 Z" />
-              <path class="hero-star" style="animation-delay: 1.7s" transform="translate(884 44)" d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3 Z" />
-              <path class="hero-star" style="animation-delay: 2.4s" transform="translate(382 118)" d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2 Z" />
-            </g>
-            <!-- soft clouds -->
-            <g fill="#FFFFFF" opacity="0.07">
-              <ellipse cx="210" cy="120" rx="110" ry="20" />
-              <ellipse cx="950" cy="140" rx="130" ry="22" />
-            </g>
-            <!-- shadowed bay behind the books -->
-            <rect x="0" y="156" width="1200" height="104" fill="#140830" opacity="0.38" />
-            <!-- book spines, left cluster -->
-            <g>
-              <rect x="34" y="168" width="34" height="88" rx="4" fill="#DB2777" /><rect x="34" y="180" width="34" height="5" fill="#FFFFFF" opacity="0.35" />
-              <rect x="74" y="158" width="30" height="98" rx="4" fill="#0D9488" /><rect x="74" y="170" width="30" height="5" fill="#FFFFFF" opacity="0.35" />
-              <rect x="110" y="176" width="38" height="80" rx="4" fill="#F59E0B" /><rect x="110" y="188" width="38" height="5" fill="#FFFFFF" opacity="0.35" />
-              <rect x="154" y="164" width="28" height="92" rx="4" fill="#3B82F6" /><rect x="154" y="176" width="28" height="5" fill="#FFFFFF" opacity="0.35" />
-              <rect x="188" y="172" width="34" height="84" rx="4" fill="#A855F7" /><rect x="188" y="184" width="34" height="5" fill="#FFFFFF" opacity="0.35" />
-              <rect x="228" y="160" width="30" height="96" rx="4" fill="#22C55E" /><rect x="228" y="172" width="30" height="5" fill="#FFFFFF" opacity="0.35" />
-              <g transform="rotate(13 292 256)"><rect x="276" y="166" width="32" height="90" rx="4" fill="#EF4444" /><rect x="276" y="178" width="32" height="5" fill="#FFFFFF" opacity="0.35" /></g>
-            </g>
-            <!-- little potted plant -->
-            <g>
-              <path d="M352 256 L386 256 L380 226 L358 226 Z" fill="#B45309" />
-              <ellipse cx="369" cy="214" rx="7" ry="16" fill="#34D399" transform="rotate(-18 369 214)" />
-              <ellipse cx="356" cy="218" rx="6" ry="13" fill="#10B981" transform="rotate(-38 356 218)" />
-              <ellipse cx="382" cy="218" rx="6" ry="13" fill="#6EE7B7" transform="rotate(24 382 218)" />
-            </g>
-            <!-- stack of books, right of centre -->
-            <g>
-              <rect x="806" y="240" width="128" height="16" rx="5" fill="#0D9488" />
-              <rect x="818" y="224" width="106" height="16" rx="5" fill="#F59E0B" />
-              <rect x="830" y="208" width="84" height="16" rx="5" fill="#DB2777" />
-            </g>
-            <!-- book spines, right cluster -->
-            <g>
-              <rect x="952" y="166" width="32" height="90" rx="4" fill="#EAB308" /><rect x="952" y="178" width="32" height="5" fill="#FFFFFF" opacity="0.35" />
-              <rect x="990" y="158" width="30" height="98" rx="4" fill="#EC4899" /><rect x="990" y="170" width="30" height="5" fill="#FFFFFF" opacity="0.35" />
-              <rect x="1026" y="174" width="36" height="82" rx="4" fill="#14B8A6" /><rect x="1026" y="186" width="36" height="5" fill="#FFFFFF" opacity="0.35" />
-              <rect x="1068" y="162" width="30" height="94" rx="4" fill="#6366F1" /><rect x="1068" y="174" width="30" height="5" fill="#FFFFFF" opacity="0.35" />
-              <rect x="1104" y="170" width="34" height="86" rx="4" fill="#F97316" /><rect x="1104" y="182" width="34" height="5" fill="#FFFFFF" opacity="0.35" />
-              <rect x="1144" y="160" width="28" height="96" rx="4" fill="#A855F7" /><rect x="1144" y="172" width="28" height="5" fill="#FFFFFF" opacity="0.35" />
-            </g>
-            <!-- open storybook in the middle -->
-            <g transform="translate(600 226)">
-              <path d="M0 6 C-44 -12 -84 -14 -116 -4 L-116 34 C-84 24 -44 26 0 42 Z" fill="#B91C1C" />
-              <path d="M0 6 C44 -12 84 -14 116 -4 L116 34 C84 24 44 26 0 42 Z" fill="#B91C1C" />
-              <path d="M0 0 C-42 -17 -80 -19 -110 -10 L-110 28 C-80 19 -42 20 0 36 Z" fill="#FFF7E0" />
-              <path d="M0 0 C42 -17 80 -19 110 -10 L110 28 C80 19 42 20 0 36 Z" fill="#FFF3D6" />
-              <path d="M0 0 L0 36" stroke="#E7D3A1" stroke-width="2.5" />
-              <g stroke="#D9C08A" stroke-width="3" stroke-linecap="round">
-                <path d="M-92 2 L-30 8" /><path d="M-92 13 L-30 19" />
-                <path d="M30 8 L92 2" /><path d="M30 19 L92 13" />
-              </g>
-              <g fill="#F5C04E">
-                <path class="hero-star" style="animation-delay: 0.4s" transform="translate(-26 -34) scale(0.8)" d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5 Z" />
-                <path class="hero-star" style="animation-delay: 1.3s" transform="translate(18 -52) scale(0.65)" d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5 Z" />
-                <path class="hero-star" style="animation-delay: 2.1s" transform="translate(44 -26) scale(0.55)" d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5 Z" />
-              </g>
-            </g>
-            <!-- shelf plank -->
-            <rect x="0" y="256" width="1200" height="15" fill="url(#heroWood)" />
-            <rect x="0" y="256" width="1200" height="3" fill="#FFFFFF" opacity="0.18" />
-            <rect x="0" y="271" width="1200" height="29" fill="#1B0B38" />
-          </svg>
-          <img class="hero-char hero-char--left" data-pic="finn" alt="" aria-hidden="true" />
-          <img class="hero-char hero-char--right" data-pic="lumi" alt="" aria-hidden="true" />
-          <div class="hero-title">
-            <h1>Once upon a bookshelf&hellip;</h1>
-            <svg class="hero-flourish" viewBox="0 0 200 20" aria-hidden="true" focusable="false">
-              <path d="M4 10 H76" stroke="#F5C04E" stroke-width="3" stroke-linecap="round" />
-              <path d="M124 10 H196" stroke="#F5C04E" stroke-width="3" stroke-linecap="round" />
-              <path d="M100 1.5 L102.7 7.3 L108.5 10 L102.7 12.7 L100 18.5 L97.3 12.7 L91.5 10 L97.3 7.3 Z" fill="#F5C04E" />
-            </svg>
-            <p class="hero-kids-tag" id="heroKidsTag" hidden>KIDS</p>
-          </div>
+          <img class="hero-banner" src="banner.svg" alt="Once Upon a Bookshelf" />
+          <div class="hero-plate" id="heroPlate">Welcome</div>
         </div>
         <p id="libMsg" class="lib-msg" role="status"></p>
         <div class="daily-thought" id="dailyThoughtCard">
@@ -3656,7 +3544,7 @@
         b.title = color.label;
         return b;
       }
-      function renderProfileSwitcher() {
+      function renderProfileSwitcher() { var hp=$("heroPlate"); if(hp&&typeof appMode!=="undefined"&&appMode==="kids") hp.textContent=activeProfile().name;
         enforceDeviceLock();
         var locked = deviceLockedProfile();
         var active = activeProfile();
@@ -11635,7 +11523,7 @@
         $("accountMsg").hidden = !adult;
         /* The hero card wears a big KIDS pill under its golden accent
            line in Kids mode only — Adult mode's card stays as it was. */
-        $("heroKidsTag").hidden = adult;
+        $("heroPlate").textContent = adult ? "Welcome" : activeProfile().name;
         /* The shelf-footer credit links to the D.I.M. site in Adult
            mode; in Kids mode it is plain text, nothing tappable. */
         $("creditAdult").hidden = !adult;
