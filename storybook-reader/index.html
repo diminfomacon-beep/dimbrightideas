@@ -923,6 +923,10 @@
       .section-card h2 { font-family:"Baloo 2",sans-serif; margin:0 0 6px; font-size:1.35rem; line-height:1.15; }
       .section-card p.lead { margin:0 0 14px; color:var(--ink-soft); font-weight:600; }
       .stats-row { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
+      .progress-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+      .progress-stats .stat-pill { min-width:0; padding:10px 6px; text-align:center; }
+      .progress-stats .stat-pill strong { font-size:1.25rem; white-space:nowrap; }
+      .progress-stats .stat-pill span { font-size:.8rem; }
       .stat-pill { flex:1 1 140px; background:var(--bg); border:2px solid var(--line); border-radius:14px; padding:12px 14px; }
       .stat-pill strong { display:block; font-size:1.5rem; line-height:1; font-family:"Baloo 2",sans-serif; }
       .stat-pill span { font-size:.9rem; font-weight:700; color:var(--ink-soft); }
@@ -2192,18 +2196,17 @@
 
         <div class="section-card" id="progressCard" aria-labelledby="progressTitle">
           <h2 id="progressTitle">My badges &amp; stars</h2>
-          <p class="lead">Finish a book to earn a star. Finish all of a book’s Play Nook activities — or all 6 books in a series — to earn its badge. Come back and read on different days to keep your streak going.</p>
-          <div class="stats-row">
-            <div class="stat-pill"><strong><span id="starsCount">0</span> <span class="stars-star" aria-hidden="true">★</span></strong><span>Stars earned</span></div>
+          <p class="lead">Finish a book to earn a star.<br />Finish all books in a series to earn a badge.<br />Come back every day to keep your reading streak going.</p>
+          <div class="stats-row progress-stats">
+            <div class="stat-pill"><strong><span id="starsCount">0</span> <span class="stars-star" aria-hidden="true">★</span></strong><span>Stars</span></div>
+            <div class="stat-pill"><strong id="badgesCount">0</strong><span>Badges</span></div>
             <div class="stat-pill"><strong id="streakCount">0 days</strong><span>Reading streak</span></div>
-            <div class="stat-pill"><strong id="badgesCount">0</strong><span>Badges earned</span></div>
           </div>
-          <div id="badgesList" class="badge-list"><span class="badge-empty">No badges yet — finish your first book and it will appear here.</span></div>
+          <div id="badgesList" class="badge-list"><span class="badge-empty">No badges yet.</span></div>
         </div>
 
         <div class="section-card" id="feelingsCard" aria-labelledby="feelingsTitle">
           <h2 id="feelingsTitle">How are you feeling today?</h2>
-          <p class="lead">Tap the face that feels most like you right now. Just like the Brightwood explorers, every feeling matters.</p>
           <div class="host-row">
             <img data-pic="mochi" alt="" />
             <p><strong>Mochi</strong> is checking in with you &mdash; sweet and caring, just like a good friend.</p>
@@ -8859,7 +8862,7 @@
         $("streakCount").textContent = streak + (streak===1?" day":" days");
         $("badgesCount").textContent = String(keys.length);
         var list=$("badgesList"); list.innerHTML="";
-        if(!keys.length){ list.innerHTML='<span class="badge-empty">No badges yet — finish all of a book\u2019s Play Nook activities, or all 6 books in a series, and your badge will appear here.</span>'; }
+        if(!keys.length){ list.innerHTML='<span class="badge-empty">No badges yet.</span>'; }
         else {
           keys.sort(function(a,b){ return (p.badges[b].date||"").localeCompare(p.badges[a].date||""); });
           keys.forEach(function(k){
