@@ -959,18 +959,15 @@
       .riddle-card p{ margin:0; font-weight:700; line-height:1.45; }
       .riddle-answer { background:var(--panel); border:2px dashed var(--line); border-radius:10px; padding:10px 12px; font-weight:800; }
       /* Play Nook tabs: Memory match | Word search | Word scramble | Riddles */
-      .corner-tabs { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+      .corner-tabs { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px; }
       .nook-sub { font-family:"Baloo 2",sans-serif; font-size:1.15rem; margin:14px 0 10px; }
-      .corner-tab {
-        min-height:52px; padding:10px 22px; border-radius:999px;
-        border:2px solid var(--line); background:var(--bg); color:var(--ink);
-        font-weight:800; font-size:1rem; display:inline-flex; align-items:center; gap:8px;
-      }
-      .corner-tab svg { width:22px; height:22px; }
+      .corner-tab { min-height:96px; padding:12px; border-radius:18px; border:3px solid rgba(255,255,255,.7); color:#fff; font-weight:800; font-size:1rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; box-shadow:0 6px 14px rgba(0,0,0,.18); overflow:hidden; }
+      #tabMemory{background:linear-gradient(135deg,#7c3aed,#ec4899)} #tabSearch{background:linear-gradient(135deg,#0ea5e9,#22c55e)} #tabScramble{background:linear-gradient(135deg,#f97316,#eab308)} #tabRiddles{background:linear-gradient(135deg,#14b8a6,#6366f1)}
+      #tabActivities,#tabLLT{padding:0;justify-content:flex-end;background:#14532d} #tabLLT{background:#7c2d12}
+      .corner-tab img{width:100%;height:72px;object-fit:cover;display:block} .corner-tab span{padding:8px}
+      .corner-tab svg { width:34px; height:34px; }
       .corner-tab[aria-selected="true"] {
-        background:linear-gradient(135deg, var(--accent) 0%, var(--accent-pink) 130%);
-        border-color:transparent; color:#FFFFFF;
-        box-shadow:0 8px 18px rgba(124,58,237,0.3);
+        border-color:#FFD968; box-shadow:0 0 0 3px #FFD968,0 8px 18px rgba(0,0,0,.25);
       }
       /* Adult Play Nook: the kids' games don't belong on the grown-up
          page, so Adult mode swaps them for a wooden coming-soon sign
@@ -2263,12 +2260,10 @@
           <h3 class="nook-sub">Book Activities</h3>
           <div class="corner-tabs" role="tablist" aria-label="Book Activities">
             <button id="tabActivities" class="corner-tab" type="button" role="tab" aria-selected="false" aria-controls="activitiesPanel">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.7-1.5-3.9-2-8-2v14c4.1 0 6.3.5 8 2 1.7-1.5 3.9-2 8-2V4c-4.1 0-6.3.5-8 2Z"/><path d="M12 6v14"/></svg>
-              The Brightwood Explorers activities
+<img src="series-characters/brightwood-scene.jpg" alt=""><span>The Brightwood Explorers activities</span>
             </button>
             <button id="tabLLT" class="corner-tab" type="button" role="tab" aria-selected="false" aria-controls="lltPanel">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.5 5.6 6 .7-4.4 4.1 1.2 5.9L12 16.4l-5.3 2.9 1.2-5.9L3.5 9.3l6-.7Z"/></svg>
-              Little Learning Tools activities
+<img src="series-characters/little-learning-tools-scene.jpg" alt=""><span>Little Learning Tools activities</span>
             </button>
           </div>
           <div id="memoryPanel" role="tabpanel" aria-labelledby="tabMemory">
