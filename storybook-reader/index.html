@@ -1797,7 +1797,24 @@
         font-weight: 800; color: var(--accent-dark); text-decoration: underline;
       }
       .choice-book { font-weight: 800; color: var(--ink); }
-    </style>
+    
+/* Dec25 redesign */
+.hero-card{height:auto!important;aspect-ratio:1200/360;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+.hero-scene,.hero-char,.hero-title{display:none!important}
+.hero-banner{width:100%;display:block}
+.hero-plate{position:absolute;left:50%;top:79%;transform:translate(-50%,-50%);width:27%;text-align:center;font-family:Georgia,serif;font-weight:700;color:#5b4310;font-size:clamp(13px,2.6vw,26px);pointer-events:none}
+.account-chars{display:none!important}
+#kidsModeToggle{display:none!important}
+.daily-thought{background:linear-gradient(120deg,#fff6df,#f7e7bd)!important;color:#234d3a!important;border:3px solid #c9902e!important;border-radius:18px}
+.daily-thought-label{color:#8a6414!important}.daily-thought-date{color:#6b5a33!important}
+.shelf-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 2px}
+.shelf-card{border:3px solid #c9902e;background:linear-gradient(180deg,#fff8e6,#f3dfae);color:#234d3a;border-radius:16px;padding:12px 6px;font-weight:800;cursor:pointer}
+.shelf-card .books{display:block;font-size:22px;letter-spacing:2px}
+@media(max-width:560px){.shelf-cards{grid-template-columns:repeat(3,1fr)}.shelf-card{font-size:.82rem}}
+.next-book-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.kid-feelings-card{margin-top:14px}
+body.kids-mode .lead{font-size:1rem}
+</style>
   </head>
   <body>
     <script>
@@ -11931,5 +11948,35 @@
         }
       })();
     </script>
-  </body>
+  
+<script>
+(function(){
+function q(id){return document.getElementById(id)}
+function mode(){return document.body.classList.contains('kids-mode')|| (q('modeLabel')&&/kids/i.test(q('modeLabel').textContent))?'kids':'adult'}
+function kidName(){try{var raw=JSON.parse(localStorage.getItem('storybook-kid-profiles-v1')||'{}');var ps=raw.profiles||[];var a=ps.filter(function(x){return x.id===raw.activeId})[0]||ps[0];return a&&a.name?a.name:'Welcome'}catch(e){return 'Welcome'}}
+// banner
+var hero=document.querySelector('.hero-card');
+if(hero&&!q('heroBanner')){var img=document.createElement('img');img.id='heroBanner';img.className='hero-banner';img.src='banner.svg';img.alt='Once Upon a Bookshelf';hero.appendChild(img);var plate=document.createElement('div');plate.id='heroPlate';plate.className='hero-plate';hero.appendChild(plate);}
+// account to top
+var acct=q('accountRow'),modeRow=document.querySelector('.mode-row');
+if(acct&&modeRow&&modeRow.parentNode){modeRow.parentNode.insertBefore(acct,modeRow.nextSibling)}
+// shelf cards
+function card(label,target){var b=document.createElement('button');b.type='button';b.className='shelf-card';b.innerHTML='<span class="books">▮▮▮</span>'+label;b.onclick=function(){var t=q(target);if(t){t.click();}};return b}
+if(!q('shelfCards')){var row=document.createElement('div');row.id='shelfCards';row.className='shelf-cards';
+row.appendChild(card('Adult Bookshelf','viewAdultShelfBtn'));row.appendChild(card('Kids Bookshelf','viewKidsShelfBtn'));
+var personal=document.createElement('button');personal.type='button';personal.className='shelf-card';personal.innerHTML='<span class="books">▮▮▮</span>My Bookshelf';personal.onclick=function(){var t=q('ownShelfBlock');if(t)t.scrollIntoView({behavior:'smooth'})};row.appendChild(personal);
+var sample=q('adultSampleTeaser')||document.querySelector('.adult-sample-teaser');if(sample&&sample.parentNode)sample.parentNode.insertBefore(row,sample.nextSibling);}
+// kid feelings on adult page
+function feelings(){var old=q('kidFeelingsCard');if(old)old.remove();if(mode()!=='adult')return;try{var raw=JSON.parse(localStorage.getItem('storybook-kid-profiles-v1')||'{}');var ps=(raw.profiles||[]).filter(function(x){return x.feeling&&x.feeling.label});if(!ps.length)return;var c=document.createElement('div');c.id='kidFeelingsCard';c.className='section-card kid-feelings-card';c.innerHTML='<h2>How the kids feel today</h2>'+ps.map(function(x){return '<p><strong>'+x.name+'</strong> is feeling '+x.feeling.label.toLowerCase()+' today.</p>'}).join('');var f=q('feelingsCard');if(f&&f.parentNode)f.parentNode.insertBefore(c,f.nextSibling);}catch(e){}}
+// short kids text
+function shorten(){if(mode()!=='kids')return;var map={progressTitle:'My badges',feelingsTitle:'Tap a face',riddlesTitle:'Pick a game'};Object.keys(map).forEach(function(k){if(q(k))q(k).textContent=map[k]});document.querySelectorAll('#progressCard .lead,#feelingsCard .lead,#riddlesCard .lead,.host-row').forEach(function(e){e.style.display='none'});var be=document.querySelector('.badge-empty');if(be)be.textContent='No badges yet.';}
+// next book + order print in reader
+function readerTools(){var bar=q('readerPreorder');if(bar){bar.hidden=false;var btn=q('readerPreorderBtn');if(btn)btn.textContent='Order Print Copy — $12.99 + shipping';}
+if(q('nextBookBtn'))return;var title=q('bookTitle');if(!title)return;var row=document.createElement('div');row.className='next-book-row';var nb=document.createElement('button');nb.id='nextBookBtn';nb.className='btn btn-primary btn-small';nb.type='button';nb.textContent='Next Book ›';nb.onclick=function(){var cur=title.textContent.trim();var btns=[].slice.call(document.querySelectorAll('button'));var idx=-1;btns.forEach(function(b,i){if(b.textContent.indexOf(cur)>-1)idx=i});for(var i=idx+1;i<btns.length;i++){if(btns[i].closest('#libraryView')){btns[i].click();return}}alert('That was the last book in this series.')};row.appendChild(nb);var pr=q('page-row')||document.querySelector('.page-row');if(pr&&pr.parentNode)pr.parentNode.insertBefore(row,pr.nextSibling);}
+function refresh(){var plate=q('heroPlate');if(plate)plate.textContent=mode()==='kids'?kidName():'Welcome';feelings();shorten();readerTools();
+var sc=q('shelfCards');if(sc)sc.style.display=mode()==='kids'?'none':'grid';}
+refresh();setInterval(refresh,1500);
+})();
+</script>
+</body>
 </html>
