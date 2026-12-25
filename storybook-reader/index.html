@@ -2212,6 +2212,11 @@
           <p class="feeling-note" id="feelingNote" role="status"></p>
         </div>
 
+        <div class="section-card" id="kidsFeelingsCard" hidden>
+          <h2>How the kids are feeling</h2>
+          <div id="kidsFeelingsList"></div>
+        </div>
+
         <div class="section-card" id="riddlesCard" aria-labelledby="riddlesTitle">
           <h2 id="riddlesTitle">Kids Play Nook</h2>
           <p class="lead" id="playNookLead">Four little games to play together, all from the stories: match the feeling faces, hunt for hidden words, unscramble book words, or puzzle over a riddle &mdash; plus the hands-on activities from the Brightwood and Little Learning Tools books, remade to play right here.</p>
@@ -8979,6 +8984,20 @@
           grid.appendChild(b);
         });
         if(saved && saved.date===today){ $("feelingNote").textContent="Today you picked: "+saved.label+". You can tap a different face any time to change it."; }
+        var kfc=$("kidsFeelingsCard"), kfl=$("kidsFeelingsList");
+        if(kfc&&kfl){
+          var adult=typeof appMode==="undefined"||appMode!=="kids";
+          kfc.hidden=!adult;
+          if(adult){
+            kfl.innerHTML="";
+            profileState.profiles.forEach(function(pr){
+              var row=document.createElement("p"); row.className="feeling-note";
+              var f=pr.feeling&&pr.feeling.date===today?pr.feeling:null;
+              row.textContent=f?pr.name+" is feeling "+f.label.toLowerCase()+" today.":pr.name+" hasn't picked a feeling today.";
+              kfl.appendChild(row);
+            });
+          }
+        }
       }
       // Riddles
       var RIDDLES=[
