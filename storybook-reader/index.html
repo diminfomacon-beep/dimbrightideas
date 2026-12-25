@@ -1354,21 +1354,20 @@
 
       /* ---------- Account (sign-in) ---------- */
       .account-row {
-        margin-top: 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-        background:
-          radial-gradient(circle at 10% 18%, color-mix(in srgb, #FFD964 55%, transparent), transparent 42%),
-          radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--accent-pink) 38%, transparent), transparent 46%),
-          radial-gradient(circle at 78% 92%, color-mix(in srgb, var(--accent-teal) 30%, transparent), transparent 44%),
-          linear-gradient(120deg, var(--accent-soft) 0%, color-mix(in srgb, var(--accent-pink) 14%, var(--panel)) 55%, color-mix(in srgb, #FFD964 20%, var(--panel)) 100%);
-        border: 3px solid var(--accent); border-radius: 22px; padding: 14px 18px;
-        box-shadow: var(--shadow-soft);
+        margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        flex: 1 1 260px; padding: 2px;
+      }
+      .account-row[hidden] { display: none; }
+      #signOutBtn {
+        background: #fff; border: 2px solid #e3d3ae; color: #6b5136;
+        font-weight: 900; font-size: 13px; padding: 8px 14px; border-radius: 999px;
       }
       .account-chars { display: inline-flex; align-items: center; flex: none; }
       .account-chars img.char-face:first-child { transform: rotate(-6deg); }
       .account-chars img.char-face:last-child { transform: rotate(5deg); }
-      .account-status { margin: 0; font-weight: 700; flex: 1 1 220px; }
+      .account-status { margin: 0; font-weight: 800; flex: 1 1 180px; }
       .account-status .who { color: var(--accent-dark); font-weight: 800; }
-      .account-msg { min-height: 1.3em; margin: 8px 2px 0; font-weight: 700; color: var(--accent-dark); }
+      .account-msg { flex: 1 1 100%; min-height: 0; margin: 0 2px; font-weight: 700; color: var(--accent-dark); }
       .account-msg.error { color: var(--danger); }
       
       .daily-thought {
@@ -1872,11 +1871,16 @@
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
             Grown-Ups
           </button>
-          <button id="kidsModeToggle" class="mode-switch" type="button" role="switch" aria-checked="false" aria-label="Kids mode" hidden>
-            <span>Kids mode</span>
-            <span class="mode-switch-track" aria-hidden="true"><span class="mode-switch-knob"></span></span>
-            <span id="kidsModeState">Off</span>
+        <div class="account-row" id="accountRow">
+          <p class="account-status" id="accountStatus">You&rsquo;re reading as a guest. Try one of our free books, or sign in and subscribe to access all the books.</p>
+          <button id="signInBtn" class="btn btn-signin" type="button">
+            <span class="g-chip" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.58v2.97h3.87c2.27-2.09 3.57-5.17 3.57-8.74z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-2.97c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.07A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.31A7.2 7.2 0 0 1 4.89 12c0-.8.14-1.58.38-2.31V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.07z"/><path fill="#EA4335" d="M12 4.73c1.76 0 3.35.61 4.6 1.8l3.44-3.44A11.98 11.98 0 0 0 12 0 11.99 11.99 0 0 0 1.29 6.62l3.98 3.07C6.22 6.84 8.87 4.73 12 4.73z"/></svg></span>
+            Sign in with Google
           </button>
+          <button id="signOutBtn" class="btn btn-ghost btn-small" type="button" hidden>Sign out</button>
+          <button id="subscribeBtn" class="btn btn-primary btn-small" type="button" hidden>Subscribe</button>
+        </div>
+        <p id="accountMsg" class="account-msg" role="status"></p>
           <button id="kidsModeBtn" class="btn btn-ghost btn-small" type="button" hidden>Switch to Kids mode</button>
         </div>
         <div class="hero-card">
@@ -1893,23 +1897,6 @@
             <p class="daily-thought-date" id="dailyThoughtDate"></p>
           </div>
         </div>
-        <div class="account-row" id="accountRow">
-          <span class="account-chars" aria-hidden="true">
-            <img class="char-face" data-pic="lumi" alt="" />
-            <img class="char-face" data-pic="finn" alt="" />
-            <img class="char-face" data-pic="mochi" alt="" />
-            <img class="char-face" data-pic="wren" alt="" />
-            <img class="char-face" data-pic="bramble" alt="" />
-          </span>
-          <p class="account-status" id="accountStatus">You&rsquo;re reading as a guest. Try one of our free books, or sign in and subscribe to access all the books.</p>
-          <button id="signInBtn" class="btn btn-signin" type="button">
-            <span class="g-chip" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.58v2.97h3.87c2.27-2.09 3.57-5.17 3.57-8.74z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-2.97c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.07A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.31A7.2 7.2 0 0 1 4.89 12c0-.8.14-1.58.38-2.31V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.07z"/><path fill="#EA4335" d="M12 4.73c1.76 0 3.35.61 4.6 1.8l3.44-3.44A11.98 11.98 0 0 0 12 0 11.99 11.99 0 0 0 1.29 6.62l3.98 3.07C6.22 6.84 8.87 4.73 12 4.73z"/></svg></span>
-            Sign in with Google
-          </button>
-          <button id="signOutBtn" class="btn btn-ghost btn-small" type="button" hidden>Sign out</button>
-          <button id="subscribeBtn" class="btn btn-primary btn-small" type="button" hidden>Subscribe</button>
-        </div>
-        <p id="accountMsg" class="account-msg" role="status"></p>
         <button type="button" class="adult-sample-teaser" id="adultSampleTeaser" data-adult-open="woman-rediscovered" aria-label="Open A Woman Rediscovered — free sample, read and listen" hidden>
           <span class="sample-spine-wrap" aria-hidden="true">
             <span class="sample-spine"><span class="sample-spine-title">A Woman Rediscovered</span></span>
@@ -11533,7 +11520,6 @@
       });
       function applyMode() {
         var adult = appMode === "adult";
-        var kidsOn = kidsModeEnabled();
         $("accountRow").hidden = !adult;
         $("accountMsg").hidden = !adult;
         /* The hero card wears a big KIDS pill under its golden accent
@@ -11579,11 +11565,6 @@
         /* The Kids mode switch lives in Adult mode only, and so does
            "Switch to Kids mode" — it's always offered there, whatever
            the opening preference is set to. */
-        var toggle = $("kidsModeToggle");
-        toggle.hidden = !adult;
-        toggle.classList.toggle("is-on", kidsOn);
-        toggle.setAttribute("aria-checked", kidsOn ? "true" : "false");
-        $("kidsModeState").textContent = kidsOn ? "On" : "Off";
         $("kidsModeBtn").hidden = !adult;
         $("modeLabel").textContent = adult ? "Adult mode" : "Kids mode";
         
@@ -11608,6 +11589,7 @@
       }
       function enterAdultMode() {
         setLeftInKidsMode(false);
+        setKidsModeEnabled(false);
         appMode = "adult";
         applyMode();
         loadLibrary();
@@ -11652,14 +11634,6 @@
         loadLibrary();
       });
       
-      $("kidsModeToggle").addEventListener("click", function () {
-        var next = !kidsModeEnabled();
-        setKidsModeEnabled(next);
-        applyMode();
-        setLibMsg(next
-          ? "Kids mode is on — the app will open in Kids mode next time."
-          : "Kids mode is off — the app will open in Adult mode next time, no code needed.");
-      });
       $("pinCancel").addEventListener("click", closePinDialog);
       $("pinOverlay").addEventListener("click", function (e) {
         if (e.target === $("pinOverlay")) closePinDialog();
