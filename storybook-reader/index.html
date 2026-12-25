@@ -1915,8 +1915,8 @@
           <span class="sample-teaser-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span>
         </button>
         <div class="profile-switcher" id="profileSwitcher" hidden>
-          <h2 id="profileSwitcherTitle">Who&rsquo;s reading today?</h2>
-          <p class="profile-now" id="profileNowLine"></p>
+          <h2 id="profileSwitcherTitle">Who is reading today?</h2>
+          <p class="profile-now" id="profileNowLine" hidden></p>
           <div class="profile-chips" id="profileChips" role="group" aria-label="Choose who is reading"></div>
           <div class="profile-color-row">
             <span id="kidColorLabel">Pick your color</span>
@@ -3554,15 +3554,6 @@
         $("profileSwitcherTitle").hidden = !!locked;
         $("profileChips").hidden = !!locked;
         $("profileNowLine").innerHTML = "";
-        $("profileNowLine").appendChild(document.createTextNode("Reading now: "));
-        var strong = document.createElement("strong");
-        strong.textContent = active.name;
-        $("profileNowLine").appendChild(strong);
-        $("profileNowLine").appendChild(document.createTextNode(
-          locked ? ""
-            : profileState.profiles.length > 1
-            ? " — tap your picture to switch reader."
-            : " — a grown-up can add brothers and sisters in Adult mode."));
         var chips = $("profileChips");
         chips.innerHTML = "";
         profileState.profiles.forEach(function (p) {
