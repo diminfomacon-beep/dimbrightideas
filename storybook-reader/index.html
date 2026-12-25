@@ -1530,7 +1530,9 @@
         width: 54px; height: 54px; border-radius: 50%; background: #FFFFFF; object-fit: contain;
         padding: 2px; box-sizing: border-box; border: 3px solid var(--line);
       }
-      .buddy-btn span { font-size: 0.78rem; font-weight: 800; }
+      .buddy-btn { width: 88px; }
+      .buddy-btn span { font-size: 0.85rem; font-weight: 800; }
+      .buddy-btn .buddy-desc { font-size: 0.72rem; font-weight: 700; color: var(--ink-soft); line-height: 1.25; text-align: center; }
       .buddy-btn[aria-pressed="true"] img { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
       .buddy-spot { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; }
       .buddy-spot[hidden] { display: none; }
@@ -1921,13 +1923,6 @@
             <span id="kidColorRow" role="group" aria-labelledby="kidColorLabel" style="display:contents"></span>
           </div>
         </div>
-        <div class="char-strip" id="mascotStrip" aria-label="Meet your Storybook Reader friends">
-          <figure class="char-fig"><span class="char-card"><img data-pic="lumi" alt="" /></span><figcaption><strong>Lumi</strong><span>Curious &amp; cheerful</span></figcaption></figure>
-          <figure class="char-fig"><span class="char-card"><img data-pic="finn" alt="" /></span><figcaption><strong>Finn</strong><span>Playful &amp; adventurous</span></figcaption></figure>
-          <figure class="char-fig"><span class="char-card"><img data-pic="mochi" alt="" /></span><figcaption><strong>Mochi</strong><span>Sweet &amp; caring</span></figcaption></figure>
-          <figure class="char-fig"><span class="char-card"><img data-pic="wren" alt="" /></span><figcaption><strong>Wren</strong><span>Creative &amp; imaginative</span></figcaption></figure>
-          <figure class="char-fig"><span class="char-card"><img data-pic="bramble" alt="" /></span><figcaption><strong>Bramble</strong><span>Thoughtful &amp; brave</span></figcaption></figure>
-        </div>
         <div class="shelves" id="shelvesWrap">
         <h2 class="shelf-heading pick-heading">Pick a book to read</h2>
         <div class="shelf-block shelf-block--kids" id="kidsShelfBlock" hidden>
@@ -1940,13 +1935,13 @@
         </div>
         <div id="kidsShelfBody">
         <div class="buddy-picker" id="buddyPicker">
-          <p>Pick a reading buddy <span>Your buddy floats along in the corner of your book while you read &mdash; tap them for a cheer! Your pick is saved to your profile.</span></p>
+          <p>Pick a reading buddy, tap them for a cheer while you read.</p>
           <div class="buddy-row" id="buddyRow" role="group" aria-label="Reading buddies">
-            <button type="button" class="buddy-btn" data-buddy="lumi" aria-pressed="false" aria-label="Read with Lumi the bee"><img data-pic="lumi" alt="" /><span>Lumi</span></button>
-            <button type="button" class="buddy-btn" data-buddy="finn" aria-pressed="false" aria-label="Read with Finn the fox"><img data-pic="finn" alt="" /><span>Finn</span></button>
-            <button type="button" class="buddy-btn" data-buddy="mochi" aria-pressed="false" aria-label="Read with Mochi the bear"><img data-pic="mochi" alt="" /><span>Mochi</span></button>
-            <button type="button" class="buddy-btn" data-buddy="wren" aria-pressed="false" aria-label="Read with Wren the bird"><img data-pic="wren" alt="" /><span>Wren</span></button>
-            <button type="button" class="buddy-btn" data-buddy="bramble" aria-pressed="false" aria-label="Read with Bramble the hedgehog"><img data-pic="bramble" alt="" /><span>Bramble</span></button>
+            <button type="button" class="buddy-btn" data-buddy="lumi" aria-pressed="false" aria-label="Read with Lumi the bee"><img data-pic="lumi" alt="" /><span>Lumi</span><span class="buddy-desc">Curious &amp; cheerful</span></button>
+            <button type="button" class="buddy-btn" data-buddy="finn" aria-pressed="false" aria-label="Read with Finn the fox"><img data-pic="finn" alt="" /><span>Finn</span><span class="buddy-desc">Playful &amp; adventurous</span></button>
+            <button type="button" class="buddy-btn" data-buddy="mochi" aria-pressed="false" aria-label="Read with Mochi the bear"><img data-pic="mochi" alt="" /><span>Mochi</span><span class="buddy-desc">Sweet &amp; caring</span></button>
+            <button type="button" class="buddy-btn" data-buddy="wren" aria-pressed="false" aria-label="Read with Wren the bird"><img data-pic="wren" alt="" /><span>Wren</span><span class="buddy-desc">Creative &amp; imaginative</span></button>
+            <button type="button" class="buddy-btn" data-buddy="bramble" aria-pressed="false" aria-label="Read with Bramble the hedgehog"><img data-pic="bramble" alt="" /><span>Bramble</span><span class="buddy-desc">Thoughtful &amp; brave</span></button>
           </div>
         </div>
         <div class="series-list">
@@ -11610,7 +11605,6 @@
         $("creditAdult").hidden = !adult;
         $("creditKids").hidden = adult;
         
-        $("mascotStrip").hidden = adult;
         $("buyGuides").hidden = !adult;
         /* Reading buddies are a Kids mode pleasure: no picker, no
            "Reading with…" spot, and no buddy in the book in Adult
