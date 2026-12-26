@@ -1765,7 +1765,12 @@
       .profile-chip[aria-pressed="true"] {
         border-color: var(--pc, var(--accent)); background: var(--pc-soft, var(--accent-soft));
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc, var(--accent)) 30%, transparent);
+        /* Selected card background is always a light tint, so pin dark
+           text — in Android dark mode --ink turns near-white and the
+           name vanished on the light blue. */
+        color: #2E2145;
       }
+      .profile-chip[aria-pressed="true"] .pc-stars { color: #5B4A7A; }
       .profile-chip[aria-pressed="true"] .pc-now { visibility: visible; }
       .profile-color-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
       .profile-color-row > span { font-weight: 800; margin-right: 2px; }
