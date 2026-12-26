@@ -905,6 +905,27 @@
         background: var(--bg); padding: 10px 12px; resize: vertical; line-height: 1.45;
       }
       .word-block .from-pdf { color: var(--ink-soft); font-size: 0.9rem; font-weight: 600; margin-top: 4px; }
+      /* Write-your-own story: the kid's story box sits on the page itself,
+         along the bottom of the picture, like the words in a real book. */
+      .story-write-box {
+        position: absolute; left: 5%; right: 5%; bottom: 3.5%; z-index: 5;
+        width: 90%; max-height: 34%; min-height: 17%;
+        box-sizing: border-box; resize: none; overflow-y: auto;
+        background: rgba(255, 251, 238, 0.94);
+        border: 3px solid #d9a441; border-radius: 16px;
+        box-shadow: 0 4px 14px rgba(60, 35, 10, 0.25);
+        padding: 8px 12px; text-align: center;
+        font-family: "Baloo 2", "Comic Sans MS", sans-serif;
+        font-size: clamp(0.95rem, 2.6vw, 1.35rem); font-weight: 700;
+        line-height: 1.35; color: #43300f;
+      }
+      .story-write-box::placeholder { color: #a07c3a; font-weight: 700; }
+      .story-write-box:focus { outline: 3px solid #2a9d8f; outline-offset: 1px; background: #fffbee; }
+      .choice-write { display: flex; gap: 10px; align-items: flex-start; text-align: left;
+        background: #fffbee; border: 2px solid #d9a441; border-radius: 14px;
+        padding: 10px 12px; margin: 12px 0; cursor: pointer; font-weight: 700; }
+      .choice-write input { width: 22px; height: 22px; flex: none; margin-top: 2px; accent-color: #2a9d8f; }
+      .choice-write small { display: block; font-weight: 600; color: var(--ink-soft); }
       .icon { width: 20px; height: 20px; flex: none; }
 
       /* ---------- Drag-to-turn + page overview ---------- */
@@ -2130,7 +2151,7 @@
               <button id="uploadInfoBtn" class="info-cue" type="button" aria-label="How adding a book works" aria-expanded="false" aria-controls="uploadTip">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="0.4" fill="currentColor"/></svg>
               </button>
-              <p class="upload-tip" id="uploadTip" role="tooltip">Add any PDF and it opens like a real storybook — drag the pages to turn them, and tap &ldquo;Read to me&rdquo; to hear it read aloud. On a computer, you can also drag a PDF file onto this page to add it.</p>
+              <p class="upload-tip" id="uploadTip" role="tooltip">Add any PDF and it opens like a real storybook — drag the pages to turn them, and tap &ldquo;Read to me&rdquo; to hear it read aloud. Adding a picture book with no words? Tick &ldquo;Write-your-own story&rdquo; and kids write the story on each page themselves. On a computer, you can also drag a PDF file onto this page to add it.</p>
             </div>
             <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden />
             <p class="upload-note" id="uploadNote">Books you add are saved on this device only.</p>
@@ -2616,6 +2637,13 @@
       <div class="dialog">
         <h2>Where should this book go?</h2>
         <p><span class="choice-book" id="choiceBookName"></span> can stay on the grown-ups&rsquo; shelf only, or also go on the kids&rsquo; bookshelf so children can open it in Kids mode.</p>
+        <label class="choice-write" for="choiceWriteYourOwn">
+          <input id="choiceWriteYourOwn" type="checkbox" />
+          <span>&#9999;&#65039; Write-your-own story
+            <small>Pictures only &mdash; a story box shows on every page, each kid writes their own words, and &ldquo;Read to me&rdquo; reads their story back.</small>
+            <small id="choiceWriteHint" hidden>This book looks like pictures with no words, so this is already ticked for you.</small>
+          </span>
+        </label>
         <div class="dialog-actions">
           <button class="btn btn-primary" id="choiceKids" type="button">Kids&rsquo; shelf too</button>
           <button class="btn btn-ghost" id="choiceAdult" type="button">Grown-ups only</button>
@@ -3004,7 +3032,47 @@
         if (!current) return [];
         return spreadGroup(current.start);
       }
+      /* ---- Write-your-own story books ----
+         A picture-only book: a story box sits at the bottom of every
+         page (page 1 is the cover), the kid types their own words on
+         the page, and Read to me reads their words back. Each kid's
+         story is saved on their own profile.
+         A book is write-your-own when its record carries
+         writeYourOwn:true (set when a grown-up uploads a picture book
+         and ticks the box), or when a built-in book's id is listed
+         here — add Dana's picture-book series ids here as they are
+         wired into the reader, e.g. "writeyourown-1": true. */
+      var WRITE_YOUR_OWN_BUILTINS = {};
+      function isWriteYourOwn() {
+        if (!current || !current.record) return false;
+        if (current.record.writeYourOwn) return true;
+        return !!(current.record.builtinId && WRITE_YOUR_OWN_BUILTINS[current.record.builtinId]);
+      }
+      function storyBookKey() {
+        if (!current || !current.record) return "";
+        return current.record.id || current.record.builtinId || "";
+      }
+      function storyText(page) {
+        var prof = activeProfile(), key = storyBookKey();
+        if (!prof || !key || !prof.stories || !prof.stories[key]) return "";
+        return (prof.stories[key][page] || "").trim();
+      }
+      var storySaveTimer = null;
+      function saveStoryText(page, text) {
+        var prof = activeProfile(), key = storyBookKey();
+        if (!prof || !key) return;
+        prof.stories = prof.stories || {};
+        prof.stories[key] = prof.stories[key] || {};
+        if (text.trim()) prof.stories[key][page] = text.slice(0, 800);
+        else delete prof.stories[key][page];
+        if (storySaveTimer) clearTimeout(storySaveTimer);
+        storySaveTimer = setTimeout(function () { persistProfiles(prof); }, 600);
+      }
       function customWords(page) {
+        if (isWriteYourOwn()) {
+          var mine = storyText(page);
+          if (mine) return mine;
+        }
         if (!current || !current.record || !current.record.words) return "";
         return (current.record.words[page] || "").trim();
       }
@@ -3254,6 +3322,23 @@
             if (k.indexOf("series:") !== 0) finished[k] = badges[k];
           });
         }
+        /* Write-your-own stories: book key -> { page: the kid's words }.
+           Kept on the profile so each kid has their own story, and it
+           syncs with the profile when a grown-up is signed in. */
+        var stories = {};
+        if (p.stories && typeof p.stories === "object") {
+          Object.keys(p.stories).slice(0, 60).forEach(function (k) {
+            var book = p.stories[k];
+            if (!book || typeof book !== "object") return;
+            var pagesOut = {};
+            Object.keys(book).slice(0, 80).forEach(function (pg) {
+              var n = Math.floor(Number(pg));
+              var t = typeof book[pg] === "string" ? book[pg].slice(0, 800) : "";
+              if (n >= 1 && n <= 9999 && t.trim()) pagesOut[n] = t;
+            });
+            if (Object.keys(pagesOut).length) stories[String(k).slice(0, 120)] = pagesOut;
+          });
+        }
         /* Play Nook activity progress: book id -> activity ids done. */
         var activities = {};
         if (p.activities && typeof p.activities === "object") {
@@ -3283,6 +3368,7 @@
           badges: badges,
           finished: finished,
           activities: activities,
+          stories: stories,
           storyOnlyPlacesV1: true,
           readDays: Array.isArray(p.readDays)
             ? p.readDays.filter(function (d) { return typeof d === "string"; }).slice(-400) : [],
@@ -3340,6 +3426,10 @@
         });
         Object.keys(placeholder.pages).forEach(function (k) {
           if (!target.pages[k]) target.pages[k] = placeholder.pages[k];
+        });
+        target.stories = target.stories || {};
+        Object.keys(placeholder.stories || {}).forEach(function (k) {
+          if (!target.stories[k]) target.stories[k] = placeholder.stories[k];
         });
         placeholder.readDays.forEach(function (d) {
           if (target.readDays.indexOf(d) === -1) target.readDays.push(d);
@@ -3502,6 +3592,13 @@
             base.activities[k] = base.activities[k] || [];
             other.activities[k].forEach(function (id) {
               if (base.activities[k].indexOf(id) === -1) base.activities[k].push(id);
+            });
+          });
+          base.stories = base.stories || {};
+          Object.keys(other.stories || {}).forEach(function (k) {
+            base.stories[k] = base.stories[k] || {};
+            Object.keys(other.stories[k] || {}).forEach(function (pg) {
+              if (!base.stories[k][pg]) base.stories[k][pg] = other.stories[k][pg];
             });
           });
           (other.readDays || []).forEach(function (d) {
@@ -6524,6 +6621,7 @@
             ribbon: profilePageFor(rec) > 1,
             hint: "Open \u201C" + rec.name + "\u201D" +
               (rec.pageCount ? " \u2014 " + rec.pageCount + (rec.pageCount === 1 ? " page" : " pages") : "") +
+              (rec.writeYourOwn ? " \u00B7 write-your-own story" : "") +
               (profilePageFor(rec) > 1 ? " \u00B7 last read on page " + profilePageFor(rec) : ""),
             open: function () { openStoredBook(rec); },
             onRemove: appMode === "adult" ? function () {
@@ -6590,6 +6688,7 @@
         var fb=$("finishBanner"); if(fb) fb.hidden=true;
         $("wordsPanel").hidden = true;
         $("wordsBtn").setAttribute("aria-expanded", "false");
+        $("wordsBtn").hidden = isWriteYourOwn();
         $("overviewPanel").hidden = true;
         $("gridBtn").setAttribute("aria-expanded", "false");
         overviewToken++;
@@ -6872,6 +6971,28 @@
         if (current && num === current.numPages + 1 && current.start > 1) blank.textContent = "The End";
         return blank;
       }
+      function addStoryBox(slot, num) {
+        if (!isWriteYourOwn() || num <= 1) return; // page 1 is the cover
+        var ta = document.createElement("textarea");
+        ta.className = "story-write-box";
+        ta.rows = 3;
+        ta.maxLength = 800;
+        ta.placeholder = "Write your story for this picture\u2026";
+        ta.setAttribute("aria-label", "Write your story for page " + num);
+        ta.value = storyText(num);
+        ["pointerdown", "touchstart", "click", "dblclick"].forEach(function (ev) {
+          ta.addEventListener(ev, function (e) { e.stopPropagation(); });
+        });
+        ta.addEventListener("input", function () {
+          saveStoryText(num, ta.value);
+          updateNoWordsNote();
+        });
+        ta.addEventListener("blur", function () {
+          var prof = activeProfile();
+          if (prof) persistProfiles(prof);
+        });
+        slot.appendChild(ta);
+      }
       function fillSlot(slot, num) {
         slot._want = num;
         var book = current;
@@ -6885,6 +7006,7 @@
           var clone = copyCanvas(renderCache.get(num));
           slot.innerHTML = "";
           slot.appendChild(clone);
+          addStoryBox(slot, num);
           return Promise.resolve(clone);
         }
         slot.innerHTML = "";
@@ -6893,6 +7015,7 @@
           var ready = copyCanvas(cv);
           slot.innerHTML = "";
           slot.appendChild(ready);
+          addStoryBox(slot, num);
           return ready;
         });
       }
@@ -6947,6 +7070,7 @@
       function updateNoWordsNote() {
         var note = $("noWordsNote");
         if (!current || !current.texts) { note.hidden = true; return; }
+        if (isWriteYourOwn()) { note.hidden = true; return; }
         var missing = visiblePages().filter(function (p) { return !pageText(p); });
         if (missing.length) {
           note.textContent = (missing.length === 1 ? "Page " + missing[0] : "Pages " + missing.join(" and ")) +
@@ -7988,7 +8112,9 @@
            in this sitting; automatic page-to-page restarts do not, so
            a missing file is not chased on every page. */
         if (manual) recordedFailed = false;
-        var cfg = recordedConfig();
+        /* Write-your-own books are read in the device voice — it reads
+           the words the kid wrote on the page. */
+        var cfg = isWriteYourOwn() ? null : recordedConfig();
         if (cfg && !recordedFailed) {
           var pages = visiblePages();
           var recordedPages = pages.filter(function (p) { return !!cfg.segments[p]; });
@@ -8039,6 +8165,21 @@
         if (!parts.length && onlyPages) {
           /* The End page's words are not extracted yet — stop
              quietly rather than claim the page has no words. */
+          narrationActive = false;
+          $("playLabel").textContent = "Read to me";
+          return;
+        }
+        if (!parts.length && isWriteYourOwn()) {
+          if (autoContinue && current && nextStart() <= current.numPages) {
+            var storyJob = turn("next");
+            var storySeq = speakToken;
+            storyJob.then(function (moved) {
+              if (moved) setTimeout(function () { if (storySeq === speakToken) speakCurrent(autoContinue); }, 300);
+              else { narrationActive = false; $("playLabel").textContent = "Read to me"; }
+            });
+            return;
+          }
+          setNarrateMsg("Write your story in the box on the page first, then tap \u201CRead to me\u201D and I will read your words.");
           narrationActive = false;
           $("playLabel").textContent = "Read to me";
           return;
@@ -8200,17 +8341,44 @@
             pendingUpload = { rec: rec, pdf: pdf, buf: buf };
             setLibMsg("");
             $("choiceBookName").textContent = "\u201C" + rec.name + "\u201D";
+            $("choiceWriteYourOwn").checked = false;
+            $("choiceWriteHint").hidden = true;
             $("choiceOverlay").hidden = false;
+            /* A picture book with (almost) no words in the PDF is a
+               write-your-own story — tick the box for the grown-up. */
+            countPdfWords(pdf).then(function (chars) {
+              if (!pendingUpload || pendingUpload.rec !== rec) return;
+              if (chars < Math.max(40, pdf.numPages * 12)) {
+                $("choiceWriteYourOwn").checked = true;
+                $("choiceWriteHint").hidden = false;
+              }
+            }).catch(function () {});
           });
         }).catch(function () {
           setLibMsg("That file could not be read as a PDF. Try a different file.", true);
         });
+      }
+      function countPdfWords(pdf) {
+        var total = 0, chain = Promise.resolve();
+        var pages = Math.min(pdf.numPages, 60);
+        for (var i = 1; i <= pages; i++) {
+          (function (n) {
+            chain = chain.then(function () {
+              return pdf.getPage(n).then(function (page) { return page.getTextContent(); })
+                .then(function (tc) {
+                  tc.items.forEach(function (item) { total += (item.str || "").trim().length; });
+                }).catch(function () {});
+            });
+          })(i);
+        }
+        return chain.then(function () { return total; });
       }
       function finishUpload(toKids) {
         var up = pendingUpload;
         pendingUpload = null;
         $("choiceOverlay").hidden = true;
         if (!up) return;
+        up.rec.writeYourOwn = !!$("choiceWriteYourOwn").checked;
         
         uploadSlotFree().then(function (slotFree) {
           if (slotFree === "lapsed") { setLibMsg(LAPSED_MSG); return; }
@@ -8561,6 +8729,8 @@
       window.addEventListener("pointercancel", endDrag);
       document.addEventListener("keydown", function (e) {
         if (!current || readerView.hidden) return;
+        var tag = e.target && e.target.tagName;
+        if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") return;
         if (e.key === "ArrowRight") turn("next");
         else if (e.key === "ArrowLeft") turn("prev");
       });
