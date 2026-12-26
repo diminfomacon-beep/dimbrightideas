@@ -3087,6 +3087,10 @@
         return current.record.id || current.record.builtinId || "";
       }
       function storyText(page) {
+        /* Read the box on screen first: words just typed (or dictated)
+           must be read back even if the save timer has not run yet. */
+        var liveBox = document.querySelector('.story-write-box[data-page="' + page + '"]');
+        if (liveBox) return (liveBox.value || "").trim();
         var prof = activeProfile(), key = storyBookKey();
         if (!prof || !key || !prof.stories || !prof.stories[key]) return "";
         return (prof.stories[key][page] || "").trim();
@@ -6922,6 +6926,10 @@
       function extractAllText() {
         var book = current;
         var texts = [];
+        /* Share the array now so pages already extracted can be read
+           aloud right away instead of waiting for the whole book. */
+        book.texts = texts;
+        book.textsComplete = false;
         var chain = Promise.resolve();
         var n = book.numPages;
         var i;
@@ -6944,6 +6952,7 @@
           });
         });
         chain.then(function () {
+          book.textsComplete = true;
           if (current === book) { book.texts = texts; updateNoWordsNote(); }
         });
       }
@@ -7058,6 +7067,7 @@
         if (!isStoryPage(num)) return; // cover/intro/back cover get no box
         var ta = document.createElement("textarea");
         ta.className = "story-write-box";
+        ta.dataset.page = num;
         ta.rows = 3;
         ta.maxLength = 800;
         ta.placeholder = "Write your story for this picture\u2026";
@@ -7187,7 +7197,7 @@
       }
       function updateNoWordsNote() {
         var note = $("noWordsNote");
-        if (!current || !current.texts) { note.hidden = true; return; }
+        if (!current || !current.texts || !current.textsComplete) { note.hidden = true; return; }
         if (isWriteYourOwn()) { note.hidden = true; return; }
         var missing = visiblePages().filter(function (p) { return !pageText(p); });
         if (missing.length) {
@@ -8243,9 +8253,8 @@
           if (hasRecordedAfter(cfg, pages[pages.length - 1])) {
             var skipPages = copyrightSkipPages(current && current.record && current.record.builtinId);
             if (manual && !(pages.length === 1 && skipPages.indexOf(pages[0]) !== -1)) {
-              
               deviceResumeToRecorded = true;
-              speakCurrentDevice(autoContinue);
+              speakCurrentDevice(autoContinue, null, manual);
               return;
             }
             
@@ -8270,9 +8279,24 @@
              reads them, exactly as it did before the recording. */
         }
         deviceResumeToRecorded = false;
-        speakCurrentDevice(autoContinue);
+        speakCurrentDevice(autoContinue, null, manual);
       }
-      function speakCurrentDevice(autoContinue, onlyPages) {
+      function splitSpeechText(text) {
+        /* Android/Chrome voices stall or cut off on long utterances;
+           queue short sentence-sized pieces instead. */
+        var chunks = [], rest = String(text || "").replace(/\s+/g, " ").trim();
+        while (rest.length > 180) {
+          var cut = -1, m = rest.slice(0, 181).match(/^.*[.!?;:,](?=\s|$)/);
+          if (m) cut = m[0].length;
+          if (cut < 40) cut = rest.lastIndexOf(" ", 180);
+          if (cut < 40) cut = 180;
+          chunks.push(rest.slice(0, cut).trim());
+          rest = rest.slice(cut).trim();
+        }
+        if (rest) chunks.push(rest);
+        return chunks;
+      }
+      function speakCurrentDevice(autoContinue, onlyPages, manual) {
         if (!synth) { deviceResumeToRecorded = false; setNarrateMsg("Sorry — this device has no reading voice built in."); return; }
         var pages = onlyPages || visiblePages();
         
@@ -8287,8 +8311,24 @@
           $("playLabel").textContent = "Read to me";
           return;
         }
+        var promptOnly = false;
         if (!parts.length && isWriteYourOwn()) {
-          if (autoContinue && current && nextStart() <= current.numPages) {
+          var onStoryPage = speakable.some(function (pg) { return isStoryPage(pg); });
+          if (!onStoryPage && current && !current.textsComplete) {
+            /* Cover/intro/back words are still being pulled from the
+               PDF — wait a moment and try again instead of flipping. */
+            setNarrateMsg("One moment \u2014 getting this page ready to read\u2026");
+            var waitSeq = speakToken;
+            setTimeout(function () {
+              if (waitSeq === speakToken && current) speakCurrent(autoContinue, manual);
+            }, 700);
+            return;
+          }
+          /* Only Keep Reading / bedtime skips blank picture pages.
+             A hand tap must stay put — play passes autoContinue=true
+             always, and using that here flipped through every blank
+             page to the back cover, looking broken. */
+          if (!manual && (keepReading || bedtimeOn) && current && nextStart() <= current.numPages) {
             var storyJob = turn("next");
             var storySeq = speakToken;
             storyJob.then(function (moved) {
@@ -8297,10 +8337,17 @@
             });
             return;
           }
+          if (!onStoryPage) {
+            setNarrateMsg("This page has no words to read. Turn the page and tap \u201CRead to me\u201D again.");
+            narrationActive = false;
+            $("playLabel").textContent = "Read to me";
+            return;
+          }
+          /* Say the prompt out loud too, so the tap clearly worked
+             even if the message sits below the fold on a phone. */
+          parts = ["Write your story in the box on the page first, then tap Read to me and I will read your words."];
+          promptOnly = true;
           setNarrateMsg("Write your story in the box on the page first, then tap \u201CRead to me\u201D and I will read your words.");
-          narrationActive = false;
-          $("playLabel").textContent = "Read to me";
-          return;
         }
         if (!parts.length) {
           /* A wordless page the recording skips (a coloring page
@@ -8324,18 +8371,16 @@
           return;
         }
         var token = ++speakToken;
-        var utter = new SpeechSynthesisUtterance(parts.join("\n"));
-        var voice = chosenVoice();
-        if (voice) { utter.voice = voice; utter.lang = voice.lang; }
-        utter.rate = (bedtimeOn ? 0.78 : 0.96) * narrationSpeed;
-        utter.onend = function () {
-          if (token !== speakToken) return;
+        var chunks = splitSpeechText(parts.join(" "));
+        var finished = false;
+        function finishSpeech() {
+          if (finished || token !== speakToken) return;
+          finished = true;
           narrationActive = false; narrationPaused = false;
           $("playLabel").textContent = "Read to me";
-          
           var resumeRecorded = deviceResumeToRecorded;
           deviceResumeToRecorded = false;
-          if (autoContinue && (keepReading || bedtimeOn || resumeRecorded) && current) {
+          if (!promptOnly && autoContinue && (keepReading || bedtimeOn || resumeRecorded) && current) {
             if (nextStart() <= current.numPages) {
               var job = turn("next");
               var seq = speakToken;
@@ -8346,19 +8391,58 @@
               setNarrateMsg("That's the end of the book.");
             }
           }
-        };
-        utter.onerror = function () {
-          if (token !== speakToken) return;
-          deviceResumeToRecorded = false;
-          narrationActive = false; narrationPaused = false;
-          $("playLabel").textContent = "Read to me";
-        };
-        synth.cancel();
+        }
+        function speakChunks(useVoice, isRetry) {
+          if (token !== speakToken || finished) return;
+          var started = false;
+          chunks.forEach(function (chunk, idx) {
+            var utter = new SpeechSynthesisUtterance(chunk);
+            if (useVoice) { utter.voice = useVoice; utter.lang = useVoice.lang; }
+            utter.rate = (bedtimeOn ? 0.78 : 0.96) * narrationSpeed;
+            utter.onstart = function () { started = true; };
+            if (idx === chunks.length - 1) utter.onend = finishSpeech;
+            utter.onerror = function (ev) {
+              if (token !== speakToken || finished) return;
+              var err = ev && ev.error;
+              if (err === "canceled" || err === "interrupted") return;
+              if (!isRetry) { try { synth.cancel(); } catch (e) {} speakChunks(null, true); return; }
+              deviceResumeToRecorded = false;
+              finished = true;
+              narrationActive = false; narrationPaused = false;
+              $("playLabel").textContent = "Read to me";
+              setNarrateMsg("The reading voice could not start on this device. Tap \u201CRead to me\u201D to try again.");
+            };
+            synth.speak(utter);
+          });
+          /* Watchdog: some Android voices silently never start,
+             especially a picked voice that is not really available.
+             Retry once with the device default voice. */
+          setTimeout(function () {
+            if (token !== speakToken || finished || narrationPaused) return;
+            if (started || synth.speaking || synth.pending) return;
+            if (!isRetry) { try { synth.cancel(); } catch (e) {} speakChunks(null, true); }
+            else {
+              finished = true;
+              narrationActive = false; narrationPaused = false;
+              $("playLabel").textContent = "Read to me";
+              setNarrateMsg("The reading voice could not start on this device. Tap \u201CRead to me\u201D to try again.");
+            }
+          }, 1600);
+        }
         narrationActive = true; narrationPaused = false;
-        $("playLabel").textContent = "Reading…";
-        setNarrateMsg("");
-        // Chrome sometimes stalls on long utterances started right after cancel.
-        setTimeout(function () { if (token === speakToken) synth.speak(utter); }, 60);
+        $("playLabel").textContent = "Reading\u2026";
+        if (!promptOnly) setNarrateMsg("");
+        try { if (synth.paused) synth.resume(); } catch (e) {}
+        if (synth.speaking || synth.pending) {
+          /* Only cancel when something is really queued, and give
+             Chrome a beat after cancel before speaking again. */
+          synth.cancel();
+          setTimeout(function () { speakChunks(chosenVoice(), false); }, 80);
+        } else {
+          /* Speak inside the tap itself: delaying can lose the
+             user-gesture the voice needs on Android. */
+          speakChunks(chosenVoice(), false);
+        }
       }
       function stopNarration() {
         speakToken++;
@@ -8881,7 +8965,12 @@
           else if (synth) synth.resume();
           return;
         }
-        if (narrationActive) return;
+        if (narrationActive) {
+          /* A voice that died without onend/onerror must not lock
+             the button for the rest of the sitting. */
+          if (recordedActive || (synth && (synth.speaking || synth.pending))) return;
+          narrationActive = false; narrationPaused = false;
+        }
         speakCurrent(true, true);
       });
       $("pauseBtn").addEventListener("click", function () {
