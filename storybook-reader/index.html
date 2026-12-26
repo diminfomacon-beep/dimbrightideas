@@ -8,7 +8,9 @@
     <link rel="icon" href="data:," />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="manifest" href="manifest.json" />
-    <title>Storybook Reader</title>
+    <title>DimmiVU Story Nook</title>
+    <meta name="description" content="DimmiVU Story Nook — read storybooks like a real book, with read-aloud narration and games." />
+    <meta name="apple-mobile-web-app-title" content="Story Nook" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
@@ -1986,8 +1988,9 @@
         <p id="accountMsg" class="account-msg" role="status"></p>
           <button id="kidsModeBtn" class="btn btn-ghost btn-small" type="button" hidden>Switch to Kids mode</button>
         </div>
+        <h1 style="margin:0 0 6px;text-align:center;font-family:Georgia,serif;font-size:clamp(1.5rem,6vw,2.3rem);letter-spacing:.04em;color:#1f4d3a;text-shadow:0 1px 0 rgba(201,162,39,.55)">DimmiVU Story Nook</h1>
         <div class="hero-card">
-          <img class="hero-banner" src="banner.svg" alt="Once Upon a Bookshelf" />
+          <img class="hero-banner" src="banner.svg" alt="DimmiVU Story Nook — Once Upon a Bookshelf" />
           <div class="hero-plate" id="heroPlate">Welcome</div>
         </div>
         <p id="libMsg" class="lib-msg" role="status"></p>
@@ -4712,7 +4715,7 @@
           "",
           "Please email me the payment details, and send the book file after payment.",
           "",
-          "Sent from the Storybook Reader file-request form."
+          "Sent from the DimmiVU Story Nook file-request form."
         ];
         adultFileOrderText = lines.join("\n");
         var subject = "Book file request: " + book.title;
@@ -5084,7 +5087,7 @@
           "Shipping address:",
           address,
           "",
-          "Sent from the Storybook Reader pre-order form."
+          "Sent from the DimmiVU Story Nook pre-order form."
         ];
         preorderOrderText = lines.join("\n");
         var subject = "Printed book pre-order: " + book.title;
