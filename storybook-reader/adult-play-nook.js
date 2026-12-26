@@ -114,6 +114,19 @@
     ".apn-packrow button{border:2px solid var(--teal2);background:#fff;color:var(--teal);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}",
     ".apn-packrow button.sel{background:var(--teal);color:#fff}",
     ".apn-packrow button:disabled{opacity:.55;cursor:not-allowed}",
+    ".apn-color-box{max-width:460px;margin:0 auto}",
+    ".apn-color-canvas{display:block;width:100%;height:auto;background:#fff;border:2px solid #E3D7BE;border-radius:14px;box-shadow:0 8px 20px rgba(46,42,38,.18);touch-action:manipulation;cursor:pointer}",
+    ".apn-fs{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;background:#FAF5EA}",
+    ".apn-fs-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(90deg,#2E2A26,#234F4B);color:#F3E3B3}",
+    ".apn-fs-head strong{font-family:Georgia,serif;font-size:1.2rem}",
+    ".apn-fs-tools{display:flex;gap:7px;flex-wrap:wrap}",
+    ".apn-fs-tools button{border:2px solid #D9BE7A;background:transparent;color:#FAF5EA;border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer;font-size:.95rem}",
+    ".apn-fs-stage{flex:1;overflow:hidden;touch-action:none;position:relative;background:#EFE7D3}",
+    ".apn-fs-inner{transform-origin:0 0;width:min(100%,calc((100dvh - 210px)*0.8));margin:0 auto}",
+    ".apn-fs-inner .apn-color-canvas{border:0;border-radius:0;box-shadow:none;touch-action:none}",
+    ".apn-fs-foot{padding:12px 14px 8px;background:#FAF5EA;border-top:2px solid #E3D7BE}",
+    ".apn-fs-foot .apn-palette{margin-bottom:6px}",
+    ".apn-fs-hint{text-align:center;margin:0 0 4px;font-weight:700;color:#6B6252;font-size:.88rem}",
     "@media(prefers-color-scheme:dark){.apn{--cream:#26221C;--char:#F0E7D3}.apn-panel{background:#211D17}.apn-cell,.apn-opt,.apn-conn button,.apn-pad button{background:#2C2720;color:#F0E7D3}.apn-cat-head{background:linear-gradient(90deg,#332B1E,#22332F);color:#F0E7D3}.apn-how{color:#CBBFA4}.apn-sudoku{background:#211D17}.apn-sudoku .apn-cell{background:#2C2720}.apn-sudoku .apn-cell.alt{background:#26332F}.apn-sudoku .apn-cell.given{background:#3A3220;color:#F2D492}.apn-sudoku .apn-cell.alt.given{background:#443A24}.apn-sudoku-pad button{background:#2C2720}.apn-sudoku .apn-cell.wrong{background:#5A2620;color:#FFB3A7}.apn-sudoku .apn-cell.wrong.sel{background:#6E2E26;box-shadow:inset 0 0 0 3px #FF8A7A}.apn-rewards{background:linear-gradient(160deg,#33253D,#2A1F33)}.apn-rewards p{color:#E4D6EA}.apn-rewards .apn-reward small{color:#C9B4D2}.apn-rewards .apn-reward{border-top-color:#4E3A5C}.apn-rewards .apn-progress{background:#4E3A5C}}"
   ].join("\n");
   document.head.appendChild(css);
@@ -514,7 +527,7 @@
       "Earn: Daily Challenge 100 · each game 10 once a day · 7-day streak bonus 200. " +
       "Discount codes cannot be combined — one code per order."));
     rewardsBody.appendChild(rewardRow("500 points — Coloring Pack 2",
-      "A second design in Adult Coloring.", 500, null, 0));
+      "The Fairy Garden page in Adult Coloring.", 500, null, 0));
     rewardsBody.appendChild(rewardRow("1,500 points — Jigsaw Pack 2 + Memory Set 2",
       "Five more rotating jigsaw pictures and a second set of Memory artwork.", 1500, null, 0));
     rewardsBody.appendChild(rewardRow("3,000 points — 10% off the gift shop",
@@ -1267,157 +1280,343 @@
     againBtn(p, "New cases", function () { order = shuffle(CASES); round = 0; score = 0; next(); });
   }
 
-  /* ---------------- Adult Coloring ---------------- */
+  /* ---------------- Adult Coloring ----------------
+     Original detailed line-art pages (created for the Nook, not copied):
+     Pack 1 Cozy Bookshelf, Pack 2 Fairy Garden (500 pts). Tap a space
+     and it flood-fills to the black outlines. Full-screen pop-up with
+     pinch zoom + drag pan for the little spaces. Progress is saved on
+     the device so a page can be finished over several sittings. */
   function buildColoring(p) {
-    how(p, "Pick a color, then tap any space in the design to fill it. Lots of little spaces — take your time.");
+    how(p, "Pick a color, then tap any space to fill it. Tap Full screen for a big page you can pinch to zoom.");
     var wrap = el("div"); p.appendChild(wrap);
     var st = status(p);
     var COLORS = ["#B5503C","#E8734A","#E8A33D","#F3D98B","#A8C256","#7FB069","#2F6F6A","#4E9BB5",
       "#31556E","#5B5EA6","#7A5C8E","#C46A8E","#E8A0B4","#8A5A3B","#FAF5EA","#2E2A26"];
+    var DESIGNS = {
+      1: { name: "Cozy Bookshelf", src: "coloring/cozy-bookshelf.svg" },
+      2: { name: "Fairy Garden", src: "coloring/fairy-garden.svg" }
+    };
     var current = COLORS[6];
-    var pal = el("div", "apn-palette");
-    COLORS.forEach(function (col) {
-      var b = el("button"); b.type = "button";
-      b.style.background = col;
-      b.setAttribute("aria-label", "Color " + col);
-      if (col === current) b.classList.add("sel");
-      b.addEventListener("click", function () {
-        current = col;
-        pal.querySelectorAll("button").forEach(function (x) { x.classList.remove("sel"); });
-        b.classList.add("sel");
+    var designNo = 1;
+    var fillCounts = { 1: 0, 2: 0 };
+    try {
+      var fc = JSON.parse(localStorage.getItem("apnColoringCounts") || "{}");
+      fillCounts[1] = fc[1] || 0; fillCounts[2] = fc[2] || 0;
+    } catch (e) {}
+
+    var palettes = [];
+    function makePalette(container) {
+      var pal = el("div", "apn-palette");
+      COLORS.forEach(function (col) {
+        var b = el("button"); b.type = "button";
+        b.style.background = col;
+        b.setAttribute("aria-label", "Color " + col);
+        if (col === current) b.classList.add("sel");
+        b.addEventListener("click", function () {
+          current = col;
+          palettes.forEach(function (pp) {
+            pp.querySelectorAll("button").forEach(function (x, i) {
+              x.classList.toggle("sel", COLORS[i] === current);
+            });
+          });
+        });
+        pal.appendChild(b);
       });
-      pal.appendChild(b);
-    });
-    wrap.appendChild(pal);
-    var designNo = 1, painted = 0, total = 0, svgBox = el("div");
+      container.appendChild(pal);
+      palettes.push(pal);
+      return pal;
+    }
+    makePalette(wrap);
+
     var packRow = el("div", "apn-packrow");
     [1, 2].forEach(function (n) {
       var b = el("button", n === 1 ? "sel" : "",
-        n === 1 ? "Classic Mandala" : (unlocked(500) ? "Garden Bloom" : "Pack 2 · 500 pts"));
+        n === 1 ? DESIGNS[1].name : (unlocked(500) ? DESIGNS[2].name : DESIGNS[2].name + " · 500 pts"));
       b.type = "button";
       b.disabled = n === 2 && !unlocked(500);
       b.addEventListener("click", function () {
+        if (designNo === n) return;
+        savePage();
         designNo = n;
         packRow.querySelectorAll("button").forEach(function (x) { x.classList.remove("sel"); });
         b.classList.add("sel");
-        drawDesign();
+        loadDesign();
       });
       packRow.appendChild(b);
     });
     wrap.appendChild(packRow);
-    wrap.appendChild(svgBox);
 
-    function pt(r, deg) {
-      var a = (deg - 90) * Math.PI / 180;
-      return (150 + r * Math.cos(a)).toFixed(1) + " " + (150 + r * Math.sin(a)).toFixed(1);
+    var fsBtnRow = el("div", "apn-actions");
+    var fsBtn = el("button", "apn-btn gold", "⛶ Full screen");
+    fsBtn.type = "button";
+    fsBtn.addEventListener("click", openFullscreen);
+    fsBtnRow.appendChild(fsBtn);
+    wrap.appendChild(fsBtnRow);
+
+    /* one canvas is the page; it moves into the full-screen pop-up */
+    var canvas = document.createElement("canvas");
+    canvas.className = "apn-color-canvas";
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", "Coloring page — tap a space to fill it");
+    var ctx = canvas.getContext("2d", { willReadFrequently: true });
+    var pageReady = false;
+    var homeBox = el("div", "apn-color-box");
+    homeBox.appendChild(canvas);
+    wrap.appendChild(homeBox);
+
+    function updateStatus() {
+      var n = fillCounts[designNo];
+      st.textContent = n >= 15
+        ? n + " spaces colored. Beautiful — keep going." + win("coloring")
+        : (n ? n + " spaces colored" : "Tap a space to start coloring");
     }
-    function rg(d) {
-      return '<path class="rg" d="' + d + '" fill="#fffdf7" stroke="#2E2A26" stroke-width="1.7" stroke-linejoin="round"/>';
+    function savePage() {
+      if (!pageReady) return;
+      try {
+        localStorage.setItem("apnColoringPage" + designNo,
+          canvas.toDataURL("image/jpeg", 0.88));
+        localStorage.setItem("apnColoringCounts", JSON.stringify(fillCounts));
+      } catch (e) { /* storage full/private: page still works this visit */ }
     }
-    function sector(r1, r2, a1, a2) {
-      return rg("M" + pt(r2, a1) + " A" + r2 + " " + r2 + " 0 0 1 " + pt(r2, a2) +
-        " L" + pt(r1, a2) + " A" + r1 + " " + r1 + " 0 0 0 " + pt(r1, a1) + "z");
+    function loadDesign() {
+      pageReady = false;
+      st.textContent = "Loading your page…";
+      var img = new Image();
+      img.onload = function () {
+        canvas.width = img.naturalWidth || 864;
+        canvas.height = img.naturalHeight || 1080;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        pageReady = true;
+        /* restore saved coloring for this design, if any */
+        var saved = null;
+        try { saved = localStorage.getItem("apnColoringPage" + designNo); } catch (e) {}
+        if (saved) {
+          var simg = new Image();
+          simg.onload = function () {
+            ctx.drawImage(simg, 0, 0, canvas.width, canvas.height);
+            updateStatus();
+          };
+          simg.onerror = updateStatus;
+          simg.src = saved;
+        } else updateStatus();
+      };
+      img.onerror = function () {
+        st.textContent = "The page didn't load — check your connection and reopen Adult Coloring.";
+      };
+      img.src = DESIGNS[designNo].src;
     }
-    function ring(r1, r2, n, off) {
-      var s = "", step = 360 / n;
-      for (var i = 0; i < n; i++) s += sector(r1, r2, off + i * step, off + (i + 1) * step);
-      return s;
+
+    /* flood fill: spreads through pixels like the tapped one and stops
+       at the black outlines */
+    function hexRgb(hex) {
+      return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16),
+        parseInt(hex.slice(5, 7), 16)];
     }
-    function petal(rBase, rTip, half, ang, waist) {
-      var w = waist || 0.55;
-      return rg("M" + pt(rBase, ang) +
-        " Q" + pt(rBase + (rTip - rBase) * w, ang - half) + " " + pt(rTip, ang) +
-        " Q" + pt(rBase + (rTip - rBase) * w, ang + half) + " " + pt(rBase, ang) + "z");
-    }
-    function petals(rBase, rTip, half, n, off, waist) {
-      var s = "";
-      for (var i = 0; i < n; i++) s += petal(rBase, rTip, half, off + i * 360 / n, waist);
-      return s;
-    }
-    function dot(r, rad, ang) {
-      var c = pt(r, ang).split(" ");
-      return '<circle class="rg" cx="' + c[0] + '" cy="' + c[1] + '" r="' + rad +
-        '" fill="#fffdf7" stroke="#2E2A26" stroke-width="1.7"/>';
-    }
-    function dots(r, rad, n, off) {
-      var s = "";
-      for (var i = 0; i < n; i++) s += dot(r, rad, off + i * 360 / n);
-      return s;
-    }
-    function circ(r) {
-      return '<circle class="rg" cx="150" cy="150" r="' + r +
-        '" fill="#fffdf7" stroke="#2E2A26" stroke-width="1.7"/>';
-    }
-    function flower(cx, cy, r, n, off) {
-      var s = "";
-      for (var i = 0; i < n; i++) {
-        var a = (off + i * 360 / n - 90) * Math.PI / 180;
-        s += '<ellipse class="rg" cx="' + (cx + r * 0.62 * Math.cos(a)).toFixed(1) +
-          '" cy="' + (cy + r * 0.62 * Math.sin(a)).toFixed(1) + '" rx="' + (r * 0.42).toFixed(1) +
-          '" ry="' + (r * 0.62).toFixed(1) + '" transform="rotate(' + (off + i * 360 / n) + " " +
-          (cx + r * 0.62 * Math.cos(a)).toFixed(1) + " " + (cy + r * 0.62 * Math.sin(a)).toFixed(1) +
-          ')" fill="#fffdf7" stroke="#2E2A26" stroke-width="1.5"/>';
+    function floodFill(sx, sy) {
+      if (!pageReady) return;
+      var W = canvas.width, H = canvas.height;
+      if (sx < 0 || sy < 0 || sx >= W || sy >= H) return;
+      var image = ctx.getImageData(0, 0, W, H);
+      var d = image.data;
+      var start = (sy * W + sx) * 4;
+      var sr = d[start], sg = d[start + 1], sb = d[start + 2];
+      var lum = 0.299 * sr + 0.587 * sg + 0.114 * sb;
+      if (lum < 110) return; /* tapped an outline */
+      var fill = hexRgb(current);
+      if (Math.abs(sr - fill[0]) < 12 && Math.abs(sg - fill[1]) < 12 &&
+          Math.abs(sb - fill[2]) < 12) return; /* already this color */
+      var tol = 72;
+      function matches(i) {
+        var r = d[i], g = d[i + 1], b = d[i + 2];
+        if (0.299 * r + 0.587 * g + 0.114 * b < 110) return false; /* outline */
+        return Math.abs(r - sr) <= tol && Math.abs(g - sg) <= tol &&
+          Math.abs(b - sb) <= tol;
       }
-      s += '<circle class="rg" cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.34).toFixed(1) +
-        '" fill="#fffdf7" stroke="#2E2A26" stroke-width="1.5"/>';
-      return s;
-    }
-
-    function mandala() {
-      var s = "";
-      s += ring(128, 141, 36, 0);            /* outer bead ring */
-      s += dots(121, 5.5, 24, 7.5);
-      s += petals(96, 127, 10, 18, 0);       /* big outer petals */
-      s += petals(102, 120, 5, 18, 10, 0.4); /* inner petal lines */
-      s += ring(88, 98, 24, 7.5);
-      s += dots(82, 5, 16, 0);
-      s += petals(58, 90, 12, 12, 15);       /* middle petals */
-      s += petals(64, 82, 6, 12, 15, 0.4);
-      s += ring(50, 59, 20, 0);
-      s += petals(30, 54, 16, 8, 0);         /* inner petals */
-      s += dots(40, 4.5, 8, 22.5);
-      s += circ(29); s += petals(12, 28, 18, 8, 22.5, 0.45);
-      s += circ(13); s += circ(6);
-      return s;
-    }
-    function garden() {
-      var s = "";
-      s += ring(130, 141, 30, 6);
-      s += petals(104, 136, 11, 15, 0, 0.35);   /* long leaves */
-      s += petals(110, 128, 5, 15, 12, 0.35);
-      for (var i = 0; i < 10; i++) {             /* ring of little flowers */
-        var c = pt(96, i * 36 + 18).split(" ");
-        s += flower(+c[0], +c[1], 17, 5, i * 36);
+      var seen = new Uint8Array(W * H);
+      var stack = [sx, sy], area = 0;
+      while (stack.length) {
+        var y = stack.pop(), x = stack.pop();
+        var idx = y * W + x;
+        if (seen[idx]) continue;
+        /* walk left to the edge of this run */
+        var lx = x;
+        while (lx >= 0 && !seen[y * W + lx] && matches((y * W + lx) * 4)) lx--;
+        lx++;
+        var spanUp = false, spanDown = false;
+        for (var cx = lx; cx < W; cx++) {
+          var cidx = y * W + cx, ci = cidx * 4;
+          if (seen[cidx] || !matches(ci)) break;
+          seen[cidx] = 1;
+          d[ci] = fill[0]; d[ci + 1] = fill[1]; d[ci + 2] = fill[2]; d[ci + 3] = 255;
+          area++;
+          if (y > 0) {
+            var up = matches(((y - 1) * W + cx) * 4) && !seen[(y - 1) * W + cx];
+            if (up && !spanUp) { stack.push(cx, y - 1); spanUp = true; }
+            else if (!up) spanUp = false;
+          }
+          if (y < H - 1) {
+            var down = matches(((y + 1) * W + cx) * 4) && !seen[(y + 1) * W + cx];
+            if (down && !spanDown) { stack.push(cx, y + 1); spanDown = true; }
+            else if (!down) spanDown = false;
+          }
+        }
       }
-      s += dots(78, 5, 20, 9);
-      s += petals(52, 82, 13, 10, 0);            /* big bloom petals */
-      s += petals(58, 74, 6.5, 10, 0, 0.4);
-      s += ring(44, 52, 16, 11);
-      s += flower(150, 150, 42, 8, 0);           /* center flower */
-      s += dots(24, 4, 8, 22.5);
-      return s;
+      if (!area) return;
+      ctx.putImageData(image, 0, 0);
+      if (area > 40) fillCounts[designNo]++;
+      updateStatus();
+      savePage();
     }
+    function tapPoint(e) {
+      var rect = canvas.getBoundingClientRect();
+      return {
+        x: Math.floor((e.clientX - rect.left) / rect.width * canvas.width),
+        y: Math.floor((e.clientY - rect.top) / rect.height * canvas.height)
+      };
+    }
+    /* tap-to-fill that ignores drags/pinches */
+    var tapDown = null;
+    canvas.addEventListener("pointerdown", function (e) {
+      tapDown = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId };
+    });
+    canvas.addEventListener("pointerup", function (e) {
+      if (!tapDown || e.pointerId !== tapDown.id) return;
+      var moved = Math.hypot(e.clientX - tapDown.x, e.clientY - tapDown.y);
+      var quick = Date.now() - tapDown.t < 700;
+      tapDown = null;
+      if (moved > 10 || !quick) return;
+      var pt = tapPoint(e);
+      floodFill(pt.x, pt.y);
+    });
+    canvas.addEventListener("pointercancel", function () { tapDown = null; });
 
-    function drawDesign() {
-      painted = 0; st.textContent = "";
-      svgBox.innerHTML = '<svg class="apn-art" viewBox="0 0 300 300" role="img" aria-label="Intricate coloring design">' +
-        '<circle cx="150" cy="150" r="145" fill="#fffdf7" stroke="#B08D3E" stroke-width="4"/>' +
-        (designNo === 2 ? garden() : mandala()) + "</svg>";
-      var regions = svgBox.querySelectorAll(".rg");
-      total = regions.length;
-      regions.forEach(function (r) {
-        r.style.cursor = "pointer";
-        r.addEventListener("click", function () {
-          if (r.getAttribute("fill") === "#fffdf7") painted++;
-          r.setAttribute("fill", current);
-          st.textContent = painted >= 25
-            ? painted + " of " + total + " spaces colored. Beautiful — keep going." + win("coloring")
-            : painted + " of " + total + " spaces colored";
-        });
+    /* ---- full-screen pop-up with pinch zoom + pan ---- */
+    var fsEl = null, fsStage = null, fsInner = null, fsTitle = null, fsOpen = false;
+    var view = { scale: 1, x: 0, y: 0 };
+    function applyView() {
+      if (fsInner) fsInner.style.transform =
+        "translate(" + view.x + "px," + view.y + "px) scale(" + view.scale + ")";
+    }
+    function openFullscreen() {
+      if (!fsEl) buildFullscreen();
+      fsOpen = true;
+      fsTitle.textContent = DESIGNS[designNo].name;
+      view = { scale: 1, x: 0, y: 0 };
+      fsInner.appendChild(canvas); /* same canvas, coloring carries over */
+      applyView();
+      fsEl.style.display = "flex";
+      document.body.style.overflow = "hidden";
+    }
+    function closeFullscreen() {
+      fsOpen = false;
+      if (fsEl) fsEl.style.display = "none";
+      document.body.style.overflow = "";
+      homeBox.appendChild(canvas);
+      savePage();
+    }
+    function buildFullscreen() {
+      fsEl = el("div", "apn-fs");
+      fsEl.setAttribute("role", "dialog");
+      fsEl.setAttribute("aria-label", "Adult coloring full screen");
+      var head = el("div", "apn-fs-head");
+      fsTitle = el("strong", "", DESIGNS[designNo].name);
+      head.appendChild(fsTitle);
+      var tools = el("div", "apn-fs-tools");
+      [["−", function () { zoomBy(0.75); }], ["+", function () { zoomBy(1.35); }],
+       ["Reset", function () { view = { scale: 1, x: 0, y: 0 }; applyView(); }],
+       ["✕ Close", closeFullscreen]].forEach(function (pair) {
+        var b = el("button", "", pair[0]); b.type = "button";
+        b.addEventListener("click", pair[1]);
+        tools.appendChild(b);
+      });
+      head.appendChild(tools);
+      fsEl.appendChild(head);
+      fsStage = el("div", "apn-fs-stage");
+      fsInner = el("div", "apn-fs-inner");
+      fsStage.appendChild(fsInner);
+      fsEl.appendChild(fsStage);
+      var foot = el("div", "apn-fs-foot");
+      makePalette(foot);
+      foot.appendChild(el("p", "apn-fs-hint",
+        "Pinch or double-tap to zoom · drag to move · tap a space to color"));
+      fsEl.appendChild(foot);
+      document.body.appendChild(fsEl);
+
+      var pointers = {}, pinch = null, lastTap = 0, lastTapAt = null;
+      function zoomAt(cx, cy, factor) {
+        var rect = fsStage.getBoundingClientRect();
+        var px = cx - rect.left, py = cy - rect.top;
+        var next = Math.min(6, Math.max(1, view.scale * factor));
+        var k = next / view.scale;
+        view.x = px - (px - view.x) * k;
+        view.y = py - (py - view.y) * k;
+        view.scale = next;
+        if (view.scale === 1) { view.x = 0; view.y = 0; }
+        applyView();
+      }
+      fsEl._zoomAt = zoomAt;
+      fsStage.addEventListener("pointerdown", function (e) {
+        pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+        if (Object.keys(pointers).length === 2) {
+          var pts = Object.values(pointers);
+          pinch = { d: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) };
+          tapDown = null; /* a pinch is never a coloring tap */
+        }
+      });
+      fsStage.addEventListener("pointermove", function (e) {
+        if (!pointers[e.pointerId]) return;
+        var prev = pointers[e.pointerId];
+        pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var ids = Object.keys(pointers);
+        if (ids.length === 2 && pinch) {
+          var pts = Object.values(pointers);
+          var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (pinch.d > 0) {
+            zoomAt((pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2, d / pinch.d);
+          }
+          pinch.d = d;
+        } else if (ids.length === 1 && view.scale > 1) {
+          view.x += e.clientX - prev.x;
+          view.y += e.clientY - prev.y;
+          applyView();
+        }
+      });
+      function endPointer(e) {
+        delete pointers[e.pointerId];
+        if (Object.keys(pointers).length < 2) pinch = null;
+      }
+      fsStage.addEventListener("pointerup", function (e) {
+        endPointer(e);
+        var nowT = Date.now();
+        if (nowT - lastTap < 320 && lastTapAt &&
+            Math.hypot(e.clientX - lastTapAt.x, e.clientY - lastTapAt.y) < 40) {
+          zoomAt(e.clientX, e.clientY, view.scale > 1 ? 1 / view.scale : 2.4);
+          lastTap = 0; lastTapAt = null;
+        } else { lastTap = nowT; lastTapAt = { x: e.clientX, y: e.clientY }; }
+      });
+      fsStage.addEventListener("pointercancel", endPointer);
+      fsStage.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.15 : 0.87);
+      }, { passive: false });
+      document.addEventListener("keydown", function (e) {
+        if (fsOpen && e.key === "Escape") closeFullscreen();
       });
     }
-    drawDesign();
-    againBtn(p, "Start fresh", drawDesign);
+    function zoomBy(factor) {
+      if (!fsStage || !fsEl._zoomAt) return;
+      var rect = fsStage.getBoundingClientRect();
+      fsEl._zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, factor);
+    }
+
+    loadDesign();
+    againBtn(p, "Start fresh", function () {
+      fillCounts[designNo] = 0;
+      try { localStorage.removeItem("apnColoringPage" + designNo); } catch (e) {}
+      loadDesign();
+    });
   }
 
   /* ---------------- Jigsaw ---------------- */
