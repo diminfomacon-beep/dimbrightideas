@@ -774,6 +774,11 @@
         animation: buddyFloat 3.4s ease-in-out infinite;
         transform-origin: 50% 85%;
       }
+      .reader-buddy video {
+        width: 100%; height: 100%; display: block;
+        object-fit: cover; background: #FBF3E4;
+      }
+      .reader-buddy video[hidden], .reader-buddy img[hidden] { display: none; }
       @keyframes buddyFloat {
         0%, 100% { transform: translateY(1px) rotate(-2deg) scale(1.04); }
         50% { transform: translateY(-3px) rotate(2deg) scale(1.04); }
@@ -2015,11 +2020,13 @@
         <div class="buddy-picker" id="buddyPicker">
           <p>Pick a reading buddy, tap them for a cheer while you read.</p>
           <div class="buddy-row" id="buddyRow" role="group" aria-label="Reading buddies">
-            <button type="button" class="buddy-btn" data-buddy="lumi" aria-pressed="false" aria-label="Read with Lumi the bee"><img data-pic="lumi" alt="" /><span>Lumi</span><span class="buddy-desc">Curious &amp; cheerful</span></button>
+            <button type="button" class="buddy-btn" data-buddy="lumi" aria-pressed="false" aria-label="Read with Lumi the owl"><img data-pic="lumi" alt="" /><span>Lumi</span><span class="buddy-desc">Curious &amp; cheerful</span></button>
             <button type="button" class="buddy-btn" data-buddy="finn" aria-pressed="false" aria-label="Read with Finn the fox"><img data-pic="finn" alt="" /><span>Finn</span><span class="buddy-desc">Playful &amp; adventurous</span></button>
             <button type="button" class="buddy-btn" data-buddy="mochi" aria-pressed="false" aria-label="Read with Mochi the bear"><img data-pic="mochi" alt="" /><span>Mochi</span><span class="buddy-desc">Sweet &amp; caring</span></button>
             <button type="button" class="buddy-btn" data-buddy="wren" aria-pressed="false" aria-label="Read with Wren the bird"><img data-pic="wren" alt="" /><span>Wren</span><span class="buddy-desc">Creative &amp; imaginative</span></button>
             <button type="button" class="buddy-btn" data-buddy="bramble" aria-pressed="false" aria-label="Read with Bramble the hedgehog"><img data-pic="bramble" alt="" /><span>Bramble</span><span class="buddy-desc">Thoughtful &amp; brave</span></button>
+            <button type="button" class="buddy-btn" data-buddy="clover" aria-pressed="false" aria-label="Read with Clover the kitten"><img data-pic="clover" alt="" /><span>Clover</span><span class="buddy-desc">Gentle &amp; playful</span></button>
+            <button type="button" class="buddy-btn" data-buddy="hazel" aria-pressed="false" aria-label="Read with Hazel the sparrow"><img data-pic="hazel" alt="" /><span>Hazel</span><span class="buddy-desc">Happy &amp; musical</span></button>
           </div>
         </div>
                 <div class="shelves" id="shelvesWrap">
@@ -2544,7 +2551,7 @@
             <button class="zone zone-next" id="zoneNext" type="button" aria-label="Next page"></button>
             <button class="reader-buddy" id="readerBuddy" type="button" hidden aria-label="Your reading buddy. Tap for encouragement.">
               <span class="buddy-bubble" id="buddyBubble" aria-hidden="true"></span>
-              <span class="buddy-disc"><img id="readerBuddyImg" data-pic="lumi" alt="" /></span>
+              <span class="buddy-disc"><img id="readerBuddyImg" data-pic="lumi" alt="" /><video id="readerBuddyVideo" hidden muted playsinline preload="none" aria-hidden="true"></video></span>
             </button>
           </div>
           <div id="stageMsg" class="stage-msg" hidden>Opening your book…</div>
@@ -3293,14 +3300,22 @@
         ]
       };
       
+      /* Animated buddies (Flow clips, Dec 25): posters + clips live
+         as separate files in buddies/ so the reader file stays small.
+         Clips are base64 text (push limit), fetched only on tap. */
+      ["lumi","finn","mochi","wren","bramble","clover","hazel"].forEach(function (id) {
+        PICS[id] = "buddies/" + id + ".svg";
+      });
       var PROFILE_KEY = "storybook-kid-profiles-v1";
       var PROFILE_MAX = 6;
       var PROFILE_BUDDIES = [
-        { id: "lumi", name: "Lumi", kind: "bee" },
+        { id: "lumi", name: "Lumi", kind: "owl" },
         { id: "finn", name: "Finn", kind: "fox" },
         { id: "mochi", name: "Mochi", kind: "bear" },
-        { id: "wren", name: "Wren", kind: "bird" },
-        { id: "bramble", name: "Bramble", kind: "hedgehog" }
+        { id: "wren", name: "Wren", kind: "bluebird" },
+        { id: "bramble", name: "Bramble", kind: "hedgehog" },
+        { id: "clover", name: "Clover", kind: "kitten" },
+        { id: "hazel", name: "Hazel", kind: "sparrow" }
       ];
       
       var PROFILE_COLORS = [
@@ -12262,11 +12277,13 @@
       
       var BUDDY_KEY = "storybook-reading-buddy";
       var BUDDIES = [
-        { id: "lumi", name: "Lumi", kind: "bee" },
+        { id: "lumi", name: "Lumi", kind: "owl" },
         { id: "finn", name: "Finn", kind: "fox" },
         { id: "mochi", name: "Mochi", kind: "bear" },
-        { id: "wren", name: "Wren", kind: "bird" },
-        { id: "bramble", name: "Bramble", kind: "hedgehog" }
+        { id: "wren", name: "Wren", kind: "bluebird" },
+        { id: "bramble", name: "Bramble", kind: "hedgehog" },
+        { id: "clover", name: "Clover", kind: "kitten" },
+        { id: "hazel", name: "Hazel", kind: "sparrow" }
       ];
       function chosenBuddy() {
         /* The buddy is part of the active kid profile — it is also
@@ -12309,6 +12326,7 @@
         $("buddySpotImg").src = PICS[chosen.id];
         $("buddySpotName").textContent = chosen.name;
         $("buddySpot").hidden = adult;
+        stopBuddyVideo();
         $("readerBuddyImg").src = PICS[chosen.id];
         $("readerBuddy").setAttribute("aria-label",
           chosen.name + " the " + chosen.kind + ", your reading buddy. Tap for encouragement.");
@@ -12330,6 +12348,41 @@
       var buddyLineIdx = -1;
       var buddyBubbleTimer = null;
       var buddyMoveIdx = 0;
+      var buddyClipCache = {};
+      var buddyClipToken = 0;
+      function stopBuddyVideo() {
+        buddyClipToken = (buddyClipToken || 0) + 1;
+        var v = $("readerBuddyVideo");
+        if (v) { try { v.pause(); } catch (e) {} v.hidden = true; }
+        var img = $("readerBuddyImg");
+        if (img) img.hidden = false;
+      }
+      function playBuddyClip(id, fallback) {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { fallback(); return; }
+        var token = buddyClipToken = (buddyClipToken || 0) + 1;
+        function show(url) {
+          if (token !== buddyClipToken) return;
+          var v = $("readerBuddyVideo");
+          v.src = url;
+          v.onended = function () { if (token === buddyClipToken) stopBuddyVideo(); };
+          v.onerror = function () { if (token === buddyClipToken) { stopBuddyVideo(); fallback(); } };
+          $("readerBuddyImg").hidden = true;
+          v.hidden = false;
+          var pr = v.play();
+          if (pr && pr.catch) pr.catch(function () { if (token === buddyClipToken) { stopBuddyVideo(); fallback(); } });
+        }
+        if (buddyClipCache[id]) { show(buddyClipCache[id]); return; }
+        fetch("buddies/" + id + ".txt").then(function (r) {
+          if (!r.ok) throw new Error("clip");
+          return r.text();
+        }).then(function (b64) {
+          var bin = atob(b64.replace(/\s/g, ""));
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          buddyClipCache[id] = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
+          show(buddyClipCache[id]);
+        }).catch(function () { if (token === buddyClipToken) fallback(); });
+      }
       $("readerBuddy").addEventListener("pointerdown", function (e) {
         e.stopPropagation();
       });
@@ -12343,18 +12396,20 @@
         buddyLineIdx = (buddyLineIdx + 1) % BUDDY_LINES.length;
         bubble.textContent = BUDDY_LINES[buddyLineIdx];
         bubble.classList.add("show");
-        /* A different move each tap, picked at random. */
-        var move = buddyMoveIdx;
-        while (move === buddyMoveIdx) move = 1 + Math.floor(Math.random() * 5);
-        buddyMoveIdx = move;
-        buddyBtn.classList.remove("is-cheering", "cheer-2", "cheer-3", "cheer-4", "cheer-5");
-        void buddyBtn.offsetWidth;
-        buddyBtn.classList.add("is-cheering");
-        if (move > 1) buddyBtn.classList.add("cheer-" + move);
+        /* Real animated clip for this buddy; code cheer is fallback. */
+        playBuddyClip(chosenBuddy().id, function () {
+          var move = buddyMoveIdx;
+          while (move === buddyMoveIdx) move = 1 + Math.floor(Math.random() * 5);
+          buddyMoveIdx = move;
+          buddyBtn.classList.remove("is-cheering", "cheer-2", "cheer-3", "cheer-4", "cheer-5");
+          void buddyBtn.offsetWidth;
+          buddyBtn.classList.add("is-cheering");
+          if (move > 1) buddyBtn.classList.add("cheer-" + move);
+        });
         if (buddyBubbleTimer) clearTimeout(buddyBubbleTimer);
         buddyBubbleTimer = setTimeout(function () {
           bubble.classList.remove("show");
-        }, 3400);
+        }, 4300);
       });
 
       /* ---------------- Init ---------------- */
