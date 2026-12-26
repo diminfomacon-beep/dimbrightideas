@@ -44,6 +44,20 @@
     ".apn-cell.pick{background:#DCEDE8;border-color:var(--teal)}",
     ".apn-pad{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:13px}",
     ".apn-pad button{width:46px;height:46px;border-radius:12px;border:2px solid var(--teal2);background:#fff;font-weight:800;font-size:1.1rem;color:var(--teal);cursor:pointer}",
+    ".apn-sudoku-wrap{width:min(100%,440px);margin:0 auto}",
+    ".apn-sudoku{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:100%;border:3px solid var(--char);border-radius:10px;overflow:hidden;background:#fff}",
+    ".apn-sudoku .apn-cell{min-width:0;width:100%;aspect-ratio:1;border:0;border-right:1px solid #D8CBA9;border-bottom:1px solid #D8CBA9;border-radius:0;background:#fff;font-size:clamp(.9rem,4.5vw,1.15rem)}",
+    ".apn-sudoku .apn-cell.alt{background:#EAF2EE}",
+    ".apn-sudoku .apn-cell.given{background:#F3EAD3;color:#6B5312}",
+    ".apn-sudoku .apn-cell.alt.given{background:#EAD9AE}",
+    ".apn-sudoku .apn-cell.br{border-right:3px solid var(--char)}",
+    ".apn-sudoku .apn-cell.bb{border-bottom:3px solid var(--char)}",
+    ".apn-sudoku .apn-cell.last-col{border-right:0}",
+    ".apn-sudoku .apn-cell.last-row{border-bottom:0}",
+    ".apn-sudoku .apn-cell.sel{background:#BFE0D6;box-shadow:inset 0 0 0 3px var(--teal)}",
+    ".apn-sudoku-pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;width:min(100%,440px);margin:12px auto 0;position:static;clear:both}",
+    ".apn-sudoku-pad button{min-width:0;height:48px;border-radius:12px;border:2px solid var(--teal2);background:#fff;font-weight:800;font-size:1.1rem;color:var(--teal);cursor:pointer;padding:0}",
+    "@media(max-width:480px){.apn-panel{padding:12px}.apn-cat-body{padding:10px}.apn-sudoku-pad{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.apn-sudoku-pad button{height:50px}}",
     ".apn-words{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:13px}",
     ".apn-word{border:2px solid #D8CBA9;background:var(--cream);border-radius:999px;padding:5px 12px;font-weight:800;letter-spacing:.05em;font-size:.88rem}",
     ".apn-word.found{text-decoration:line-through;background:#F6E7BC;border-color:var(--gold)}",
@@ -87,7 +101,7 @@
     ".apn-packrow button{border:2px solid var(--teal2);background:#fff;color:var(--teal);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}",
     ".apn-packrow button.sel{background:var(--teal);color:#fff}",
     ".apn-packrow button:disabled{opacity:.55;cursor:not-allowed}",
-    "@media(prefers-color-scheme:dark){.apn{--cream:#26221C;--char:#F0E7D3}.apn-panel{background:#211D17}.apn-cell,.apn-opt,.apn-conn button,.apn-pad button{background:#2C2720;color:#F0E7D3}.apn-cat-head{background:linear-gradient(90deg,#332B1E,#22332F);color:#F0E7D3}.apn-how{color:#CBBFA4}}"
+    "@media(prefers-color-scheme:dark){.apn{--cream:#26221C;--char:#F0E7D3}.apn-panel{background:#211D17}.apn-cell,.apn-opt,.apn-conn button,.apn-pad button{background:#2C2720;color:#F0E7D3}.apn-cat-head{background:linear-gradient(90deg,#332B1E,#22332F);color:#F0E7D3}.apn-how{color:#CBBFA4}.apn-sudoku{background:#211D17}.apn-sudoku .apn-cell{background:#2C2720}.apn-sudoku .apn-cell.alt{background:#26332F}.apn-sudoku .apn-cell.given{background:#3A3220;color:#F2D492}.apn-sudoku .apn-cell.alt.given{background:#443A24}.apn-sudoku-pad button{background:#2C2720}}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -321,12 +335,14 @@
     if (tries < 20) setTimeout(function () { watchAuth(tries + 1); }, 500);
   })(0);
 
-  function win(gameId) {
+  function win(gameId, overridePts) {
     var t = todayKey(), msgs = [], before = points();
     var gk = "game:" + t + ":" + gameId;
-    if (!state.events[gk]) {
-      state.events[gk] = GAME_POINTS[gameId] || 25;
-      msgs.push("+" + state.events[gk] + " points");
+    var award = overridePts != null ? overridePts : (GAME_POINTS[gameId] || 25);
+    if (!state.events[gk] || award > state.events[gk]) {
+      var extra = award - (state.events[gk] || 0);
+      state.events[gk] = award;
+      msgs.push("+" + extra + " points");
     } else {
       msgs.push("Points for this game already counted today");
     }
@@ -587,18 +603,19 @@
       } }
       var given = {}, holes = shuffle(Array.from({length:81}, function (_, i) { return i; })).slice(0, 42);
       holes.forEach(function (i) { given[i] = false; });
-      var grid = el("div", "apn-grid");
-      grid.style.gridTemplateColumns = "repeat(9,1fr)";
-      grid.style.maxWidth = "440px";
+      var grid = el("div", "apn-sudoku");
       var cells = [], sel = -1;
       for (var i = 0; i < 81; i++) (function (i) {
         var r = Math.floor(i / 9), c = i % 9;
-        var b = el("button", "apn-cell" + (given[i] === false ? "" : " given"),
-          given[i] === false ? "" : String(sol[r][c]));
+        var cls = "apn-cell" + (given[i] === false ? "" : " given");
+        if ((Math.floor(r / 3) + Math.floor(c / 3)) % 2) cls += " alt";
+        if (c === 2 || c === 5) cls += " br";
+        if (r === 2 || r === 5) cls += " bb";
+        if (c === 8) cls += " last-col";
+        if (r === 8) cls += " last-row";
+        var b = el("button", cls, given[i] === false ? "" : String(sol[r][c]));
         b.type = "button";
-        b.style.fontSize = "clamp(.85rem,3.6vw,1.1rem)";
-        if (c % 3 === 2 && c < 8) b.style.marginRight = "5px";
-        if (r % 3 === 2 && r < 8) b.style.marginBottom = "5px";
+        b.setAttribute("aria-label", "Row " + (r + 1) + " column " + (c + 1));
         b.addEventListener("click", function () {
           if (given[i] !== false) return;
           if (sel === i && b.textContent) { b.textContent = ""; return; }
@@ -608,8 +625,10 @@
         });
         cells.push(b); grid.appendChild(b);
       })(i);
-      wrap.appendChild(grid);
-      var pad = el("div", "apn-pad");
+      var sudokuWrap = el("div", "apn-sudoku-wrap");
+      sudokuWrap.appendChild(grid);
+      wrap.appendChild(sudokuWrap);
+      var pad = el("div", "apn-sudoku-pad");
       base.forEach(function (n) {
         var b = el("button", null, String(n)); b.type = "button";
         b.addEventListener("click", function () {
@@ -662,7 +681,7 @@
       if (round >= 5) {
         wrap.appendChild(el("p", "apn-big", "You scored " + score + " of 5."));
         st.textContent = (score >= 4 ? "Sharp mind." : "Good stretch for the brain.") +
-          (score >= 4 ? win("sequence") : "");
+          win("sequence", Math.max(5, score * 5));
         return;
       }
       var q = shuffle(makers)[0]();
@@ -1007,7 +1026,7 @@
       if (round >= 3) {
         wrap.appendChild(el("p", "apn-big", "You named " + score + " of 3."));
         st.textContent = (score >= 2 ? "Well deduced." : "Tricky ones today.") +
-          (score >= 2 ? win("whoami") : "");
+          win("whoami", 10 + score * 5);
         return;
       }
       var q = order[round], shown = 1;
@@ -1085,7 +1104,7 @@
       if (round >= 3) {
         wrap.appendChild(el("p", "apn-big", "Cases solved: " + score + " of 3."));
         st.textContent = (score >= 2 ? "Fine detective work." : "The clues were slippery today.") +
-          (score >= 2 ? win("detective") : "");
+          win("detective", 10 + score * 5);
         return;
       }
       var c = order[round];
