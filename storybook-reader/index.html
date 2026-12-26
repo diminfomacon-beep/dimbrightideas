@@ -1735,26 +1735,26 @@
         }
       }
       .profile-switcher {
-        margin-top: 18px; background: var(--panel); border: 3px solid var(--kid-strong, var(--accent));
-        border-radius: 22px; padding: 16px 18px; box-shadow: var(--shadow-soft);
+        margin-top: 12px; background: var(--panel); border: 2px solid var(--kid-strong, var(--accent));
+        border-radius: 16px; padding: 10px 12px; box-shadow: var(--shadow-soft);
       }
-      .profile-switcher h2 { font-family: "Baloo 2", sans-serif; margin: 0 0 4px; font-size: 1.35rem; line-height: 1.15; }
+      .profile-switcher h2 { font-family: "Baloo 2", sans-serif; margin: 0 0 6px; font-size: 1.12rem; line-height: 1.15; }
       .profile-switcher .profile-now { margin: 0 0 12px; font-weight: 700; color: var(--ink-soft); }
       .profile-switcher .profile-now strong { color: var(--ink); }
-      .profile-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+      .profile-chips { display: flex; flex-wrap: wrap; gap: 8px; }
       .profile-chip {
         display: flex; flex-direction: column; align-items: center; gap: 2px;
-        min-width: 96px; max-width: 150px; padding: 12px 14px 10px; border-radius: 18px;
-        border: 3px solid var(--line); background: var(--bg); color: var(--ink); font: inherit;
+        min-width: 72px; max-width: 110px; padding: 7px 9px 6px; border-radius: 14px;
+        border: 2px solid var(--line); background: var(--bg); color: var(--ink); font: inherit;
       }
       .profile-chip img {
-        width: 62px; height: 62px; border-radius: 50%; background: #FFFFFF; object-fit: contain;
-        padding: 2px; box-sizing: border-box; border: 4px solid var(--pc, var(--accent));
+        width: 42px; height: 42px; border-radius: 50%; background: #FFFFFF; object-fit: contain;
+        padding: 1px; box-sizing: border-box; border: 3px solid var(--pc, var(--accent));
       }
-      .profile-chip .pc-name { font-weight: 800; font-size: 1.02rem; line-height: 1.2; overflow-wrap: anywhere; }
-      .profile-chip .pc-stars { font-weight: 800; font-size: 0.85rem; color: var(--ink-soft); }
+      .profile-chip .pc-name { font-weight: 800; font-size: 0.92rem; line-height: 1.2; overflow-wrap: anywhere; }
+      .profile-chip .pc-stars { font-weight: 800; font-size: 0.75rem; color: var(--ink-soft); }
       .profile-chip .pc-now {
-        margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+        margin-top: 2px; padding: 1px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 800;
         background: var(--pc, var(--accent)); color: #FFFFFF; visibility: hidden;
       }
       .profile-chip[aria-pressed="true"] {
@@ -1762,7 +1762,7 @@
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc, var(--accent)) 30%, transparent);
       }
       .profile-chip[aria-pressed="true"] .pc-now { visibility: visible; }
-      .profile-color-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+      .profile-color-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
       .profile-color-row > span { font-weight: 800; margin-right: 2px; }
       .color-dot {
         width: 40px; height: 40px; flex: none; border-radius: 50%; padding: 0;
@@ -2007,7 +2007,7 @@
           <p class="profile-now" id="profileNowLine" hidden></p>
           <div class="profile-chips" id="profileChips" role="group" aria-label="Choose who is reading"></div>
           <div class="profile-color-row">
-            <button type="button" id="kidColorPill" aria-expanded="false" style="border-radius:999px;padding:8px 18px;border:2px solid #c9a227;background:#fff8e6;color:#3a2a12;font:inherit;font-weight:700;cursor:pointer">Pick your color</button>
+            <button type="button" id="kidColorPill" aria-expanded="false" style="border-radius:999px;padding:5px 14px;border:2px solid #c9a227;background:#fff8e6;color:#3a2a12;font:inherit;font-size:0.9rem;font-weight:700;cursor:pointer">Pick your color</button>
             <span id="kidColorRow" role="group" aria-label="Pick your color" hidden style="display:none;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px"></span>
           </div>
           <script>document.getElementById("kidColorPill").addEventListener("click",function(){var r=document.getElementById("kidColorRow");var open=r.hidden;r.hidden=!open;r.style.display=open?"flex":"none";this.setAttribute("aria-expanded",open?"true":"false");});</script>
