@@ -74,6 +74,19 @@
     ".apn-jig{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:420px;margin:0 auto}",
     ".apn-jig button{aspect-ratio:1;border:2px solid #fff;border-radius:10px;cursor:pointer;padding:0;background-size:300% 300%}",
     ".apn-jig button.sel{outline:4px solid var(--gold)}",
+    ".apn-rewards{border:2px solid #E3D7BE;background:var(--cream);border-radius:18px;padding:16px;margin:0 0 14px}",
+    ".apn-rewards h3{font-family:Georgia,serif;margin:0 0 4px;font-size:1.35rem}",
+    ".apn-rewards p{margin:0 0 10px;font-weight:650;color:#5C5546;line-height:1.45}",
+    ".apn-progress{height:14px;background:#E8DFC8;border-radius:999px;overflow:hidden;margin:8px 0 12px}",
+    ".apn-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:999px}",
+    ".apn-reward{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid #E3D7BE;padding:11px 0}",
+    ".apn-reward strong{display:block}.apn-reward small{display:block;color:#6B6252;font-weight:700;margin-top:2px;line-height:1.35}",
+    ".apn-reward .apn-btn{flex:none;padding:9px 15px;font-size:.92rem;text-decoration:none;display:inline-block}",
+    ".apn-code{font-family:Georgia,serif;font-size:1.15rem;letter-spacing:.06em;background:#fff;border:2px dashed var(--gold);border-radius:12px;padding:8px 12px;display:inline-block;margin:4px 0}",
+    ".apn-packrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 13px}",
+    ".apn-packrow button{border:2px solid var(--teal2);background:#fff;color:var(--teal);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}",
+    ".apn-packrow button.sel{background:var(--teal);color:#fff}",
+    ".apn-packrow button:disabled{opacity:.55;cursor:not-allowed}",
     "@media(prefers-color-scheme:dark){.apn{--cream:#26221C;--char:#F0E7D3}.apn-panel{background:#211D17}.apn-cell,.apn-opt,.apn-conn button,.apn-pad button{background:#2C2720;color:#F0E7D3}.apn-cat-head{background:linear-gradient(90deg,#332B1E,#22332F);color:#F0E7D3}.apn-how{color:#CBBFA4}}"
   ].join("\n");
   document.head.appendChild(css);
@@ -140,48 +153,321 @@
     "Wednesday Mystery Clues", "Thursday Number Challenge", "Friday Visual Challenge", "Saturday Memory Challenge"];
   var now = new Date(), dailyId = DAILY[now.getDay()];
 
-  function dailyState() {
-    try { return JSON.parse(localStorage.getItem("adultNookDaily") || "{}"); } catch (e) { return {}; }
+  /* ---- Points, levels & rewards ----
+     Points are a ledger of dated events (game wins + Daily), so the
+     same win can never be counted twice when a device and an account
+     merge. Signed in, the ledger syncs to the account's Firestore doc
+     (same purchases doc as kid profiles); signed out it stays on this
+     device and merges into the account at sign-in. */
+  var GAME_POINTS = { sudoku: 50, sequence: 25, wordsearch: 50, connections: 50,
+    memory: 25, sliding: 50, whoami: 25, detective: 25, coloring: 25, jigsaw: 25 };
+  var LEVELS = [
+    { at: 0, name: "Curious Reader" }, { at: 500, name: "Book Explorer" },
+    { at: 1500, name: "Puzzle Pro" }, { at: 3000, name: "Nook Master" },
+    { at: 5000, name: "Bright Mind" }
+  ];
+  var GUEST_KEY = "adultNookPointsV1:guest";
+  var authUid = null, cloudUid = null, syncTimer = null;
+  var state = loadLocal(GUEST_KEY);
+
+  function blankState() { return { events: {}, dailyDates: [], claims: {}, updatedAt: 0 }; }
+  function cleanState(raw) {
+    var out = blankState();
+    if (!raw || typeof raw !== "object") return out;
+    if (raw.events && typeof raw.events === "object") {
+      Object.keys(raw.events).forEach(function (k) {
+        var v = Number(raw.events[k]);
+        if (isFinite(v) && v > 0) out.events[k] = Math.min(v, 5000);
+      });
+    }
+    if (Array.isArray(raw.dailyDates)) {
+      raw.dailyDates.forEach(function (d) {
+        if (typeof d === "string" && out.dailyDates.indexOf(d) < 0) out.dailyDates.push(d);
+      });
+    }
+    if (raw.claims && typeof raw.claims === "object") {
+      ["reward10", "reward20"].forEach(function (k) {
+        var c = raw.claims[k];
+        if (c && typeof c.code === "string" && /^NOOK(10|20)-[A-Z0-9]{6}-[A-Z0-9]$/.test(c.code)) {
+          out.claims[k] = { code: c.code, claimedAt: Number(c.claimedAt) || 0 };
+        }
+      });
+    }
+    out.updatedAt = Number(raw.updatedAt) || 0;
+    return out;
   }
-  function saveDaily(s) {
-    try { localStorage.setItem("adultNookDaily", JSON.stringify(s)); } catch (e) {}
+  function loadLocal(key) {
+    try { return cleanState(JSON.parse(localStorage.getItem(key) || "null")); }
+    catch (e) { return blankState(); }
   }
-  function win(gameId) {
-    if (gameId !== dailyId) return "";
-    var s = dailyState(), t = todayKey();
-    if (s.done === t) return " Daily Challenge already counted today.";
-    var y = new Date(); y.setDate(y.getDate() - 1);
-    s.streak = (s.done === todayKey(y)) ? (s.streak || 0) + 1 : 1;
-    s.points = (s.points || 0) + 100;
-    s.done = t;
-    saveDaily(s);
+  function activeKey() { return authUid ? "adultNookPointsV1:" + authUid : GUEST_KEY; }
+  function saveLocal() {
+    try { localStorage.setItem(activeKey(), JSON.stringify(state)); } catch (e) {}
+  }
+  /* Migrate the first Daily-only points (adultNookDaily) once. The
+     legacy event key is shared, so merging devices cannot double it. */
+  (function migrateLegacy() {
+    try {
+      var old = JSON.parse(localStorage.getItem("adultNookDaily") || "null");
+      if (!old || !(old.points > 0)) return;
+      if (!state.events.legacy) state.events.legacy = Number(old.points) || 0;
+      if (old.done && state.dailyDates.indexOf(old.done) < 0) state.dailyDates.push(old.done);
+      saveLocal();
+    } catch (e) {}
+  })();
+  function mergeStates(a, b) {
+    var out = cleanState(a);
+    b = cleanState(b);
+    Object.keys(b.events).forEach(function (k) {
+      out.events[k] = Math.max(out.events[k] || 0, b.events[k]);
+    });
+    b.dailyDates.forEach(function (d) {
+      if (out.dailyDates.indexOf(d) < 0) out.dailyDates.push(d);
+    });
+    ["reward10", "reward20"].forEach(function (k) {
+      if (b.claims[k] && (!out.claims[k] || b.claims[k].claimedAt < out.claims[k].claimedAt)) {
+        out.claims[k] = b.claims[k];
+      }
+    });
+    out.updatedAt = Math.max(out.updatedAt, b.updatedAt);
+    return out;
+  }
+  function dateNum(key) {
+    var p = String(key).split("-");
+    return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000;
+  }
+  function streakInfo() {
+    var days = {};
+    state.dailyDates.forEach(function (d) { days[dateNum(d)] = true; });
+    var today = dateNum(todayKey());
+    var cur = days[today] ? today : today - 1, streak = 0;
+    while (days[cur]) { streak++; cur--; }
+    /* +200 for every completed 7-day run, kept even after a break. */
+    var sorted = Object.keys(days).map(Number).sort(function (x, y) { return x - y; });
+    var bonus = 0, run = 0, prev = null;
+    sorted.forEach(function (d) {
+      run = (prev !== null && d === prev + 1) ? run + 1 : 1;
+      if (run % 7 === 0) bonus += 200;
+      prev = d;
+    });
+    return { streak: streak, bonus: bonus };
+  }
+  function points() {
+    var total = streakInfo().bonus;
+    Object.keys(state.events).forEach(function (k) { total += state.events[k]; });
+    return total;
+  }
+  function levelInfo() {
+    var pts = points(), cur = LEVELS[0], next = null;
+    LEVELS.forEach(function (l) { if (pts >= l.at) cur = l; else if (!next) next = l; });
+    return { pts: pts, cur: cur, next: next };
+  }
+  function unlocked(at) { return points() >= at; }
+  function persist() {
+    state.updatedAt = Date.now();
+    saveLocal();
     renderDaily();
-    return " Daily Challenge complete: +100 points, " + s.streak + "-day streak.";
+    renderRewards();
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncCloud, 900);
+  }
+  function syncCloud() {
+    try {
+      if (!authUid || typeof firebase === "undefined" || !firebase.firestore) return;
+      firebase.firestore().collection("purchases").doc(authUid).set(
+        { adultPlayNook: state }, { merge: true }).catch(function () {});
+    } catch (e) {}
+  }
+  function loadCloud() {
+    try {
+      if (!authUid || typeof firebase === "undefined" || !firebase.firestore) return;
+      if (cloudUid === authUid) return;
+      cloudUid = authUid;
+      firebase.firestore().collection("purchases").doc(authUid).get()
+        .then(function (snap) {
+          var data = snap && snap.exists ? snap.data() : null;
+          state = mergeStates(state, data && data.adultPlayNook);
+          saveLocal(); renderDaily(); renderRewards(); syncCloud();
+        })
+        .catch(function () { cloudUid = null; });
+    } catch (e) {}
+  }
+  /* Follow the reader's Google sign-in. Guest points merge into the
+     account once, then the guest ledger clears so they cannot be
+     claimed again under a different account on this device. */
+  (function watchAuth(tries) {
+    try {
+      if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length && firebase.auth) {
+        firebase.auth().onAuthStateChanged(function (user) {
+          var uid = user ? user.uid : null;
+          if (uid === authUid) return;
+          if (uid) {
+            var guest = loadLocal(GUEST_KEY);
+            var wasGuest = !authUid;
+            authUid = uid;
+            state = mergeStates(loadLocal(activeKey()), guest);
+            if (wasGuest) state = mergeStates(state, loadLocal(GUEST_KEY));
+            try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
+            saveLocal(); loadCloud();
+          } else {
+            authUid = null; cloudUid = null;
+            state = loadLocal(GUEST_KEY);
+          }
+          renderDaily(); renderRewards();
+        });
+        return;
+      }
+    } catch (e) {}
+    if (tries < 20) setTimeout(function () { watchAuth(tries + 1); }, 500);
+  })(0);
+
+  function win(gameId) {
+    var t = todayKey(), msgs = [], before = points();
+    var gk = "game:" + t + ":" + gameId;
+    if (!state.events[gk]) {
+      state.events[gk] = GAME_POINTS[gameId] || 25;
+      msgs.push("+" + state.events[gk] + " points");
+    } else {
+      msgs.push("Points for this game already counted today");
+    }
+    if (gameId === dailyId) {
+      var dk = "daily:" + t;
+      if (!state.events[dk]) {
+        state.events[dk] = 100;
+        if (state.dailyDates.indexOf(t) < 0) state.dailyDates.push(t);
+        msgs.push("Daily Challenge +100");
+      } else {
+        msgs.push("Daily Challenge already counted today");
+      }
+    }
+    var gained = points() - before;
+    if (gained > 0 && streakInfo().streak > 0 && streakInfo().streak % 7 === 0 &&
+        gameId === dailyId) {
+      msgs.push("7-day streak bonus +200");
+    }
+    persist();
+    return " " + msgs.join(" · ") + " · " + points() + " points total.";
   }
 
   host.className = "apn";
   host.innerHTML = "";
   var dailyBox = el("div", "apn-daily");
   host.appendChild(dailyBox);
+  var rewardsBox = el("div", "apn-rewards");
+  host.appendChild(rewardsBox);
 
   var openCat = null, openGame = null, panel = null;
   var catEls = {};
 
   function renderDaily() {
-    var s = dailyState(), done = s.done === todayKey();
+    var done = !!state.events["daily:" + todayKey()] ||
+      state.dailyDates.indexOf(todayKey()) >= 0;
     dailyBox.innerHTML = "";
     dailyBox.appendChild(el("h3", null, "Daily Challenge"));
     dailyBox.appendChild(el("p", null, DAILY_LABEL[now.getDay()] + " — " + GAME[dailyId].name +
       (done ? ". Done for today, beautifully played." : ". Finish it to earn 100 points and keep your streak alive.")));
     var meta = el("div", "apn-meta");
-    meta.appendChild(el("span", "apn-chip", (s.points || 0) + " points"));
-    meta.appendChild(el("span", "apn-chip", (s.streak || 0) + "-day streak"));
+    meta.appendChild(el("span", "apn-chip", points() + " points"));
+    meta.appendChild(el("span", "apn-chip", streakInfo().streak + "-day streak"));
     if (done) meta.appendChild(el("span", "apn-chip", "Today ✓"));
     dailyBox.appendChild(meta);
     var b = el("button", "apn-btn gold", done ? "Play it again" : "Play today's challenge");
     b.type = "button";
     b.addEventListener("click", function () { openGameById(dailyId, true); });
     dailyBox.appendChild(b);
+  }
+
+
+  /* Unique one-time gift-shop codes. The cart/checkout validate the
+     same checksum and mark a code used on that device after payment.
+     Codes are only ever shown here, after claiming — never posted. */
+  function codeCheck(body) {
+    var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", sum = 7, salt = "dim-nook-reward";
+    var all = body + salt;
+    for (var i = 0; i < all.length; i++) sum += all.charCodeAt(i) * (i + 3);
+    return chars[sum % chars.length];
+  }
+  function makeCode(pct) {
+    var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", rand = "";
+    var buf = new Uint32Array(6);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+    else for (var i = 0; i < 6; i++) buf[i] = Math.floor(Math.random() * 1e9);
+    for (var j = 0; j < 6; j++) rand += chars[buf[j] % chars.length];
+    var body = "NOOK" + pct + "-" + rand;
+    return body + "-" + codeCheck(body);
+  }
+  function claimReward(key, pct) {
+    if (state.claims[key]) return;
+    if (!authUid) {
+      var signIn = document.getElementById("signInBtn");
+      if (signIn) { signIn.scrollIntoView({ behavior: "smooth", block: "center" }); signIn.focus(); }
+      return;
+    }
+    state.claims[key] = { code: makeCode(pct), claimedAt: Date.now() };
+    persist();
+    syncCloud();
+  }
+  function rewardRow(title, sub, at, key, pct) {
+    var row = el("div", "apn-reward");
+    var left = el("div");
+    left.appendChild(el("strong", null, title));
+    var claim = key ? state.claims[key] : null;
+    if (claim) {
+      left.appendChild(el("span", "apn-code", claim.code));
+      left.appendChild(el("small", null,
+        "Your one-time code. Enter it in the gift shop cart — it stops working after one paid order on this device."));
+    } else {
+      left.appendChild(el("small", null, sub));
+    }
+    row.appendChild(left);
+    if (claim) {
+      var shop = el("a", "apn-btn gold", "Shop the gift shop");
+      shop.href = "https://dimbrightideas.com/";
+      shop.target = "_blank"; shop.rel = "noopener";
+      row.appendChild(shop);
+    } else if (key && unlocked(at)) {
+      var b = el("button", "apn-btn gold",
+        authUid ? "Claim my code" : "Sign in to claim");
+      b.type = "button";
+      b.addEventListener("click", function () { claimReward(key, pct); });
+      row.appendChild(b);
+    } else {
+      row.appendChild(el("span", "apn-chip",
+        unlocked(at) ? "Unlocked ✓" : at.toLocaleString() + " pts"));
+      row.lastChild.style.color = "#6B5312";
+      row.lastChild.style.borderColor = "#D9BE7A";
+    }
+    return row;
+  }
+  function renderRewards() {
+    if (!rewardsBox) return;
+    var info = levelInfo(), si = streakInfo();
+    rewardsBox.innerHTML = "";
+    rewardsBox.appendChild(el("h3", null, "Your points & rewards"));
+    rewardsBox.appendChild(el("p", null,
+      info.pts.toLocaleString() + " points · " + info.cur.name +
+      " · " + si.streak + "-day Daily streak" +
+      (info.next ? " · " + (info.next.at - info.pts).toLocaleString() +
+        " points to " + info.next.name : " · Top level reached") +
+      (authUid ? ". Saved to your account." :
+        ". Saved on this device — sign in above and they follow your account.")));
+    var bar = el("div", "apn-progress");
+    var fill = document.createElement("i");
+    var span = info.next ? info.next.at - info.cur.at : 1;
+    fill.style.width = (info.next ?
+      Math.min(100, Math.round((info.pts - info.cur.at) / span * 100)) : 100) + "%";
+    bar.appendChild(fill);
+    rewardsBox.appendChild(bar);
+    rewardsBox.appendChild(el("p", null,
+      "Earn: Daily Challenge 100 · each game 25–50 once a day · 7-day streak bonus 200."));
+    rewardsBox.appendChild(rewardRow("500 points — Coloring Pack 2",
+      "A second design in Adult Coloring.", 500, null, 0));
+    rewardsBox.appendChild(rewardRow("1,500 points — Jigsaw Pack 2 + Memory Set 2",
+      "A new jigsaw scene and a second set of Memory artwork.", 1500, null, 0));
+    rewardsBox.appendChild(rewardRow("3,000 points — 10% off the gift shop",
+      "Claim a one-time code for dimbrightideas.com.", 3000, "reward10", 10));
+    rewardsBox.appendChild(rewardRow("5,000 points — 20% off the gift shop",
+      "Claim a one-time code for dimbrightideas.com.", 5000, "reward20", 20));
   }
 
   CATS.forEach(function (cat) {
@@ -205,7 +491,7 @@
       card.dataset.game = g.id;
       card.innerHTML = ICONS[g.icon];
       card.appendChild(el("span", null, g.name));
-      card.appendChild(el("small", null, g.sub));
+      card.appendChild(el("small", null, g.sub + " · " + GAME_POINTS[g.id] + " pts"));
       card.addEventListener("click", function () {
         if (openGame === g.id) closePanel();
         else openGameById(g.id, false);
@@ -570,13 +856,39 @@
     ["Candle", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#2E2A26"/><path d="M50 12q12 16 0 28-12-12 0-28z" fill="#F3B84B"/><path d="M50 24q6 8 0 15-6-7 0-15z" fill="#FAF5EA"/><rect x="38" y="44" width="24" height="42" rx="4" fill="#FAF5EA"/><path d="M38 52q6 8 12 0t12 0v-8H38z" fill="#E8DFC8"/><ellipse cx="50" cy="90" rx="24" ry="5" fill="#B08D3E"/></svg>'],
     ["Owl", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#DCE8CF"/><ellipse cx="50" cy="56" rx="28" ry="34" fill="#7A5A3A"/><circle cx="39" cy="46" r="11" fill="#FAF5EA"/><circle cx="61" cy="46" r="11" fill="#FAF5EA"/><circle cx="39" cy="46" r="5" fill="#2E2A26"/><circle cx="61" cy="46" r="5" fill="#2E2A26"/><path d="M46 58h8l-4 7z" fill="#E8A33D"/><path d="M30 30l-6-12 14 6M70 30l6-12-14 6" fill="#7A5A3A"/><ellipse cx="50" cy="74" rx="15" ry="13" fill="#EFE3CC"/></svg>']
   ];
+  var ART2 = [
+    ["Book", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#31556E"/><path d="M50 28c-8-7-20-8-30-4v52c10-4 22-3 30 4 8-7 20-8 30-4V24c-10-4-22-3-30 4z" fill="#FAF5EA"/><path d="M50 28v52" stroke="#B08D3E" stroke-width="4"/></svg>'],
+    ["Flower", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#F6E7BC"/><g fill="#C46A8E"><circle cx="50" cy="28" r="14"/><circle cx="72" cy="44" r="14"/><circle cx="64" cy="68" r="14"/><circle cx="36" cy="68" r="14"/><circle cx="28" cy="44" r="14"/></g><circle cx="50" cy="48" r="13" fill="#E8A33D"/></svg>'],
+    ["House", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#BFD9D4"/><path d="M18 52 50 22l32 30z" fill="#B5503C"/><rect x="28" y="50" width="44" height="36" fill="#FAF5EA"/><rect x="44" y="64" width="13" height="22" fill="#6E4A2F"/><rect x="32" y="58" width="10" height="10" fill="#F3D98B"/><rect x="60" y="58" width="10" height="10" fill="#F3D98B"/></svg>'],
+    ["Star", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#23304D"/><path d="M50 14l10 24 26 3-19 17 6 26-23-14-23 14 6-26-19-17 26-3z" fill="#F3D98B"/></svg>'],
+    ["Umbrella", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#E7EFEA"/><path d="M14 52a36 36 0 0 1 72 0q-9-8-18 0t-18 0-18 0-18 0z" fill="#B5503C"/><path d="M50 16v58a10 10 0 0 0 20 0" fill="none" stroke="#2E2A26" stroke-width="6" stroke-linecap="round"/></svg>'],
+    ["Clock", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#EFE3CC"/><circle cx="50" cy="50" r="36" fill="#FAF5EA" stroke="#B08D3E" stroke-width="6"/><path d="M50 50V30M50 50l16 10" stroke="#2E2A26" stroke-width="6" stroke-linecap="round"/></svg>'],
+    ["Tree", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#DCE8CF"/><circle cx="50" cy="38" r="27" fill="#357A4A"/><circle cx="32" cy="52" r="18" fill="#4E7D4A"/><circle cx="68" cy="52" r="18" fill="#4E7D4A"/><rect x="45" y="62" width="10" height="26" fill="#6E4A2F"/></svg>'],
+    ["Gift", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#5C3A4A"/><rect x="24" y="42" width="52" height="44" fill="#2F6F6A"/><rect x="20" y="32" width="60" height="14" fill="#357A72"/><rect x="45" y="32" width="10" height="54" fill="#F3D98B"/><path d="M50 32c-16 2-20-18-8-18 8 0 8 12 8 18zm0 0c16 2 20-18 8-18-8 0-8 12-8 18z" fill="none" stroke="#F3D98B" stroke-width="5"/></svg>']
+  ];
   function buildMemory(p) {
     how(p, "Eight pairs of artwork, sixteen cards. Flip two at a time and remember where each picture lives.");
     var wrap = el("div"); p.appendChild(wrap);
     var st = status(p);
+    var setNo = 1;
+    var packRow = el("div", "apn-packrow");
+    [1, 2].forEach(function (n) {
+      var b = el("button", n === 1 ? "sel" : "",
+        n === 1 ? "Artwork Set 1" : (unlocked(1500) ? "Artwork Set 2" : "Set 2 · 1,500 pts"));
+      b.type = "button";
+      b.disabled = n === 2 && !unlocked(1500);
+      b.addEventListener("click", function () {
+        setNo = n;
+        packRow.querySelectorAll("button").forEach(function (x) { x.classList.remove("sel"); });
+        b.classList.add("sel");
+        newGame();
+      });
+      packRow.appendChild(b);
+    });
+    p.insertBefore(packRow, wrap);
     function newGame() {
       wrap.innerHTML = ""; st.textContent = "";
-      var picks = shuffle(ART).slice(0, 8);
+      var picks = shuffle(setNo === 2 ? ART2 : ART).slice(0, 8);
       var deck = shuffle(picks.concat(picks));
       var grid = el("div", "apn-mem");
       var up = [], matched = 0, moves = 0, lock = false;
@@ -822,32 +1134,56 @@
       pal.appendChild(b);
     });
     wrap.appendChild(pal);
+    var designNo = 1, painted = 0, svgBox = el("div");
+    var packRow = el("div", "apn-packrow");
+    [1, 2].forEach(function (n) {
+      var b = el("button", n === 1 ? "sel" : "",
+        n === 1 ? "Classic Mandala" : (unlocked(500) ? "Garden Bloom" : "Pack 2 · 500 pts"));
+      b.type = "button";
+      b.disabled = n === 2 && !unlocked(500);
+      b.addEventListener("click", function () {
+        designNo = n;
+        packRow.querySelectorAll("button").forEach(function (x) { x.classList.remove("sel"); });
+        b.classList.add("sel");
+        drawDesign();
+      });
+      packRow.appendChild(b);
+    });
+    wrap.appendChild(packRow);
+    wrap.appendChild(svgBox);
     var regions = "";
     for (var i = 0; i < 8; i++) {
       var a = i * 45;
       regions += '<path class="rg" d="M150 150 m0-108 a108 108 0 0 1 76 32 L150 150z" transform="rotate(' + a + ' 150 150)" fill="#fffdf7" stroke="#2E2A26" stroke-width="2.5"/>';
       regions += '<circle class="rg" cx="150" cy="62" r="17" transform="rotate(' + (a + 22) + ' 150 150)" fill="#fffdf7" stroke="#2E2A26" stroke-width="2.5"/>';
     }
-    var svg = document.createElement("div");
-    svg.innerHTML = '<svg class="apn-art" viewBox="0 0 300 300" role="img" aria-label="Mandala coloring design">' +
-      '<circle cx="150" cy="150" r="142" fill="#fffdf7" stroke="#B08D3E" stroke-width="4"/>' + regions +
-      '<circle class="rg" cx="150" cy="150" r="42" fill="#fffdf7" stroke="#2E2A26" stroke-width="2.5"/>' +
-      '<circle class="rg" cx="150" cy="150" r="20" fill="#fffdf7" stroke="#2E2A26" stroke-width="2.5"/></svg>';
-    wrap.appendChild(svg);
-    var painted = 0;
-    svg.querySelectorAll(".rg").forEach(function (r) {
-      r.style.cursor = "pointer";
-      r.addEventListener("click", function () {
-        if (r.getAttribute("fill") === "#fffdf7") painted++;
-        r.setAttribute("fill", current);
-        st.textContent = painted >= 10 ? "Coming to life. Keep going as long as you like." + win("coloring")
-          : painted + " spaces colored";
-      });
-    });
-    againBtn(p, "Start fresh", function () {
-      svg.querySelectorAll(".rg").forEach(function (r) { r.setAttribute("fill", "#fffdf7"); });
+    function drawDesign() {
       painted = 0; st.textContent = "";
-    });
+      var extra = "";
+      if (designNo === 2) {
+        for (var k = 0; k < 12; k++) {
+          extra += '<ellipse class="rg" cx="150" cy="46" rx="17" ry="30" transform="rotate(' +
+            (k * 30) + ' 150 150)" fill="#fffdf7" stroke="#2E2A26" stroke-width="2.5"/>';
+        }
+        extra += '<circle class="rg" cx="150" cy="150" r="58" fill="#fffdf7" stroke="#2E2A26" stroke-width="2.5"/>';
+      }
+      svgBox.innerHTML = '<svg class="apn-art" viewBox="0 0 300 300" role="img" aria-label="Coloring design">' +
+        '<circle cx="150" cy="150" r="142" fill="#fffdf7" stroke="#B08D3E" stroke-width="4"/>' +
+        (designNo === 2 ? extra : regions) +
+        '<circle class="rg" cx="150" cy="150" r="42" fill="#fffdf7" stroke="#2E2A26" stroke-width="2.5"/>' +
+        '<circle class="rg" cx="150" cy="150" r="20" fill="#fffdf7" stroke="#2E2A26" stroke-width="2.5"/></svg>';
+      svgBox.querySelectorAll(".rg").forEach(function (r) {
+        r.style.cursor = "pointer";
+        r.addEventListener("click", function () {
+          if (r.getAttribute("fill") === "#fffdf7") painted++;
+          r.setAttribute("fill", current);
+          st.textContent = painted >= 10 ? "Coming to life. Keep going as long as you like." + win("coloring")
+            : painted + " spaces colored";
+        });
+      });
+    }
+    drawDesign();
+    againBtn(p, "Start fresh", drawDesign);
   }
 
   /* ---------------- Jigsaw ---------------- */
@@ -865,6 +1201,30 @@
       '<rect x="70" y="176" width="16" height="34" fill="#6E4A2F"/>' +
       '<circle cx="196" cy="176" r="30" fill="#357A4A"/><rect x="191" y="196" width="10" height="34" fill="#6E4A2F"/>' +
       '<path d="M30 60q14-12 28 0M74 44q12-10 24 0" stroke="#2E2A26" stroke-width="4" fill="none" stroke-linecap="round"/></svg>');
+    var scene2 = "data:image/svg+xml," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">' +
+      '<rect width="300" height="300" fill="#F2C894"/><circle cx="150" cy="150" r="52" fill="#E8734A"/>' +
+      '<rect y="188" width="300" height="112" fill="#31556E"/>' +
+      '<path d="M0 210q40-16 80 0t80 0 80 0 60 0v14H0z" fill="#2F6F6A"/>' +
+      '<path d="M196 188l14-92h22l12 92z" fill="#FAF5EA"/><path d="M202 140h34l4 26h-42z" fill="#B5503C"/>' +
+      '<rect x="204" y="82" width="22" height="16" fill="#2E2A26"/>' +
+      '<path d="M40 70q14-12 28 0M86 48q12-10 24 0" stroke="#2E2A26" stroke-width="4" fill="none" stroke-linecap="round"/></svg>');
+    var sceneNo = 1;
+    var packRow = el("div", "apn-packrow");
+    [1, 2].forEach(function (n) {
+      var b = el("button", n === 1 ? "sel" : "",
+        n === 1 ? "Cottage Scene" : (unlocked(1500) ? "Sunset Lighthouse" : "Pack 2 · 1,500 pts"));
+      b.type = "button";
+      b.disabled = n === 2 && !unlocked(1500);
+      b.addEventListener("click", function () {
+        sceneNo = n;
+        packRow.querySelectorAll("button").forEach(function (x) { x.classList.remove("sel"); });
+        b.classList.add("sel");
+        newGame();
+      });
+      packRow.appendChild(b);
+    });
+    p.insertBefore(packRow, wrap);
     function newGame() {
       wrap.innerHTML = ""; st.textContent = "";
       var order = shuffle([0,1,2,3,4,5,6,7,8]);
@@ -872,7 +1232,7 @@
       var btns = [], sel = -1, moves = 0;
       function paint() {
         order.forEach(function (tile, i) {
-          btns[i].style.backgroundImage = "url(\"" + scene + "\")";
+          btns[i].style.backgroundImage = "url(\"" + (sceneNo === 2 ? scene2 : scene) + "\")";
           btns[i].style.backgroundPosition =
             (tile % 3) * 50 + "% " + Math.floor(tile / 3) * 50 + "%";
         });
@@ -907,4 +1267,5 @@
   };
 
   renderDaily();
+  renderRewards();
 })();
