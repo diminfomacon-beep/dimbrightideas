@@ -5202,6 +5202,7 @@
           authObj = firebase.auth();
           /* Stay signed in on this device until the reader signs out. */
           authObj.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function () {});
+          handlePinResetEmailLink();
           authObj.onAuthStateChanged(function (user) {
             var wasSignedIn = !!authUser;
             authUser = user;
@@ -5225,12 +5226,9 @@
                  follow the sign-in. Runs silently in the background. */
               recoverAccess();
             }
-            if (user && pendingPinReset) {
-              /* Signed in to reset a forgotten grown-up code — offer the
-                 set-a-new-code step of the code dialog. */
-              pendingPinReset = false;
-              openPinDialog("reset");
-            }
+            /* Signing in alone never opens code reset: a child may be
+               using a device already signed in as the grown-up. Reset
+               only opens from the link emailed to that grown-up. */
           });
         } catch (e) {
           $("signInBtn").disabled = true;
@@ -11943,7 +11941,12 @@
       enforceDeviceLock();
       var PIN_KEY = "storybook-grownup-code";
       var pinState = "enter"; // "enter" | "setup" | "reset"
-      var pendingPinReset = false;
+      var PIN_OWNER_KEY = "storybook-grownup-code-owner";
+      var PIN_RESET_EMAIL_KEY = "storybook-pin-reset-email";
+      var PIN_RESET_UID_KEY = "storybook-pin-reset-uid";
+      var PIN_RESET_SENT_KEY = "storybook-pin-reset-sent";
+      var pinResetVerifiedUntil = 0;
+      var pinResetPreviousUid = "";
       var KIDS_EMPTY = "No books of your own on this shelf yet — a grown-up can add books in Adult mode.";
       var ADULT_EMPTY = "No books of your own yet — tap \u201CAdd a book (PDF)\u201D below and it will be stacked here on the shelf, ready to read.";
       function storedPin() { try { return localStorage.getItem(PIN_KEY) || ""; } catch (e) { return ""; } }
@@ -12214,7 +12217,7 @@
           $("pinGo").textContent = "Open Adult mode";
         } else if (state === "reset") {
           $("pinTitle").textContent = "Set a new code";
-          $("pinText").textContent = "You\u2019re signed in with Google, so you can choose a new 4-digit code. Type it twice so it\u2019s the one you meant.";
+          $("pinText").textContent = "You opened the reset link from your email, so you can choose a new 4-digit code. Type it twice so it\u2019s the one you meant.";
           $("pinGo").textContent = "Save new code";
         } else {
           $("pinTitle").textContent = "Choose a grown-up code";
@@ -12263,20 +12266,110 @@
         if (v.length !== 4) { setPinMsg("Your code needs to be exactly 4 digits.", true); return; }
         if (v !== v2) { setPinMsg("The two codes don\u2019t match — type the same code twice.", true); return; }
         var wasReset = pinState === "reset";
-        try { localStorage.setItem(PIN_KEY, v); } catch (err) {}
+        if (wasReset && Date.now() > pinResetVerifiedUntil) {
+          setPinMsg("That reset link has expired — tap \u201CForgot your code?\u201D to have a new one emailed to you.", true);
+          return;
+        }
+        try {
+          localStorage.setItem(PIN_KEY, v);
+          if (authUser && authUser.uid) localStorage.setItem(PIN_OWNER_KEY, authUser.uid);
+          localStorage.removeItem(PIN_RESET_EMAIL_KEY);
+          localStorage.removeItem(PIN_RESET_UID_KEY);
+        } catch (err) {}
+        pinResetVerifiedUntil = 0;
         closePinDialog();
         enterAdultMode();
-        if (wasReset) setLibMsg("Your new grown-up code is saved.");
+        if (wasReset) {
+          setLibMsg("Your new grown-up code is saved.");
+          /* If the email link signed in a different account than the
+             one that was signed in before, sign that one out so the
+             grown-up can sign back in with Google and keep their
+             books. Adult mode stays open; the new code is saved. */
+          if (pinResetPreviousUid && authUser && authUser.uid !== pinResetPreviousUid && authObj) {
+            pinResetPreviousUid = "";
+            authObj.signOut().then(function () {
+              setLibMsg("Your new grown-up code is saved. Sign back in with Google above to get your books back.");
+            }).catch(function () {});
+          } else pinResetPreviousUid = "";
+        }
       });
-      /* Forgot the code? Signing in with Google proves it's the grown-up
-         who owns the account, and then a new code can be set. */
+      /* Forgot the code? Being signed in is NOT proof it's the
+         grown-up — a child uses the device already signed in as the
+         adult. So reset is emailed to the signed-in adult's address:
+         only someone who can open that inbox can set a new code. */
+      function maskEmail(email) {
+        var parts = String(email || "").split("@");
+        if (parts.length !== 2) return "your email";
+        return parts[0].slice(0, 1) + "\u2022\u2022\u2022@" + parts[1];
+      }
+      function sendPinResetEmail(user) {
+        var email = user && user.email;
+        if (!email) { setPinMsg("We don\u2019t have an email address for the signed-in account, so a reset link can\u2019t be sent.", true); return; }
+        var last = 0;
+        try { last = Number(localStorage.getItem(PIN_RESET_SENT_KEY) || 0); } catch (e) {}
+        if (Date.now() - last < 60000) {
+          setPinMsg("A reset link was just sent to " + maskEmail(email) + " — check that inbox (and spam), and open the link on this device.");
+          return;
+        }
+        setPinMsg("Sending a reset link to " + maskEmail(email) + "\u2026");
+        try {
+          localStorage.setItem(PIN_RESET_EMAIL_KEY, email);
+          localStorage.setItem(PIN_RESET_UID_KEY, user.uid || "");
+        } catch (e) {}
+        authObj.sendSignInLinkToEmail(email, {
+          url: window.location.origin + window.location.pathname + "?pinReset=1",
+          handleCodeInApp: true
+        }).then(function () {
+          try { localStorage.setItem(PIN_RESET_SENT_KEY, String(Date.now())); } catch (e) {}
+          setPinMsg("Reset link sent to " + maskEmail(email) + ". Open it on this device to choose a new code — it can\u2019t be reset from here without that email.");
+        }).catch(function (e) {
+          if (e && e.code === "auth/operation-not-allowed") {
+            setPinMsg("Email reset links aren\u2019t switched on yet in the sign-in settings — the code can\u2019t be reset until they are.", true);
+          } else {
+            setPinMsg("The reset email couldn\u2019t be sent: " + friendlyAuthError(e), true);
+          }
+        });
+      }
+      function handlePinResetEmailLink() {
+        try {
+          if (!authObj || !authObj.isSignInWithEmailLink(window.location.href)) return;
+          var params = new URLSearchParams(window.location.search);
+          if (params.get("pinReset") !== "1") return;
+          var email = "";
+          try {
+            email = localStorage.getItem(PIN_RESET_EMAIL_KEY) || "";
+            pinResetPreviousUid = localStorage.getItem(PIN_RESET_UID_KEY) || "";
+          } catch (e) {}
+          if (!email) email = window.prompt("Type the email address the reset link was sent to:") || "";
+          if (!email) return;
+          authObj.signInWithEmailLink(email, window.location.href).then(function (cred) {
+            var got = (cred && cred.user && cred.user.email) || "";
+            if (got.toLowerCase() !== email.toLowerCase()) {
+              setLibMsg("That reset link was for a different email address, so the code wasn\u2019t changed.", true);
+              return;
+            }
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+            }
+            pinResetVerifiedUntil = Date.now() + 10 * 60 * 1000;
+            openPinDialog("reset");
+          }).catch(function () {
+            setLibMsg("That reset link has expired or was already used — tap \u201CForgot your code?\u201D to have a new one emailed to you.", true);
+          });
+        } catch (e) {}
+      }
       $("pinForgot").addEventListener("click", function () {
-        if (authUser) { openPinDialog("reset"); return; }
-        if (!authObj) { setPinMsg("Resetting your code needs an internet connection, so Google sign-in can open.", true); return; }
-        pendingPinReset = true;
-        setPinMsg("A Google sign-in window is opening — sign in there, then you can choose a new code.");
-        authObj.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function (e) {
-          pendingPinReset = false;
+        if (!authObj) { setPinMsg("Resetting your code needs an internet connection, so the reset email can be sent.", true); return; }
+        if (authUser) { sendPinResetEmail(authUser); return; }
+        /* Nobody signed in: sign in with Google first (with the
+           password prompt forced), then email that account — signing
+           in by itself still never opens the reset step. */
+        var provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "login" });
+        setPinMsg("A Google sign-in window is opening — sign in there, and a reset link will be emailed to you.");
+        authObj.signInWithPopup(provider).then(function (cred) {
+          sendPinResetEmail(cred && cred.user);
+        }).catch(function (e) {
           setPinMsg("Sign-in didn\u2019t work: " + friendlyAuthError(e), true);
         });
       });
