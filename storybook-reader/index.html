@@ -936,6 +936,16 @@
         padding: 5px 12px; box-shadow: 0 3px 10px rgba(60, 35, 10, 0.25);
       }
       .story-clear-btn.is-confirm { background: #b3261e; border-color: #b3261e; color: #fff; }
+      /* Written-by name on a write-your-own cover: sits in the printed
+         blank, autofilled with the reading kid's profile name. */
+      .story-author-box {
+        position: absolute; z-index: 5; box-sizing: border-box;
+        background: rgba(255, 251, 238, 0.96); border: 3px solid #d9a441;
+        border-radius: 999px; padding: 2px 10px; text-align: center;
+        font-family: "Baloo 2", "Comic Sans MS", sans-serif;
+        font-size: clamp(0.85rem, 2.4vw, 1.2rem); font-weight: 800; color: #43300f;
+      }
+      .story-author-box:focus { outline: 3px solid #2a9d8f; outline-offset: 1px; background: #fffbee; }
       .choice-write { display: flex; gap: 10px; align-items: flex-start; text-align: left;
         background: #fffbee; border: 2px solid #d9a441; border-radius: 14px;
         padding: 10px 12px; margin: 12px 0; cursor: pointer; font-weight: 700; }
@@ -3122,6 +3132,22 @@
         if (storySaveTimer) clearTimeout(storySaveTimer);
         storySaveTimer = setTimeout(function () { persistProfiles(prof); }, 600);
       }
+      function storyAuthorName() {
+        var liveBox = document.querySelector(".story-author-box");
+        if (liveBox && liveBox.value.trim()) return liveBox.value.trim();
+        var prof = activeProfile(), key = storyBookKey();
+        var saved = prof && key && prof.storyAuthors ? (prof.storyAuthors[key] || "").trim() : "";
+        return saved || (prof && prof.name ? prof.name : "");
+      }
+      function saveStoryAuthor(text) {
+        var prof = activeProfile(), key = storyBookKey();
+        if (!prof || !key) return;
+        prof.storyAuthors = prof.storyAuthors || {};
+        if (text.trim()) prof.storyAuthors[key] = text.slice(0, 60);
+        else delete prof.storyAuthors[key];
+        if (storySaveTimer) clearTimeout(storySaveTimer);
+        storySaveTimer = setTimeout(function () { persistProfiles(prof); }, 600);
+      }
       function customWords(page) {
         if (isStoryPage(page)) {
           var mine = storyText(page);
@@ -3176,6 +3202,18 @@
         return t;
       }
       function narrationText(page) {
+        if (isWriteYourOwn()) {
+          /* Cover reads just the title and who wrote it. The
+             storyteller intro and back cover are not read at all;
+             picture pages read only the kid's own words. */
+          if (page === 1) {
+            var rec = current.record;
+            var title = rec.title || String(rec.name || "").replace(/\s*[\u2014-]\s*Write Your Own Story\s*$/i, "");
+            var author = storyAuthorName();
+            return title + (author ? ". Written by " + author + "." : ".");
+          }
+          return isStoryPage(page) ? storyText(page) : "";
+        }
         var custom = customWords(page);
         if (custom) return custom;
         var id = current && current.record && current.record.builtinId;
@@ -3402,6 +3440,13 @@
             if (Object.keys(pagesOut).length) stories[String(k).slice(0, 120)] = pagesOut;
           });
         }
+        var storyAuthors = {};
+        if (p.storyAuthors && typeof p.storyAuthors === "object") {
+          Object.keys(p.storyAuthors).slice(0, 60).forEach(function (k) {
+            var a = typeof p.storyAuthors[k] === "string" ? p.storyAuthors[k].slice(0, 60).trim() : "";
+            if (a) storyAuthors[String(k).slice(0, 120)] = a;
+          });
+        }
         /* Play Nook activity progress: book id -> activity ids done. */
         var activities = {};
         if (p.activities && typeof p.activities === "object") {
@@ -3432,6 +3477,7 @@
           finished: finished,
           activities: activities,
           stories: stories,
+          storyAuthors: storyAuthors,
           storyOnlyPlacesV1: true,
           readDays: Array.isArray(p.readDays)
             ? p.readDays.filter(function (d) { return typeof d === "string"; }).slice(-400) : [],
@@ -3493,6 +3539,10 @@
         target.stories = target.stories || {};
         Object.keys(placeholder.stories || {}).forEach(function (k) {
           if (!target.stories[k]) target.stories[k] = placeholder.stories[k];
+        });
+        target.storyAuthors = target.storyAuthors || {};
+        Object.keys(placeholder.storyAuthors || {}).forEach(function (k) {
+          if (!target.storyAuthors[k]) target.storyAuthors[k] = placeholder.storyAuthors[k];
         });
         placeholder.readDays.forEach(function (d) {
           if (target.readDays.indexOf(d) === -1) target.readDays.push(d);
@@ -3663,6 +3713,10 @@
             Object.keys(other.stories[k] || {}).forEach(function (pg) {
               if (!base.stories[k][pg]) base.stories[k][pg] = other.stories[k][pg];
             });
+          });
+          base.storyAuthors = base.storyAuthors || {};
+          Object.keys(other.storyAuthors || {}).forEach(function (k) {
+            if (!base.storyAuthors[k]) base.storyAuthors[k] = other.storyAuthors[k];
           });
           (other.readDays || []).forEach(function (d) {
             if (base.readDays.indexOf(d) === -1) base.readDays.push(d);
@@ -7087,7 +7141,36 @@
         return blank;
       }
       function addStoryBox(slot, num) {
-        if (!isStoryPage(num)) return; // cover/intro/back cover get no box
+        if (num === 1 && isWriteYourOwn()) {
+          /* Editable Written-by blank on the cover, autofilled with
+             the active kid's profile name (Tess reads as Tess). */
+          var author = document.createElement("input");
+          author.type = "text";
+          author.className = "story-author-box";
+          author.maxLength = 60;
+          author.value = storyAuthorName();
+          author.placeholder = "Written by\u2026";
+          author.setAttribute("aria-label", "Written by");
+          var spots = {
+            "writeyourown-little-fox": "left:36%;width:55.5%;top:86.3%;height:6.8%",
+            "writeyourown-magic-backpack": "left:22%;width:43.5%;top:93.4%;height:5.4%",
+            "writeyourown-mysterious-door": "left:64%;width:32%;top:88.2%;height:4.8%;font-size:clamp(0.7rem,2vw,1rem)"
+          };
+          author.style.cssText = spots[current.record.builtinId] ||
+            "left:30%;width:65%;bottom:3.5%;height:7%";
+          ["pointerdown", "touchstart", "click", "dblclick"].forEach(function (ev) {
+            author.addEventListener(ev, function (e) { e.stopPropagation(); });
+          });
+          author.addEventListener("input", function () { saveStoryAuthor(author.value); });
+          author.addEventListener("blur", function () {
+            if (!author.value.trim()) author.value = storyAuthorName();
+            var prof = activeProfile();
+            if (prof) persistProfiles(prof);
+          });
+          slot.appendChild(author);
+          return;
+        }
+        if (!isStoryPage(num)) return; // intro/back cover get no box
         var ta = document.createElement("textarea");
         ta.className = "story-write-box";
         ta.dataset.page = num;
@@ -8361,7 +8444,24 @@
             return;
           }
           if (!onStoryPage) {
-            setNarrateMsg("This page has no words to read. Turn the page and tap \u201CRead to me\u201D again.");
+            /* Auto-reading skips the storyteller intro and back
+               cover entirely instead of reading or stopping on them. */
+            if (!manual && autoContinue && current && nextStart() <= current.numPages) {
+              var introJob = turn("next");
+              var introSeq = speakToken;
+              introJob.then(function (moved) {
+                if (moved) setTimeout(function () { if (introSeq === speakToken) speakCurrent(true); }, 300);
+                else { narrationActive = false; $("playLabel").textContent = "Read to me"; }
+              });
+              return;
+            }
+            if (!manual && autoContinue) {
+              narrationActive = false;
+              $("playLabel").textContent = "Read to me";
+              setNarrateMsg("That's the end of the book.");
+              return;
+            }
+            setNarrateMsg("Turn to the first picture page, write your story, then tap \u201CRead to me\u201D.");
             narrationActive = false;
             $("playLabel").textContent = "Read to me";
             return;
@@ -8767,6 +8867,7 @@
           startReading({
             id: null,
             builtinId: fb.builtinId,
+            title: fb.title,
             name: fb.readerName,
             pageCount: pdf.numPages,
             words: {},
