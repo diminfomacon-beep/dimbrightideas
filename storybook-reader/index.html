@@ -12680,17 +12680,28 @@
           var pr = v.play();
           if (pr && pr.catch) pr.catch(function () { if (token === buddyClipToken) { stopBuddyVideo(); fallback(); } });
         }
-        if (buddyClipCache[id]) { show(buddyClipCache[id]); return; }
-        fetch("buddies/" + id + ".txt").then(function (r) {
-          if (!r.ok) throw new Error("clip");
-          return r.text();
-        }).then(function (b64) {
-          var bin = atob(b64.replace(/\s/g, ""));
-          var bytes = new Uint8Array(bin.length);
-          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          buddyClipCache[id] = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
-          show(buddyClipCache[id]);
-        }).catch(function () { if (token === buddyClipToken) fallback(); });
+        /* Two clip sets per buddy (Dec 25 + Dec 26): pick one at
+           random on each tap. If that file fails, try the other
+           set before falling back to the code cheer. */
+        var file = Math.random() < 0.5 ? id : id + "2";
+        function load(name, retry) {
+          if (buddyClipCache[name]) { show(buddyClipCache[name]); return; }
+          fetch("buddies/" + name + ".txt").then(function (r) {
+            if (!r.ok) throw new Error("clip");
+            return r.text();
+          }).then(function (b64) {
+            var bin = atob(b64.replace(/\s/g, ""));
+            var bytes = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            buddyClipCache[name] = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
+            show(buddyClipCache[name]);
+          }).catch(function () {
+            if (token !== buddyClipToken) return;
+            if (retry) load(name === id ? id + "2" : id, false);
+            else fallback();
+          });
+        }
+        load(file, true);
       }
       $("readerBuddy").addEventListener("pointerdown", function (e) {
         e.stopPropagation();
