@@ -1110,7 +1110,7 @@
       opts: ["Charles Dickens", "William Shakespeare", "Jane Austen", "Mark Twain"] }
   ];
   function buildWho(p) {
-    how(p, "Clues appear one at a time. Guess early for glory, or reveal them all — three people to name.");
+    how(p, "Clues appear one at a time. Guess early for glory, or reveal them all — three to name.");
     var wrap = el("div"); p.appendChild(wrap);
     var st = status(p);
     var order = shuffle(WHO), round = 0, score = 0;
@@ -1150,7 +1150,7 @@
         opts.appendChild(b);
       });
       wrap.appendChild(opts);
-      st.textContent = "Person " + (round + 1) + " of 3";
+      st.textContent = "Clue " + (round + 1) + " of 3";
     }
     next();
     againBtn(p, "Play again", function () { order = shuffle(WHO); round = 0; score = 0; next(); });
