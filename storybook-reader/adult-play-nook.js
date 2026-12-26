@@ -41,7 +41,9 @@
     ".apn-cell.sel{background:#DCEDE8;border-color:var(--teal)}",
     ".apn-cell.given{background:#F3EAD3;color:#6B5312}",
     ".apn-cell.found{background:#F6E7BC;border-color:var(--gold);color:#6B5312}",
-    ".apn-cell.pick{background:#DCEDE8;border-color:var(--teal)}",
+    ".apn-cell.pick{background:#BFE0D6;border-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}",
+    ".apn-ws{touch-action:none;-webkit-user-select:none;user-select:none;width:min(100%,520px)}",
+    ".apn-ws .apn-cell{min-width:0;width:100%;padding:0}",
     ".apn-pad{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:13px}",
     ".apn-pad button{width:46px;height:46px;border-radius:12px;border:2px solid var(--teal2);background:#fff;font-weight:800;font-size:1.1rem;color:var(--teal);cursor:pointer}",
     ".apn-sudoku-wrap{width:min(100%,440px);margin:0 auto}",
@@ -717,7 +719,7 @@
     ["JOURNEY","HARBOR","LANTERN","VOYAGE","COMPASS","MEADOW","SUMMIT","VALLEY","ISLAND","TRAVEL"]
   ];
   function buildWordSearch(p) {
-    how(p, "Twelve by twelve, words run forwards, backwards and diagonally. Tap the first letter, then the last letter.");
+    how(p, "Twelve by twelve, words run forwards, backwards and diagonally. Drag across a word, or tap its first letter then its last letter.");
     var wrap = el("div"); p.appendChild(wrap);
     var st = status(p);
     function newGame() {
@@ -742,38 +744,108 @@
         }
       });
       var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-      var g = el("div", "apn-grid");
-      g.style.gridTemplateColumns = "repeat(12,1fr)";
-      g.style.maxWidth = "520px"; g.style.gap = "3px";
+      var g = el("div", "apn-grid apn-ws");
+      g.style.gridTemplateColumns = "repeat(12,minmax(0,1fr))";
+      g.style.gap = "3px";
       var btns = [], first = null, found = {};
+      var dragStart = null, dragEnd = null, dragging = false, dragMoved = false;
+      function pathCells(a, b) {
+        var straight = (a[0] === b[0] || a[1] === b[1] ||
+          Math.abs(a[0] - b[0]) === Math.abs(a[1] - b[1]));
+        if (!straight) return null;
+        var dr = Math.sign(b[0] - a[0]), dc = Math.sign(b[1] - a[1]);
+        var len = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) + 1;
+        var cells = [];
+        for (var i = 0; i < len; i++) cells.push([a[0] + dr * i, a[1] + dc * i]);
+        return cells;
+      }
+      function paintPick(a, b) {
+        btns.forEach(function (x) { x.classList.remove("pick"); });
+        var cells = a && b ? pathCells(a, b) : (a ? [a] : []);
+        if (cells) cells.forEach(function (cell) {
+          btns[cell[0] * N + cell[1]].classList.add("pick");
+        });
+      }
+      function attempt(a, b) {
+        var cells = pathCells(a, b);
+        paintPick(null, null);
+        first = null;
+        if (!cells || cells.length < 3) {
+          st.textContent = "Drag in a straight line across the whole word.";
+          return;
+        }
+        var s = cells.map(function (cell) { return grid[cell[0]][cell[1]]; }).join("");
+        var rev = s.split("").reverse().join("");
+        var match = words.filter(function (w) {
+          return (w === s || w === rev) && !found[w];
+        })[0];
+        if (match) {
+          found[match] = true;
+          placed[match].forEach(function (cell) {
+            btns[cell[0] * N + cell[1]].classList.add("found");
+          });
+          wordEls[match].classList.add("found");
+          var left = words.filter(function (w) { return placed[w] && !found[w]; }).length;
+          st.textContent = left ? "Found " + match + ". " + left + " to go."
+            : "Every word found. Lovely hunting." + win("wordsearch");
+        } else {
+          st.textContent = "Not one of the hidden words — try again.";
+        }
+      }
+      function cellFromEvent(e) {
+        var rect = g.getBoundingClientRect();
+        if (!rect.width || !rect.height) return null;
+        var c = Math.floor((e.clientX - rect.left) / rect.width * N);
+        var r = Math.floor((e.clientY - rect.top) / rect.height * N);
+        if (r < 0 || c < 0 || r >= N || c >= N) return null;
+        return [r, c];
+      }
+      g.addEventListener("pointerdown", function (e) {
+        var cell = cellFromEvent(e);
+        if (!cell) return;
+        e.preventDefault();
+        try { g.setPointerCapture(e.pointerId); } catch (err) {}
+        /* Second tap finishes a tap-tap selection. */
+        if (first && (first[0] !== cell[0] || first[1] !== cell[1])) {
+          attempt(first, cell);
+          dragging = false; dragStart = null;
+          return;
+        }
+        dragging = true; dragMoved = false;
+        dragStart = cell; dragEnd = cell;
+        paintPick(cell, cell);
+      });
+      g.addEventListener("pointermove", function (e) {
+        if (!dragging || !dragStart) return;
+        var cell = cellFromEvent(e);
+        if (!cell) return;
+        e.preventDefault();
+        dragEnd = cell;
+        if (cell[0] !== dragStart[0] || cell[1] !== dragStart[1]) dragMoved = true;
+        paintPick(dragStart, cell);
+      });
+      function endDrag(e) {
+        if (!dragging || !dragStart) return;
+        var cell = cellFromEvent(e) || dragEnd || dragStart;
+        dragging = false;
+        if (dragMoved && (cell[0] !== dragStart[0] || cell[1] !== dragStart[1])) {
+          attempt(dragStart, cell);
+        } else {
+          /* A plain tap: keep it as the first letter. */
+          first = dragStart;
+          paintPick(first, first);
+          st.textContent = "Now tap the last letter, or drag across the word.";
+        }
+        dragStart = null; dragEnd = null;
+      }
+      g.addEventListener("pointerup", endDrag);
+      g.addEventListener("pointercancel", function () {
+        dragging = false; dragStart = null; paintPick(first, first);
+      });
       for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) (function (r, c) {
         if (!grid[r][c]) grid[r][c] = letters[Math.floor(Math.random() * 26)];
         var b = el("button", "apn-cell", grid[r][c]); b.type = "button";
         b.style.fontSize = "clamp(.68rem,3vw,.95rem)"; b.style.borderRadius = "6px";
-        b.addEventListener("click", function () {
-          if (!first) { first = [r, c]; b.classList.add("pick"); return; }
-          var dr = Math.sign(r - first[0]), dc = Math.sign(c - first[1]);
-          var len = Math.max(Math.abs(r - first[0]), Math.abs(c - first[1])) + 1;
-          var straight = (r === first[0] || c === first[1] ||
-            Math.abs(r - first[0]) === Math.abs(c - first[1]));
-          btns.forEach(function (x) { x.classList.remove("pick"); });
-          if (straight && len > 2) {
-            var s = "";
-            for (var i = 0; i < len; i++) s += grid[first[0] + dr * i][first[1] + dc * i];
-            var match = words.filter(function (w) { return w === s && !found[w]; })[0];
-            if (match) {
-              found[match] = true;
-              placed[match].forEach(function (cell) {
-                btns[cell[0] * N + cell[1]].classList.add("found");
-              });
-              wordEls[match].classList.add("found");
-              var left = words.filter(function (w) { return placed[w] && !found[w]; }).length;
-              st.textContent = left ? "Found " + match + ". " + left + " to go."
-                : "Every word found. Lovely hunting." + win("wordsearch");
-            } else st.textContent = "Not one of the hidden words — try again.";
-          }
-          first = null;
-        });
         btns.push(b); g.appendChild(b);
       })(r, c);
       wrap.appendChild(g);
