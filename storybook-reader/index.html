@@ -8344,6 +8344,34 @@
             11: [285.24, 314.26], 12: [314.61, 347.88], 13: [348.23, 382.97]
           }
         },
+        /* Lead with Purpose (paid adult book): narration is gated
+           like the book itself — adult purchase token for the slug,
+           or a "both" subscription / full-code token (Worker v13).
+           Real segment timings from the stitched MP3 (Dec 26, 2026,
+           Janine, 735.085s). Only the narrated
+           pages have segments; sketch / writing / notes pages have
+           none, so Keep Reading turns past them on its own. */
+        "adult-lead-with-purpose": {
+          gate: "adult/lead-with-purpose",
+          lastPage: 120,
+          segments: {
+            1: [0.0, 6.74], 4: [7.09, 31.13], 5: [31.48, 54.24], 7: [54.59, 68.61],
+            9: [68.96, 82.47], 11: [82.82, 96.53], 13: [96.88, 107.74], 15: [108.09, 119.96],
+            17: [120.31, 133.72], 19: [134.07, 145.73], 21: [146.08, 158.09], 23: [158.44, 171.48],
+            25: [171.83, 185.425], 27: [185.775, 198.795], 29: [199.145, 210.275], 31: [210.625, 222.195],
+            33: [222.545, 234.76], 35: [235.11, 247.265], 37: [247.615, 259.055], 39: [259.405, 272.04],
+            41: [272.39, 283.615], 43: [283.965, 294.9], 45: [295.25, 306.915], 47: [307.265, 318.22],
+            49: [318.57, 330.02], 51: [330.37, 342.265], 53: [342.615, 354.885], 55: [355.235, 366.955],
+            57: [367.305, 377.815], 59: [378.165, 390.105], 61: [390.455, 403.69], 63: [404.04, 416.78],
+            65: [417.13, 428.58], 67: [428.93, 440.57], 69: [440.92, 453.36], 71: [453.71, 466.53],
+            73: [466.88, 480.9], 75: [481.25, 492.5], 77: [492.85, 503.83], 79: [504.18, 516.44],
+            81: [516.79, 529.31], 83: [529.66, 540.605], 85: [540.955, 551.845], 87: [552.195, 562.615],
+            89: [562.965, 574.955], 91: [575.305, 586.125], 93: [586.475, 596.74], 95: [597.09, 607.15],
+            97: [607.5, 618.195], 99: [618.545, 628.97], 101: [629.32, 640.38], 103: [640.73, 651.695],
+            105: [652.045, 662.36], 107: [662.71, 672.635], 109: [672.985, 685.045], 116: [685.395, 692.485],
+            117: [692.835, 731.655], 120: [732.005, 735.085]
+          }
+        },
         "brightminds-2": {
           gate: "brightwood/2",
           lastPage: 25,
@@ -8579,6 +8607,12 @@
       
       function copyrightSkipPages(builtinId) {
         if (builtinId === "adult-woman-rediscovered") return [2];
+        /* Lead with Purpose: copyright (2) and contents (3) are not
+           narrated, so a tap there turns on to the intro instead of
+           device-reading them. Sketch/writing/notes pages need no
+           entry here — they have no segment, so auto-reading turns
+           past them toward the next recorded page by itself. */
+        if (builtinId === "adult-lead-with-purpose") return [2, 3];
         if (!builtinId || builtinId.indexOf("adult-") === 0) return [];
         /* Brightwood 3–5 used to carry the cover twice; the
            story-only PDFs keep one cover, so only the copyright
@@ -8588,7 +8622,13 @@
         return [2];
       }
       function recordedConfigFor(rec) {
-        return (rec && RECORDED_BOOKS[rec.builtinId]) || null;
+        var cfg = (rec && RECORDED_BOOKS[rec.builtinId]) || null;
+        /* A paid adult book's free preview shares the whole book's
+           builtinId, but its narration is gated with the book — in
+           the preview the device voice reads, exactly as before,
+           instead of chasing a recording the reader cannot open yet. */
+        if (cfg && cfg.gate && rec && rec.isPreview) return null;
+        return cfg;
       }
       function recordedConfig() {
         return current ? recordedConfigFor(current.record) : null;
@@ -8651,7 +8691,23 @@
           };
         }
         var job;
-        if (series === "little-learning-tools" || series === "little-steps" || series === "curious-little-minds" || series === "my-voice-my-world") {
+        if (series === "adult") {
+          /* Paid adult book (gate "adult/<slug>"): the adult purchase
+             token for that exact slug first, then the "both" token
+             (subscription / full code), then a subscription refresh —
+             the same order the adult book fetch uses, so a lapsed
+             subscription re-locks the narration like the book. */
+          var slug = parts[1];
+          var adultToken = isUnlockedAd(slug) ? gateTokenAd() : "";
+          var firstAdult = adultToken || bothGateToken();
+          job = attempt(firstAdult).catch(function (err) {
+            var both = bothGateToken();
+            if (err && err.status === 401 && both && both !== firstAdult) {
+              return attempt(both).catch(retryAfterRefresh(refreshSubscriptionToken, bothGateToken));
+            }
+            return retryAfterRefresh(refreshSubscriptionToken, bothGateToken)(err);
+          });
+        } else if (series === "little-learning-tools" || series === "little-steps" || series === "curious-little-minds" || series === "my-voice-my-world") {
           var purchaseToken = series === "little-steps"
             ? (gateBooksLS().indexOf(n) !== -1 ? gateTokenLS() : "")
             : series === "curious-little-minds"
