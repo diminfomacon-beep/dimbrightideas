@@ -7497,6 +7497,45 @@
          path below — default voice, everything queued in the tap. */
       var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent || "") ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      /* iOS speechSynthesis rides the "ambient" audio session, which
+         the silent switch mutes even with the volume all the way up:
+         onstart/onend still fire, so pages turn at reading pace with
+         no sound at all (Dana's iPhone, Dec 25). Holding a looping,
+         near-silent <audio> element moves the page to the "playback"
+         session, which the silent switch does not mute, and the
+         device voice becomes audible. The loop runs only while the
+         device voice is reading. */
+      var iosSessionAudio = null;
+      function startIosAudioSession() {
+        if (!IS_IOS) return;
+        try {
+          if (navigator.audioSession) navigator.audioSession.type = "playback";
+        } catch (e) {}
+        if (!iosSessionAudio) {
+          /* One second of 8 kHz WAV, samples at +/-1 (inaudible),
+             built here so no extra file is needed. */
+          var rate = 8000, n = rate, buf = new ArrayBuffer(44 + n * 2);
+          var v = new DataView(buf);
+          function tag(off, t) { for (var i = 0; i < 4; i++) v.setUint8(off + i, t.charCodeAt(i)); }
+          tag(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); tag(8, "WAVE");
+          tag(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+          v.setUint16(22, 1, true); v.setUint32(24, rate, true);
+          v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true);
+          v.setUint16(34, 16, true); tag(36, "data"); v.setUint32(40, n * 2, true);
+          for (var i = 0; i < n; i++) v.setInt16(44 + i * 2, i % 2 ? 1 : -1, true);
+          iosSessionAudio = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
+          iosSessionAudio.loop = true;
+          iosSessionAudio.setAttribute("playsinline", "");
+          iosSessionAudio.volume = 1;
+        }
+        if (iosSessionAudio.paused) {
+          var pr = iosSessionAudio.play();
+          if (pr && pr.catch) pr.catch(function () {});
+        }
+      }
+      function stopIosAudioSession() {
+        if (iosSessionAudio && !iosSessionAudio.paused) iosSessionAudio.pause();
+      }
       var speakToken = 0, narrationPaused = false, narrationActive = false, keepReading = false;
       var VOICE_KEY = "storybook-voice-v1";
       var SPEED_KEY = "storybook-speed-v1";
@@ -8510,6 +8549,10 @@
           $("playLabel").textContent = "Read to me";
           var resumeRecorded = deviceResumeToRecorded;
           deviceResumeToRecorded = false;
+          var willContinue = !promptOnly && autoContinue &&
+            (keepReading || bedtimeOn || resumeRecorded) && current &&
+            nextStart() <= current.numPages;
+          if (!willContinue) stopIosAudioSession();
           if (!promptOnly && autoContinue && (keepReading || bedtimeOn || resumeRecorded) && current) {
             if (nextStart() <= current.numPages) {
               var job = turn("next");
@@ -8540,6 +8583,7 @@
           finished = true;
           liveUtters = [];
           deviceResumeToRecorded = false;
+          stopIosAudioSession();
           narrationActive = false; narrationPaused = false;
           $("playLabel").textContent = "Read to me";
           setNarrateMsg(IS_IOS
@@ -8653,7 +8697,10 @@
         try { if (synth.paused) synth.resume(); } catch (e) {}
         if (IS_IOS) {
           /* Same tick as the tap, default voice: no cancel-and-wait,
-             no picked/enhanced voice, nothing delayed. */
+             no picked/enhanced voice, nothing delayed. The playback
+             session loop starts first so the silent switch cannot
+             mute the voice while pages turn. */
+          startIosAudioSession();
           if (synth.speaking || synth.pending) {
             try { synth.cancel(); } catch (e) {}
           }
@@ -8672,6 +8719,7 @@
       function stopNarration() {
         speakToken++;
         if (synth) synth.cancel();
+        stopIosAudioSession();
         deviceResumeToRecorded = false;
         stopRecordedNarration();
         narrationActive = false; narrationPaused = false;
@@ -9184,9 +9232,11 @@
       function pressReadToMe() {
         /* The floating pill calls this directly: a synthetic
            playBtn.click() can lose the tap gesture iOS speech needs.
-           Write-your-own books use the device voice, so skip the
-           Web Audio unlock there too, and put the keyboard away. */
-        if (!isWriteYourOwn()) ensureAudio();
+           Unlock audio inside the tap for every book, write-your-own
+           included — on iOS that is what moves speech off the
+           silent-switch-muted session — and put the keyboard away. */
+        ensureAudio();
+        startIosAudioSession();
         var ae = document.activeElement;
         if (ae && (ae.classList.contains("story-write-box") ||
             ae.classList.contains("story-author-box"))) ae.blur();
