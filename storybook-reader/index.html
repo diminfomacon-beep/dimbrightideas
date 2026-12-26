@@ -8392,52 +8392,102 @@
             }
           }
         }
+        /* Android speech is fragile in four known ways, all handled
+           here: (1) utterances with no live reference get garbage
+           collected before they speak, so every utterance is kept in
+           liveUtters until it ends; (2) synth.speaking reports true
+           even when the voice is stuck silent, so the watchdog trusts
+           onstart only, never speaking/pending; (3) speaking again
+           right after cancel() wedges Chrome, so a retry waits a
+           beat; (4) a picked voice can be listed but unusable, so a
+           silent first try falls back to the device default voice.
+           Chunks speak one at a time (next on onend) instead of
+           queueing them all, which Android also drops. */
+        var liveUtters = [];
+        var attemptSeq = 0;
+        function failSpeech() {
+          if (finished || token !== speakToken) return;
+          finished = true;
+          liveUtters = [];
+          deviceResumeToRecorded = false;
+          narrationActive = false; narrationPaused = false;
+          $("playLabel").textContent = "Read to me";
+          setNarrateMsg("The reading voice could not start on this device. Check the media volume is up, then tap \u201CRead to me\u201D to try again.");
+        }
         function speakChunks(useVoice, isRetry) {
           if (token !== speakToken || finished) return;
-          var started = false;
-          chunks.forEach(function (chunk, idx) {
+          var attempt = ++attemptSeq;
+          var idx = 0, anyStarted = false;
+          function retryOrFail() {
+            if (attempt !== attemptSeq || token !== speakToken || finished) return;
+            attemptSeq++; /* silence this attempt's late events */
+            try { synth.cancel(); } catch (e) {}
+            liveUtters = [];
+            if (!isRetry) {
+              setTimeout(function () { speakChunks(null, true); }, 350);
+            } else {
+              failSpeech();
+            }
+          }
+          function speakNext() {
+            if (attempt !== attemptSeq || token !== speakToken || finished) return;
+            if (idx >= chunks.length) { finishSpeech(); return; }
+            var chunk = chunks[idx];
             var utter = new SpeechSynthesisUtterance(chunk);
-            if (useVoice) { utter.voice = useVoice; utter.lang = useVoice.lang; }
+            if (useVoice) {
+              utter.voice = useVoice;
+              utter.lang = String(useVoice.lang || "en-US").replace(/_/g, "-");
+            } else {
+              utter.lang = "en-US";
+            }
             utter.rate = (bedtimeOn ? 0.78 : 0.96) * narrationSpeed;
-            utter.onstart = function () { started = true; };
-            if (idx === chunks.length - 1) utter.onend = finishSpeech;
+            utter.volume = 1;
+            var started = false, advanced = false;
+            utter.onstart = function () {
+              started = true; anyStarted = true;
+              if (attempt === attemptSeq && token === speakToken && !finished) {
+                $("playLabel").textContent = "Reading\u2026";
+              }
+            };
+            utter.onend = function () {
+              if (advanced) return; advanced = true;
+              liveUtters = liveUtters.filter(function (u) { return u !== utter; });
+              if (attempt !== attemptSeq || token !== speakToken || finished) return;
+              idx++;
+              speakNext();
+            };
             utter.onerror = function (ev) {
-              if (token !== speakToken || finished) return;
+              if (attempt !== attemptSeq || token !== speakToken || finished) return;
               var err = ev && ev.error;
               if (err === "canceled" || err === "interrupted") return;
-              if (!isRetry) { try { synth.cancel(); } catch (e) {} speakChunks(null, true); return; }
-              deviceResumeToRecorded = false;
-              finished = true;
-              narrationActive = false; narrationPaused = false;
-              $("playLabel").textContent = "Read to me";
-              setNarrateMsg("The reading voice could not start on this device. Tap \u201CRead to me\u201D to try again.");
+              if (started && idx > 0) { /* mid-story hiccup: move on */
+                if (!advanced) { advanced = true; idx++; speakNext(); }
+                return;
+              }
+              retryOrFail();
             };
+            liveUtters.push(utter);
+            try { if (synth.paused) synth.resume(); } catch (e) {}
             synth.speak(utter);
-          });
-          /* Watchdog: some Android voices silently never start,
-             especially a picked voice that is not really available.
-             Retry once with the device default voice. */
-          setTimeout(function () {
-            if (token !== speakToken || finished || narrationPaused) return;
-            if (started || synth.speaking || synth.pending) return;
-            if (!isRetry) { try { synth.cancel(); } catch (e) {} speakChunks(null, true); }
-            else {
-              finished = true;
-              narrationActive = false; narrationPaused = false;
-              $("playLabel").textContent = "Read to me";
-              setNarrateMsg("The reading voice could not start on this device. Tap \u201CRead to me\u201D to try again.");
-            }
-          }, 1600);
+            /* Watchdog on onstart only: a stuck Android voice still
+               claims synth.speaking, so that flag proves nothing. */
+            setTimeout(function () {
+              if (attempt !== attemptSeq || token !== speakToken || finished) return;
+              if (started || narrationPaused) return;
+              retryOrFail();
+            }, 2200);
+          }
+          speakNext();
         }
         narrationActive = true; narrationPaused = false;
-        $("playLabel").textContent = "Reading\u2026";
+        $("playLabel").textContent = "Starting voice\u2026";
         if (!promptOnly) setNarrateMsg("");
         try { if (synth.paused) synth.resume(); } catch (e) {}
         if (synth.speaking || synth.pending) {
           /* Only cancel when something is really queued, and give
              Chrome a beat after cancel before speaking again. */
           synth.cancel();
-          setTimeout(function () { speakChunks(chosenVoice(), false); }, 80);
+          setTimeout(function () { speakChunks(chosenVoice(), false); }, 350);
         } else {
           /* Speak inside the tap itself: delaying can lose the
              user-gesture the voice needs on Android. */
