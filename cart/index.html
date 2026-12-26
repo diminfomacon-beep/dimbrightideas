@@ -87,6 +87,7 @@
         <input type="text" id="promo-input" placeholder="Enter code" class="input-style">
         <button onclick="renderMasterCart()" style="padding: 8px; cursor: pointer;">Apply</button>
         <div id="promo-msg" style="font-size: 12px; color: #28a745; margin-top: 5px;"></div>
+        <div style="font-size: 12px; color: #666; margin-top: 4px;">One discount code per order. Discounts cannot be combined.</div>
     </div>
 
     <div class="total-box">
@@ -198,7 +199,11 @@
             }
 
             if (promoInput !== "") {
-                const promoEntry = validPromos[promoInput] || nookPromo(promoInput);
+                // One code per order: reject anything that looks like
+                // two codes typed together instead of applying either.
+                const multipleCodes = /[\s,;+]/.test(promoInput);
+                const promoEntry = multipleCodes ? null
+                    : (validPromos[promoInput] || nookPromo(promoInput));
                 const promoExpired = promoEntry && promoEntry.expires && new Date() > new Date(promoEntry.expires);
                 if (promoEntry && !promoEntry.used && !promoExpired) {
                     const promo = promoEntry;
@@ -217,7 +222,9 @@
                     }
                 } else {
                     promoMsg.style.color = "#dc3545";
-                    promoMsg.textContent = (promoEntry && promoEntry.used)
+                    promoMsg.textContent = multipleCodes
+                        ? "One discount code per order — discounts cannot be combined."
+                        : (promoEntry && promoEntry.used)
                         ? "That reward code has already been used."
                         : "Invalid or expired code.";
                     document.getElementById('discount-row').style.display = "none";

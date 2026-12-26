@@ -176,8 +176,10 @@
      merge. Signed in, the ledger syncs to the account's Firestore doc
      (same purchases doc as kid profiles); signed out it stays on this
      device and merges into the account at sign-in. */
-  var GAME_POINTS = { sudoku: 50, sequence: 25, wordsearch: 50, connections: 50,
-    memory: 25, sliding: 50, whoami: 25, detective: 25, coloring: 25, jigsaw: 25 };
+  /* Daily Challenge pays 100 (below); every game pays at most
+     10 points once a day, so rewards take about a month. */
+  var GAME_POINTS = { sudoku: 10, sequence: 10, wordsearch: 10, connections: 10,
+    memory: 10, sliding: 10, whoami: 10, detective: 10, coloring: 10, jigsaw: 10 };
   var LEVELS = [
     { at: 0, name: "Curious Reader" }, { at: 500, name: "Book Explorer" },
     { at: 1500, name: "Puzzle Pro" }, { at: 3000, name: "Nook Master" },
@@ -194,7 +196,8 @@
     if (raw.events && typeof raw.events === "object") {
       Object.keys(raw.events).forEach(function (k) {
         var v = Number(raw.events[k]);
-        if (isFinite(v) && v > 0) out.events[k] = Math.min(v, 5000);
+        if (isFinite(v) && v > 0) out.events[k] =
+          Math.min(v, k.indexOf("game:") === 0 ? 10 : 5000);
       });
     }
     if (Array.isArray(raw.dailyDates)) {
@@ -341,7 +344,8 @@
   function win(gameId, overridePts) {
     var t = todayKey(), msgs = [], before = points();
     var gk = "game:" + t + ":" + gameId;
-    var award = overridePts != null ? overridePts : (GAME_POINTS[gameId] || 25);
+    var award = Math.min(10,
+      overridePts != null ? overridePts : (GAME_POINTS[gameId] || 10));
     if (!state.events[gk] || award > state.events[gk]) {
       var extra = award - (state.events[gk] || 0);
       state.events[gk] = award;
@@ -478,15 +482,18 @@
     bar.appendChild(fill);
     rewardsBox.appendChild(bar);
     rewardsBox.appendChild(el("p", null,
-      "Earn: Daily Challenge 100 · each game 25–50 once a day · 7-day streak bonus 200."));
+      "Earn: Daily Challenge 100 · each game 10 once a day · 7-day streak bonus 200. " +
+      "Discount codes cannot be combined — one code per order."));
     rewardsBox.appendChild(rewardRow("500 points — Coloring Pack 2",
       "A second design in Adult Coloring.", 500, null, 0));
     rewardsBox.appendChild(rewardRow("1,500 points — Jigsaw Pack 2 + Memory Set 2",
       "A new jigsaw scene and a second set of Memory artwork.", 1500, null, 0));
     rewardsBox.appendChild(rewardRow("3,000 points — 10% off the gift shop",
-      "Claim a one-time code for dimbrightideas.com.", 3000, "reward10", 10));
+      "Claim a one-time code for dimbrightideas.com. One code per order; " +
+      "cannot be combined with other discounts.", 3000, "reward10", 10));
     rewardsBox.appendChild(rewardRow("5,000 points — 20% off the gift shop",
-      "Claim a one-time code for dimbrightideas.com.", 5000, "reward20", 20));
+      "Claim a one-time code for dimbrightideas.com. One code per order; " +
+      "cannot be combined with other discounts.", 5000, "reward20", 20));
   }
 
   CATS.forEach(function (cat) {
