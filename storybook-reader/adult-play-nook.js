@@ -24,7 +24,7 @@
     ".apn-cat-head strong{font-family:Georgia,serif;font-size:1.22rem}",
     ".apn-cat-head span{display:block;font-size:.88rem;font-weight:700;color:#6B6252;margin-top:2px}",
     ".apn-chev{font-size:1.3rem;color:var(--gold);transition:transform .2s}",
-    ".apn-cat.open .apn-chev{transform:rotate(180deg)}",
+    ".apn-cat.open .apn-chev,.apn-rewards.open .apn-chev{transform:rotate(180deg)}",
     ".apn-cat-body{padding:14px}",
     ".apn-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}",
     ".apn-card{min-height:118px;border-radius:18px;border:3px solid rgba(255,255,255,.75);color:#fff;padding:14px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;font-weight:800;font-size:1.02rem;cursor:pointer;box-shadow:0 6px 14px rgba(46,42,38,.22)}",
@@ -91,7 +91,8 @@
     ".apn-jig{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:420px;margin:0 auto}",
     ".apn-jig button{aspect-ratio:1;border:2px solid #fff;border-radius:10px;cursor:pointer;padding:0;background-size:300% 300%}",
     ".apn-jig button.sel{outline:4px solid var(--gold)}",
-    ".apn-rewards{border:2px solid #E3D7BE;background:var(--cream);border-radius:18px;padding:16px;margin:0 0 14px}",
+    ".apn-rewards{border:2px solid #E3D7BE;background:var(--cream);border-radius:18px;padding:0;margin:0 0 14px;overflow:hidden}",
+    ".apn-rewards-body{padding:16px}",
     ".apn-rewards h3{font-family:Georgia,serif;margin:0 0 4px;font-size:1.35rem}",
     ".apn-rewards p{margin:0 0 10px;font-weight:650;color:#5C5546;line-height:1.45}",
     ".apn-progress{height:14px;background:#E8DFC8;border-radius:999px;overflow:hidden;margin:8px 0 12px}",
@@ -377,6 +378,7 @@
   var dailyBox = el("div", "apn-daily");
   host.appendChild(dailyBox);
   var rewardsBox = el("div", "apn-rewards");
+  var rewardsOpen = false;
   host.appendChild(rewardsBox);
 
   var openCat = null, openGame = null, panel = null;
@@ -466,8 +468,26 @@
     if (!rewardsBox) return;
     var info = levelInfo(), si = streakInfo();
     rewardsBox.innerHTML = "";
-    rewardsBox.appendChild(el("h3", null, "Your points & rewards"));
-    rewardsBox.appendChild(el("p", null,
+    rewardsBox.classList.toggle("open", rewardsOpen);
+    var head = el("button", "apn-cat-head");
+    head.type = "button";
+    head.setAttribute("aria-expanded", rewardsOpen ? "true" : "false");
+    var headLeft = el("span");
+    headLeft.appendChild(el("strong", null, "Your points & rewards"));
+    headLeft.appendChild(el("span", null,
+      info.pts.toLocaleString() + " points · " + info.cur.name +
+      " · tap to " + (rewardsOpen ? "close" : "open")));
+    head.appendChild(headLeft);
+    head.appendChild(el("span", "apn-chev", "⌄"));
+    head.addEventListener("click", function () {
+      rewardsOpen = !rewardsOpen;
+      renderRewards();
+    });
+    rewardsBox.appendChild(head);
+    var rewardsBody = el("div", "apn-rewards-body");
+    rewardsBody.hidden = !rewardsOpen;
+    rewardsBox.appendChild(rewardsBody);
+    rewardsBody.appendChild(el("p", null,
       info.pts.toLocaleString() + " points · " + info.cur.name +
       " · " + si.streak + "-day Daily streak" +
       (info.next ? " · " + (info.next.at - info.pts).toLocaleString() +
@@ -480,18 +500,18 @@
     fill.style.width = (info.next ?
       Math.min(100, Math.round((info.pts - info.cur.at) / span * 100)) : 100) + "%";
     bar.appendChild(fill);
-    rewardsBox.appendChild(bar);
-    rewardsBox.appendChild(el("p", null,
+    rewardsBody.appendChild(bar);
+    rewardsBody.appendChild(el("p", null,
       "Earn: Daily Challenge 100 · each game 10 once a day · 7-day streak bonus 200. " +
       "Discount codes cannot be combined — one code per order."));
-    rewardsBox.appendChild(rewardRow("500 points — Coloring Pack 2",
+    rewardsBody.appendChild(rewardRow("500 points — Coloring Pack 2",
       "A second design in Adult Coloring.", 500, null, 0));
-    rewardsBox.appendChild(rewardRow("1,500 points — Jigsaw Pack 2 + Memory Set 2",
+    rewardsBody.appendChild(rewardRow("1,500 points — Jigsaw Pack 2 + Memory Set 2",
       "A new jigsaw scene and a second set of Memory artwork.", 1500, null, 0));
-    rewardsBox.appendChild(rewardRow("3,000 points — 10% off the gift shop",
+    rewardsBody.appendChild(rewardRow("3,000 points — 10% off the gift shop",
       "Claim a one-time code for dimbrightideas.com. One code per order; " +
       "cannot be combined with other discounts.", 3000, "reward10", 10));
-    rewardsBox.appendChild(rewardRow("5,000 points — 20% off the gift shop",
+    rewardsBody.appendChild(rewardRow("5,000 points — 20% off the gift shop",
       "Claim a one-time code for dimbrightideas.com. One code per order; " +
       "cannot be combined with other discounts.", 5000, "reward20", 20));
   }
