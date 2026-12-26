@@ -921,6 +921,14 @@
       }
       .story-write-box::placeholder { color: #a07c3a; font-weight: 700; }
       .story-write-box:focus { outline: 3px solid #2a9d8f; outline-offset: 1px; background: #fffbee; }
+      .story-clear-btn {
+        position: absolute; top: 10px; right: 10px; z-index: 6;
+        border: 2px solid #d9a441; border-radius: 999px; cursor: pointer;
+        background: rgba(255, 251, 238, 0.95); color: #43300f;
+        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 0.85rem;
+        padding: 5px 12px; box-shadow: 0 3px 10px rgba(60, 35, 10, 0.25);
+      }
+      .story-clear-btn.is-confirm { background: #b3261e; border-color: #b3261e; color: #fff; }
       .choice-write { display: flex; gap: 10px; align-items: flex-start; text-align: left;
         background: #fffbee; border: 2px solid #d9a441; border-radius: 14px;
         padding: 10px 12px; margin: 12px 0; cursor: pointer; font-weight: 700; }
@@ -7058,8 +7066,42 @@
         ["pointerdown", "touchstart", "click", "dblclick"].forEach(function (ev) {
           ta.addEventListener(ev, function (e) { e.stopPropagation(); });
         });
+        var clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "story-clear-btn";
+        clearBtn.textContent = "\u21ba Clear";
+        clearBtn.setAttribute("aria-label", "Clear your story on page " + num + " and start over");
+        clearBtn.hidden = !ta.value.trim();
+        var clearTimer = null;
+        function resetClearBtn() {
+          clearBtn.classList.remove("is-confirm");
+          clearBtn.textContent = "\u21ba Clear";
+          if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
+        }
+        ["pointerdown", "touchstart", "dblclick"].forEach(function (ev) {
+          clearBtn.addEventListener(ev, function (e) { e.stopPropagation(); });
+        });
+        clearBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (!clearBtn.classList.contains("is-confirm")) {
+            clearBtn.classList.add("is-confirm");
+            clearBtn.textContent = "Tap again to clear";
+            clearTimer = setTimeout(resetClearBtn, 3000);
+            return;
+          }
+          resetClearBtn();
+          ta.value = "";
+          saveStoryText(num, "");
+          var prof = activeProfile();
+          if (prof) persistProfiles(prof);
+          clearBtn.hidden = true;
+          updateNoWordsNote();
+          ta.focus();
+        });
         ta.addEventListener("input", function () {
           saveStoryText(num, ta.value);
+          clearBtn.hidden = !ta.value.trim();
+          if (clearBtn.hidden) resetClearBtn();
           updateNoWordsNote();
         });
         ta.addEventListener("blur", function () {
@@ -7067,6 +7109,7 @@
           if (prof) persistProfiles(prof);
         });
         slot.appendChild(ta);
+        slot.appendChild(clearBtn);
       }
       function fillSlot(slot, num) {
         slot._want = num;
