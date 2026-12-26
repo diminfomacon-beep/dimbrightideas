@@ -85,6 +85,7 @@
     "@media(max-width:480px){.apn-conn{grid-template-columns:repeat(2,1fr)}}",
     ".apn-conn button{min-height:56px;border-radius:13px;border:2px solid #D8CBA9;background:#fff;font-weight:800;color:var(--char);cursor:pointer;padding:8px 5px}",
     ".apn-conn button.sel{background:#2E2A26;color:#FAF5EA;border-color:#2E2A26}",
+    ".apn-conn button.hinted{border-color:#C6A24B;box-shadow:0 0 0 3px rgba(198,162,75,.5)}",
     ".apn-group{max-width:520px;margin:0 auto 8px;border-radius:13px;padding:11px;text-align:center;font-weight:800;color:#fff}",
     ".apn-palette{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}",
     ".apn-palette button{width:44px;height:44px;border-radius:50%;border:3px solid #D8CBA9;cursor:pointer;padding:0}",
@@ -900,29 +901,31 @@
   }
 
   /* ---------------- Word Connections ---------------- */
+  /* Each group: [name, words, gentle hint clue] */
   var CONN_SETS = [
-    [ ["Shades of gold", ["AMBER","HONEY","BRASS","WHEAT"]],
-      ["Things with keys", ["PIANO","MAP","LOCK","TYPEWRITER"]],
-      ["___ cake", ["PAN","CUP","CHEESE","SHORT"]],
-      ["Book parts", ["SPINE","COVER","INDEX","CHAPTER"]] ],
-    [ ["Tea words", ["STEEP","LEAF","CUP","SAUCER"]],
-      ["Garden tools", ["SPADE","HOSE","RAKE","TROWEL"]],
-      ["___ light", ["MOON","CANDLE","SPOT","DAY"]],
-      ["Card games", ["BRIDGE","POKER","RUMMY","HEARTS"]] ],
-    [ ["Shades of blue", ["NAVY","SKY","DENIM","TEAL"]],
-      ["Things that ring", ["BELL","PHONE","ALARM","CHIME"]],
-      ["___ house", ["LIGHT","GREEN","WARE","DOLL"]],
-      ["Baking words", ["FLOUR","YEAST","OVEN","DOUGH"]] ]
+    [ ["Shades of gold", ["AMBER","HONEY","BRASS","WHEAT"], "Warm colors, like late sunlight."],
+      ["Things with keys", ["PIANO","MAP","LOCK","TYPEWRITER"], "A key means something different for each one."],
+      ["___ cake", ["PAN","CUP","CHEESE","SHORT"], "The same word can follow each of these."],
+      ["Book parts", ["SPINE","COVER","INDEX","CHAPTER"], "You would find these in a printed book."] ],
+    [ ["Tea words", ["STEEP","LEAF","CUP","SAUCER"], "Around a warm cup."],
+      ["Garden tools", ["SPADE","HOSE","RAKE","TROWEL"], "Out in the yard."],
+      ["___ light", ["MOON","CANDLE","SPOT","DAY"], "The same word can follow each of these."],
+      ["Card games", ["BRIDGE","POKER","RUMMY","HEARTS"], "Played with a deck."] ],
+    [ ["Shades of blue", ["NAVY","SKY","DENIM","TEAL"], "Cool colors."],
+      ["Things that ring", ["BELL","PHONE","ALARM","CHIME"], "You can hear these."],
+      ["___ house", ["LIGHT","GREEN","WARE","DOLL"], "The same word can follow each of these."],
+      ["Baking words", ["FLOUR","YEAST","OVEN","DOUGH"], "For making bread and treats."] ]
   ];
   function buildConnections(p) {
-    how(p, "Sixteen words, four hidden groups of four. Tap four words you think belong together, then submit. Four mistakes allowed.");
+    how(p, "Sixteen words, four hidden groups of four. Tap four words you think belong together, then submit. Stuck? Tap Hint — and groups you solve always stay solved.");
     var wrap = el("div"); p.appendChild(wrap);
     var st = status(p);
     var COLORS = ["#B08D3E", "#2F6F6A", "#31556E", "#7A4A5C"];
     function newGame() {
       wrap.innerHTML = ""; st.textContent = "";
       var set = shuffle(CONN_SETS)[0];
-      var solved = [], mistakes = 0, selected = [];
+      var solved = [], selected = [];
+      var hintGroup = null, hintLevel = 0;
       var solvedBox = el("div"); wrap.appendChild(solvedBox);
       var grid = el("div", "apn-conn"); wrap.appendChild(grid);
       var all = shuffle(set.reduce(function (a, g) { return a.concat(g[1]); }, []));
@@ -936,7 +939,40 @@
         });
         btns[w] = b; grid.appendChild(b);
       });
+      function clearHints() {
+        Object.keys(btns).forEach(function (w) { btns[w].classList.remove("hinted"); });
+      }
       var row = el("div", "apn-actions");
+      var hintBtn = el("button", "apn-btn gold", "Hint"); hintBtn.type = "button";
+      hintBtn.addEventListener("click", function () {
+        if (solved.length === 4) return;
+        /* Hints walk one unsolved group at a time, a little more
+           each tap: clue, then 2 words, then 3, then all four. */
+        if (!hintGroup || solved.indexOf(hintGroup[0]) >= 0) {
+          hintGroup = set.filter(function (g) { return solved.indexOf(g[0]) < 0; })[0];
+          hintLevel = 0;
+        }
+        hintLevel = Math.min(hintLevel + 1, 4);
+        clearHints();
+        if (hintLevel === 1) {
+          st.textContent = "Hint: " + hintGroup[2];
+          return;
+        }
+        var show = hintGroup[1].slice(0, hintLevel);
+        show.forEach(function (w) { btns[w].classList.add("hinted"); });
+        if (hintLevel < 4) {
+          st.textContent = "Hint: " +
+            show.slice(0, -1).join(", ") + " and " + show[show.length - 1] +
+            " belong together.";
+        } else {
+          selected = hintGroup[1].slice();
+          Object.keys(btns).forEach(function (w) {
+            btns[w].classList.toggle("sel", selected.indexOf(w) >= 0);
+          });
+          st.textContent = "Hint: these four belong together — tap Submit four.";
+        }
+      });
+      row.appendChild(hintBtn);
       var submit = el("button", "apn-btn", "Submit four"); submit.type = "button";
       submit.addEventListener("click", function () {
         if (selected.length !== 4) { st.textContent = "Pick exactly four words."; return; }
@@ -950,20 +986,20 @@
           bar.style.background = COLORS[solved.length - 1];
           solvedBox.appendChild(bar);
           hit[1].forEach(function (w) { btns[w].remove(); });
+          if (hintGroup && hintGroup[0] === hit[0]) { hintGroup = null; hintLevel = 0; clearHints(); }
           selected = [];
           st.textContent = solved.length === 4
             ? "All four groups found." + win("connections")
             : "That's a group. " + (4 - solved.length) + " to go.";
         } else {
-          mistakes++;
+          /* No mistake limit and no restart: solved groups stay
+             solved, however many tries the rest take. */
           var oneAway = set.some(function (g) {
             return solved.indexOf(g[0]) < 0 &&
               g[1].filter(function (w) { return selected.indexOf(w) >= 0; }).length === 3;
           });
-          st.textContent = mistakes >= 4
-            ? "Out of mistakes — tap New puzzle to try another set."
-            : (oneAway ? "One away. " : "Not a group. ") + (4 - mistakes) + " mistakes left.";
-          if (mistakes >= 4) submit.disabled = true;
+          st.textContent = (oneAway ? "One away. " : "Not a group. ") +
+            "Keep going — your solved groups stay put. Tap Hint if you're stuck.";
         }
       });
       row.appendChild(submit);
