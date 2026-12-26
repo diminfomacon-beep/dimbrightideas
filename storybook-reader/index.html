@@ -2316,33 +2316,33 @@
           <div id="playNookGames">
           <h3 class="nook-sub">Games and Puzzles</h3>
           <div class="corner-tabs" role="tablist" aria-label="Games and Puzzles">
-            <button id="tabMemory" class="corner-tab" type="button" role="tab" aria-selected="true" aria-controls="memoryPanel">
+            <button id="tabMemory" class="corner-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="memoryPanel">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
               Memory match
             </button>
-            <button id="tabSearch" class="corner-tab" type="button" role="tab" aria-selected="false" aria-controls="searchPanel">
+            <button id="tabSearch" class="corner-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="searchPanel">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20.5 20.5-5.6-5.6"/></svg>
               Word search
             </button>
-            <button id="tabScramble" class="corner-tab" type="button" role="tab" aria-selected="false" aria-controls="scramblePanel">
+            <button id="tabScramble" class="corner-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="scramblePanel">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h11"/><path d="m12.5 3.5 3.5 3.5-3.5 3.5"/><path d="M20 17H9"/><path d="m11.5 13.5-3.5 3.5 3.5 3.5"/></svg>
               Word scramble
             </button>
-            <button id="tabRiddles" class="corner-tab" type="button" role="tab" aria-selected="false" aria-controls="riddlesPanel">
+            <button id="tabRiddles" class="corner-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="riddlesPanel">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4v1"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
               Riddles
             </button>
           </div>
           <h3 class="nook-sub">Book Activities</h3>
           <div class="corner-tabs" role="tablist" aria-label="Book Activities">
-            <button id="tabActivities" class="corner-tab" type="button" role="tab" aria-selected="false" aria-controls="activitiesPanel">
+            <button id="tabActivities" class="corner-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="activitiesPanel">
 <img src="series-characters/brightwood-scene.svg" alt=""><span>The Brightwood Explorers activities</span>
             </button>
-            <button id="tabLLT" class="corner-tab" type="button" role="tab" aria-selected="false" aria-controls="lltPanel">
+            <button id="tabLLT" class="corner-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="lltPanel">
 <img src="series-characters/little-learning-tools-scene.svg" alt=""><span>Little Learning Tools activities</span>
             </button>
           </div>
-          <div id="memoryPanel" role="tabpanel" aria-labelledby="tabMemory">
+          <div id="memoryPanel" role="tabpanel" aria-labelledby="tabMemory" hidden>
             <div class="memory-grid" id="memoryGrid"></div>
             <p class="memory-status" id="memoryStatus" role="status"></p>
             <div class="memory-actions">
@@ -9437,15 +9437,23 @@
         { id: "activities", tab: "tabActivities", panel: "activitiesPanel" },
         { id: "llt", tab: "tabLLT", panel: "lltPanel" }
       ];
+      var cornerOpen = null;
       function showCornerTab(which){
+        cornerOpen = which;
         CORNER_TABS.forEach(function(t){
           var on = t.id === which;
           $(t.tab).setAttribute("aria-selected", String(on));
+          $(t.tab).setAttribute("aria-expanded", String(on));
           $(t.panel).hidden = !on;
         });
       }
       CORNER_TABS.forEach(function(t){
-        $(t.tab).addEventListener("click", function(){ showCornerTab(t.id); });
+        $(t.tab).addEventListener("click", function(){
+          /* Play Nook cards collapse: tap again and the panel
+             closes, back to just the cards. */
+          if (cornerOpen === t.id) showCornerTab(null);
+          else showCornerTab(t.id);
+        });
       });
 
       
