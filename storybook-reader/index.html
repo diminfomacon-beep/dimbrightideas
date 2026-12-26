@@ -2124,6 +2124,19 @@
               </div>
             </div>
           </div>
+          <div class="series-block series-block--singles">
+            <div class="singles-head">
+              <span class="singles-star" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+              <span class="series-banner-text">
+                <span class="series-banner-name"><strong>Write Your Own Story</strong></span>
+              </span>
+            </div>
+            <div class="shelf singles-shelf">
+              <div class="shelf-stacks shelf-stacks--singles">
+                <div class="shelf-stack"><div id="shelfBooksWriteYourOwn" class="shelf-books"></div></div>
+              </div>
+            </div>
+          </div>
         </div>
         </div>
         </div>
@@ -3042,7 +3055,20 @@
          and ticks the box), or when a built-in book's id is listed
          here — add Dana's picture-book series ids here as they are
          wired into the reader, e.g. "writeyourown-1": true. */
-      var WRITE_YOUR_OWN_BUILTINS = {};
+      var WRITE_YOUR_OWN_BUILTINS = {
+        "writeyourown-little-fox": true,
+        "writeyourown-magic-backpack": true,
+        "writeyourown-mysterious-door": true
+      };
+      /* Built-in picture books: cover (1), storyteller intro (2),
+         picture pages, then the back cover. The story box belongs
+         only on the picture pages. */
+      function isStoryPage(page) {
+        if (!isWriteYourOwn()) return false;
+        var rec = current.record;
+        if (rec.storyFirst && rec.storyLast) return page >= rec.storyFirst && page <= rec.storyLast;
+        return page > 1;
+      }
       function isWriteYourOwn() {
         if (!current || !current.record) return false;
         if (current.record.writeYourOwn) return true;
@@ -3069,7 +3095,7 @@
         storySaveTimer = setTimeout(function () { persistProfiles(prof); }, 600);
       }
       function customWords(page) {
-        if (isWriteYourOwn()) {
+        if (isStoryPage(page)) {
           var mine = storyText(page);
           if (mine) return mine;
         }
@@ -4241,6 +4267,39 @@
           color: "#C9A86A",
           light: true,
           pdfUrl: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/pippa-book-2.pdf"
+        }
+      ];
+
+      /* Write-your-own-story picture books: no story words in the
+         pictures — kids write each page in the story box and
+         Read to me reads their words back, saved per kid. */
+      var WRITE_YOUR_OWN_BOOKS = [
+        {
+          builtinId: "writeyourown-little-fox",
+          title: "The Little Fox and the Lost Star",
+          readerName: "The Little Fox and the Lost Star \u2014 Write Your Own Story",
+          hint: "Open \u201CThe Little Fox and the Lost Star\u201D \u2014 a write-your-own-story picture book",
+          pages: 15, storyFirst: 3, storyLast: 14,
+          color: "#2E3A67", light: false,
+          parts: "https://dimbrightideas.com/storybook-reader/tmp-transfer/fox-"
+        },
+        {
+          builtinId: "writeyourown-magic-backpack",
+          title: "The Magic Backpack",
+          readerName: "The Magic Backpack \u2014 Write Your Own Story",
+          hint: "Open \u201CThe Magic Backpack\u201D \u2014 a write-your-own-story picture book",
+          pages: 16, storyFirst: 3, storyLast: 15,
+          color: "#7B3FA0", light: false,
+          parts: "https://dimbrightideas.com/storybook-reader/tmp-transfer/backpack-"
+        },
+        {
+          builtinId: "writeyourown-mysterious-door",
+          title: "The Mysterious Door",
+          readerName: "The Mysterious Door \u2014 Write Your Own Story",
+          hint: "Open \u201CThe Mysterious Door\u201D \u2014 a write-your-own-story picture book",
+          pages: 15, storyFirst: 3, storyLast: 14,
+          color: "#1F7A6D", light: false,
+          parts: "https://dimbrightideas.com/storybook-reader/tmp-transfer/door-"
         }
       ];
       
@@ -6302,6 +6361,8 @@
         if (shelfExtra) shelfExtra.innerHTML = "";
         var shelfSingles = $("shelfBooksSingles");
         if (shelfSingles) shelfSingles.innerHTML = "";
+        var shelfWrite = $("shelfBooksWriteYourOwn");
+        if (shelfWrite) shelfWrite.innerHTML = "";
         
         var visibleUploads = appMode === "kids"
           ? books.filter(function (rec) { return rec.kidsShelf === true; }).length
@@ -6609,6 +6670,20 @@
             open: function () { openStandaloneFreeBook(fb); }
           }));
         });
+        if (shelfWrite) {
+          WRITE_YOUR_OWN_BOOKS.forEach(function (fb) {
+            shelfWrite.appendChild(makeShelfItem({
+              name: fb.title,
+              pageCount: fb.pages + (fb.title.length > 24 ? 9 : 0),
+              color: fb.color,
+              light: fb.light,
+              tag: "Write yours",
+              ribbon: builtinLastPage(fb.builtinId) > 1,
+              hint: fb.hint,
+              open: function () { openStandaloneFreeBook(fb); }
+            }));
+          });
+        }
         books.forEach(function (rec) {
           /* An uploaded book stands on the kids' shelf only if a grown-up
              sent it there when uploading; everything else is Adult-mode
@@ -6972,7 +7047,7 @@
         return blank;
       }
       function addStoryBox(slot, num) {
-        if (!isWriteYourOwn() || num <= 1) return; // page 1 is the cover
+        if (!isStoryPage(num)) return; // cover/intro/back cover get no box
         var ta = document.createElement("textarea");
         ta.className = "story-write-box";
         ta.rows = 3;
@@ -8465,10 +8540,26 @@
       function openStandaloneFreeBook(fb) {
         if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
         setLibMsg("Opening \u201C" + fb.title + "\u201D\u2026");
-        fetch(fb.pdfUrl).then(function (r) {
-          if (!r.ok) throw new Error("fetch");
-          return fetchWithProgress(r);
-        }).then(function (buf) {
+        /* Write-your-own books load in pieces from the site itself
+           and are put back together here (R2 upload is Dana's
+           Chrome step; move these there when she does it). */
+        var loadPdf = fb.parts
+          ? Promise.all([0, 1, 2, 3].map(function (i) {
+              return fetch(fb.parts + i + ".txt").then(function (r) {
+                if (!r.ok) throw new Error("fetch");
+                return r.text();
+              });
+            })).then(function (chunks) {
+              var bin = atob(chunks.join("").replace(/\s/g, ""));
+              var bytes = new Uint8Array(bin.length);
+              for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+              return bytes.buffer;
+            })
+          : fetch(fb.pdfUrl).then(function (r) {
+              if (!r.ok) throw new Error("fetch");
+              return fetchWithProgress(r);
+            });
+        loadPdf.then(function (buf) {
           return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
         }).then(function (pdf) {
           setLibMsg("");
@@ -8479,6 +8570,9 @@
             name: fb.readerName,
             pageCount: pdf.numPages,
             words: {},
+            writeYourOwn: !!fb.storyFirst,
+            storyFirst: fb.storyFirst || null,
+            storyLast: fb.storyLast || null,
             lastPage: builtinLastPage(fb.builtinId)
           }, pdf);
         }).catch(function () {
