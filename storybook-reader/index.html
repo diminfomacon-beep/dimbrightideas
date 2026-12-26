@@ -2341,13 +2341,7 @@
 
         <div class="section-card" id="riddlesCard" aria-labelledby="riddlesTitle">
           <div class="kids-shelf-banner play-nook-banner"><h2 id="riddlesTitle" style="margin:0;font:inherit">Kids Play Nook</h2></div>
-          <div id="adultNookSoon" class="nook-soon" hidden>
-            <div class="nook-soon-sign" role="status">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
-              <p class="nook-soon-title">Coming soon</p>
-              <p class="nook-soon-sub">Grown-up games are on the way.</p>
-            </div>
-          </div>
+          <div id="adultPlayNook" hidden></div>
           <div id="playNookGames">
           <h3 class="nook-sub">Games and Puzzles</h3>
           <div class="corner-tabs" role="tablist" aria-label="Games and Puzzles">
@@ -12389,7 +12383,7 @@
         
         $("riddlesTitle").textContent = adult ? "Adult Play Nook" : "Kids Play Nook";
         $("playNookGames").hidden = adult;
-        $("adultNookSoon").hidden = !adult;
+        $("adultPlayNook").hidden = !adult;
         $("emptyState").textContent = adult ? ADULT_EMPTY : KIDS_EMPTY;
         /* A locked-book panel open across a mode switch would show the
            wrong half of itself — close it and let the next tap reopen it
@@ -12762,5 +12756,6 @@
         }
       })();
     </script>
+    <script src="adult-play-nook.js?v=1" defer></script>
   </body>
 </html>
