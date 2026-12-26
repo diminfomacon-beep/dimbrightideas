@@ -57,6 +57,8 @@
     ".apn-sudoku .apn-cell.last-col{border-right:0}",
     ".apn-sudoku .apn-cell.last-row{border-bottom:0}",
     ".apn-sudoku .apn-cell.sel{background:#BFE0D6;box-shadow:inset 0 0 0 3px var(--teal)}",
+    ".apn-sudoku .apn-cell.wrong{background:#F8D2CC;color:#A61C12;font-weight:800}",
+    ".apn-sudoku .apn-cell.wrong.sel{background:#F3B7AE;box-shadow:inset 0 0 0 3px #C0392B}",
     ".apn-sudoku-pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;width:min(100%,440px);margin:12px auto 0;position:static;clear:both}",
     ".apn-sudoku-pad button{min-width:0;height:48px;border-radius:12px;border:2px solid var(--teal2);background:#fff;font-weight:800;font-size:1.1rem;color:var(--teal);cursor:pointer;padding:0}",
     "@media(max-width:480px){.apn-panel{padding:12px}.apn-cat-body{padding:10px}.apn-sudoku-pad{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.apn-sudoku-pad button{height:50px}}",
@@ -105,7 +107,7 @@
     ".apn-packrow button{border:2px solid var(--teal2);background:#fff;color:var(--teal);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}",
     ".apn-packrow button.sel{background:var(--teal);color:#fff}",
     ".apn-packrow button:disabled{opacity:.55;cursor:not-allowed}",
-    "@media(prefers-color-scheme:dark){.apn{--cream:#26221C;--char:#F0E7D3}.apn-panel{background:#211D17}.apn-cell,.apn-opt,.apn-conn button,.apn-pad button{background:#2C2720;color:#F0E7D3}.apn-cat-head{background:linear-gradient(90deg,#332B1E,#22332F);color:#F0E7D3}.apn-how{color:#CBBFA4}.apn-sudoku{background:#211D17}.apn-sudoku .apn-cell{background:#2C2720}.apn-sudoku .apn-cell.alt{background:#26332F}.apn-sudoku .apn-cell.given{background:#3A3220;color:#F2D492}.apn-sudoku .apn-cell.alt.given{background:#443A24}.apn-sudoku-pad button{background:#2C2720}}"
+    "@media(prefers-color-scheme:dark){.apn{--cream:#26221C;--char:#F0E7D3}.apn-panel{background:#211D17}.apn-cell,.apn-opt,.apn-conn button,.apn-pad button{background:#2C2720;color:#F0E7D3}.apn-cat-head{background:linear-gradient(90deg,#332B1E,#22332F);color:#F0E7D3}.apn-how{color:#CBBFA4}.apn-sudoku{background:#211D17}.apn-sudoku .apn-cell{background:#2C2720}.apn-sudoku .apn-cell.alt{background:#26332F}.apn-sudoku .apn-cell.given{background:#3A3220;color:#F2D492}.apn-sudoku .apn-cell.alt.given{background:#443A24}.apn-sudoku-pad button{background:#2C2720}.apn-sudoku .apn-cell.wrong{background:#5A2620;color:#FFB3A7}.apn-sudoku .apn-cell.wrong.sel{background:#6E2E26;box-shadow:inset 0 0 0 3px #FF8A7A}}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -648,7 +650,7 @@
         b.setAttribute("aria-label", "Row " + (r + 1) + " column " + (c + 1));
         b.addEventListener("click", function () {
           if (given[i] !== false) return;
-          if (sel === i && b.textContent) { b.textContent = ""; return; }
+          if (sel === i && b.textContent) { b.textContent = ""; b.classList.remove("wrong"); st.textContent = ""; return; }
           sel = i;
           cells.forEach(function (x) { x.classList.remove("sel"); });
           b.classList.add("sel");
@@ -664,7 +666,10 @@
         b.addEventListener("click", function () {
           if (sel < 0) { st.textContent = "Tap an empty square first."; return; }
           cells[sel].textContent = String(n);
+          var wrong = n !== sol[Math.floor(sel / 9)][sel % 9];
+          cells[sel].classList.toggle("wrong", wrong);
           check();
+          if (wrong) st.textContent = "That number doesn't fit there — it's highlighted red.";
         });
         pad.appendChild(b);
       });
