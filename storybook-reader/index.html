@@ -940,12 +940,13 @@
          blank, autofilled with the reading kid's profile name. */
       .story-author-box {
         position: absolute; z-index: 5; box-sizing: border-box;
-        background: rgba(255, 251, 238, 0.96); border: 3px solid #d9a441;
-        border-radius: 999px; padding: 2px 10px; text-align: center;
+        background: transparent; border: 0; border-radius: 999px;
+        padding: 0 8px; text-align: center; line-height: 1;
+        -webkit-appearance: none; appearance: none;
         font-family: "Baloo 2", "Comic Sans MS", sans-serif;
-        font-size: clamp(0.85rem, 2.4vw, 1.2rem); font-weight: 800; color: #43300f;
+        font-size: clamp(0.85rem, 4vw, 1.35rem); font-weight: 800; color: #43300f;
       }
-      .story-author-box:focus { outline: 3px solid #2a9d8f; outline-offset: 1px; background: #fffbee; }
+      .story-author-box:focus { outline: 3px solid #2a9d8f; outline-offset: 1px; background: rgba(255, 251, 238, 0.55); }
       .choice-write { display: flex; gap: 10px; align-items: flex-start; text-align: left;
         background: #fffbee; border: 2px solid #d9a441; border-radius: 14px;
         padding: 10px 12px; margin: 12px 0; cursor: pointer; font-weight: 700; }
@@ -7152,9 +7153,9 @@
           author.placeholder = "Written by\u2026";
           author.setAttribute("aria-label", "Written by");
           var spots = {
-            "writeyourown-little-fox": "left:36%;width:55.5%;top:86.3%;height:6.8%",
-            "writeyourown-magic-backpack": "left:22%;width:43.5%;top:93.4%;height:5.4%",
-            "writeyourown-mysterious-door": "left:64%;width:32%;top:88.2%;height:4.8%;font-size:clamp(0.7rem,2vw,1rem)"
+            "writeyourown-little-fox": "left:30.5%;width:59.5%;top:82.6%;height:5.6%",
+            "writeyourown-magic-backpack": "left:23.5%;width:42%;top:93.2%;height:5.4%",
+            "writeyourown-mysterious-door": "left:56%;width:41%;top:86.4%;height:5%;font-size:clamp(0.8rem,3.6vw,1.2rem)"
           };
           author.style.cssText = spots[current.record.builtinId] ||
             "left:30%;width:65%;bottom:3.5%;height:7%";
@@ -7490,6 +7491,12 @@
 
       /* ---------------- Narration ---------------- */
       var synth = window.speechSynthesis || null;
+      /* iPhone/iPad Safari speech only starts inside the tap itself:
+         a cancel followed by a delayed speak, or an enhanced voice
+         that is not downloaded, fails silently. iOS gets its own
+         path below — default voice, everything queued in the tap. */
+      var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent || "") ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       var speakToken = 0, narrationPaused = false, narrationActive = false, keepReading = false;
       var VOICE_KEY = "storybook-voice-v1";
       var SPEED_KEY = "storybook-speed-v1";
@@ -8535,7 +8542,9 @@
           deviceResumeToRecorded = false;
           narrationActive = false; narrationPaused = false;
           $("playLabel").textContent = "Read to me";
-          setNarrateMsg("The reading voice could not start on this device. Check the media volume is up, then tap \u201CRead to me\u201D to try again.");
+          setNarrateMsg(IS_IOS
+            ? "The reading voice could not start. Check the silent switch is off and the volume is up, then tap \u201CRead to me\u201D to try again."
+            : "The reading voice could not start on this device. Check the media volume is up, then tap \u201CRead to me\u201D to try again.");
         }
         function speakChunks(useVoice, isRetry) {
           if (token !== speakToken || finished) return;
@@ -8600,13 +8609,56 @@
               retryOrFail();
             }, 2200);
           }
+          if (IS_IOS) {
+            /* Queue every chunk inside the tap: iOS will not start a
+               later chunk from an onend callback outside the gesture. */
+            var endedCount = 0;
+            chunks.forEach(function (chunk) {
+              var utter = new SpeechSynthesisUtterance(chunk);
+              utter.lang = "en-US";
+              utter.rate = (bedtimeOn ? 0.85 : 1) * narrationSpeed;
+              utter.volume = 1;
+              utter.onstart = function () {
+                anyStarted = true;
+                if (attempt === attemptSeq && token === speakToken && !finished) {
+                  $("playLabel").textContent = "Reading\u2026";
+                }
+              };
+              utter.onend = function () {
+                liveUtters = liveUtters.filter(function (u) { return u !== utter; });
+                if (attempt !== attemptSeq || token !== speakToken || finished) return;
+                endedCount++;
+                if (endedCount >= chunks.length) finishSpeech();
+              };
+              utter.onerror = function (ev) {
+                if (attempt !== attemptSeq || token !== speakToken || finished) return;
+                var err = ev && ev.error;
+                if (err === "canceled" || err === "interrupted") return;
+                if (!anyStarted) failSpeech();
+              };
+              liveUtters.push(utter);
+              synth.speak(utter);
+            });
+            setTimeout(function () {
+              if (attempt !== attemptSeq || token !== speakToken || finished) return;
+              if (!anyStarted && !narrationPaused) failSpeech();
+            }, 2500);
+            return;
+          }
           speakNext();
         }
         narrationActive = true; narrationPaused = false;
         $("playLabel").textContent = "Starting voice\u2026";
         if (!promptOnly) setNarrateMsg("");
         try { if (synth.paused) synth.resume(); } catch (e) {}
-        if (synth.speaking || synth.pending) {
+        if (IS_IOS) {
+          /* Same tick as the tap, default voice: no cancel-and-wait,
+             no picked/enhanced voice, nothing delayed. */
+          if (synth.speaking || synth.pending) {
+            try { synth.cancel(); } catch (e) {}
+          }
+          speakChunks(null, false);
+        } else if (synth.speaking || synth.pending) {
           /* Only cancel when something is really queued, and give
              Chrome a beat after cancel before speaking again. */
           synth.cancel();
@@ -9129,8 +9181,15 @@
         if (e.key === "ArrowRight") turn("next");
         else if (e.key === "ArrowLeft") turn("prev");
       });
-      $("playBtn").addEventListener("click", function () {
-        ensureAudio();
+      function pressReadToMe() {
+        /* The floating pill calls this directly: a synthetic
+           playBtn.click() can lose the tap gesture iOS speech needs.
+           Write-your-own books use the device voice, so skip the
+           Web Audio unlock there too, and put the keyboard away. */
+        if (!isWriteYourOwn()) ensureAudio();
+        var ae = document.activeElement;
+        if (ae && (ae.classList.contains("story-write-box") ||
+            ae.classList.contains("story-author-box"))) ae.blur();
         if (flipping) return;
         if (narrationPaused) {
           narrationPaused = false;
@@ -9146,7 +9205,8 @@
           narrationActive = false; narrationPaused = false;
         }
         speakCurrent(true, true);
-      });
+      }
+      $("playBtn").addEventListener("click", pressReadToMe);
       $("pauseBtn").addEventListener("click", function () {
         if (!narrationActive) return;
         narrationPaused = true;
@@ -9182,7 +9242,7 @@
       $("readOverlayBtn").addEventListener("click", function () {
         $("readOverlayBtn").hidden = true;
         readOverlayIdleSince = 0;
-        $("playBtn").click();
+        pressReadToMe();
       });
       $("keepBtn").addEventListener("click", function () {
         keepReading = !keepReading;
