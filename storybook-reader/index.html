@@ -2032,6 +2032,7 @@
             <button type="button" class="buddy-btn" data-buddy="bramble" aria-pressed="false" aria-label="Read with Bramble the hedgehog"><img data-pic="bramble" alt="" /><span>Bramble</span><span class="buddy-desc">Thoughtful &amp; brave</span></button>
             <button type="button" class="buddy-btn" data-buddy="clover" aria-pressed="false" aria-label="Read with Clover the kitten"><img data-pic="clover" alt="" /><span>Clover</span><span class="buddy-desc">Gentle &amp; playful</span></button>
             <button type="button" class="buddy-btn" data-buddy="hazel" aria-pressed="false" aria-label="Read with Hazel the sparrow"><img data-pic="hazel" alt="" /><span>Hazel</span><span class="buddy-desc">Happy &amp; musical</span></button>
+            <button type="button" class="buddy-btn" data-buddy="buzzy" aria-pressed="false" aria-label="Read with Buzzy the bee"><img data-pic="buzzy" alt="" /><span>Buzzy</span><span class="buddy-desc">Busy &amp; bright</span></button>
           </div>
         </div>
                 <div class="shelves" id="shelvesWrap">
@@ -3308,7 +3309,7 @@
       /* Animated buddies (Flow clips, Dec 25): posters + clips live
          as separate files in buddies/ so the reader file stays small.
          Clips are base64 text (push limit), fetched only on tap. */
-      ["lumi","finn","mochi","wren","bramble","clover","hazel"].forEach(function (id) {
+      ["lumi","finn","mochi","wren","bramble","clover","hazel","buzzy"].forEach(function (id) {
         PICS[id] = "buddies/" + id + ".svg";
       });
       var PROFILE_KEY = "storybook-kid-profiles-v1";
@@ -3320,7 +3321,8 @@
         { id: "wren", name: "Wren", kind: "bluebird" },
         { id: "bramble", name: "Bramble", kind: "hedgehog" },
         { id: "clover", name: "Clover", kind: "kitten" },
-        { id: "hazel", name: "Hazel", kind: "sparrow" }
+        { id: "hazel", name: "Hazel", kind: "sparrow" },
+        { id: "buzzy", name: "Buzzy", kind: "bee" }
       ];
       
       var PROFILE_COLORS = [
@@ -12288,7 +12290,8 @@
         { id: "wren", name: "Wren", kind: "bluebird" },
         { id: "bramble", name: "Bramble", kind: "hedgehog" },
         { id: "clover", name: "Clover", kind: "kitten" },
-        { id: "hazel", name: "Hazel", kind: "sparrow" }
+        { id: "hazel", name: "Hazel", kind: "sparrow" },
+        { id: "buzzy", name: "Buzzy", kind: "bee" }
       ];
       function chosenBuddy() {
         /* The buddy is part of the active kid profile — it is also
