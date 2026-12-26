@@ -1227,11 +1227,12 @@
 
   /* ---------------- Adult Coloring ---------------- */
   function buildColoring(p) {
-    how(p, "Pick a color, then tap any space in the design to fill it. No rules — make it yours.");
+    how(p, "Pick a color, then tap any space in the design to fill it. Lots of little spaces — take your time.");
     var wrap = el("div"); p.appendChild(wrap);
     var st = status(p);
-    var COLORS = ["#B5503C","#E8A33D","#F3D98B","#7FB069","#2F6F6A","#31556E","#7A5C8E","#C46A8E","#FAF5EA","#2E2A26"];
-    var current = COLORS[4];
+    var COLORS = ["#B5503C","#E8734A","#E8A33D","#F3D98B","#A8C256","#7FB069","#2F6F6A","#4E9BB5",
+      "#31556E","#5B5EA6","#7A5C8E","#C46A8E","#E8A0B4","#8A5A3B","#FAF5EA","#2E2A26"];
+    var current = COLORS[6];
     var pal = el("div", "apn-palette");
     COLORS.forEach(function (col) {
       var b = el("button"); b.type = "button";
@@ -1246,7 +1247,7 @@
       pal.appendChild(b);
     });
     wrap.appendChild(pal);
-    var designNo = 1, painted = 0, svgBox = el("div");
+    var designNo = 1, painted = 0, total = 0, svgBox = el("div");
     var packRow = el("div", "apn-packrow");
     [1, 2].forEach(function (n) {
       var b = el("button", n === 1 ? "sel" : "",
@@ -1263,34 +1264,113 @@
     });
     wrap.appendChild(packRow);
     wrap.appendChild(svgBox);
-    var regions = "";
-    for (var i = 0; i < 8; i++) {
-      var a = i * 45;
-      regions += '<path class="rg" d="M150 150 m0-108 a108 108 0 0 1 76 32 L150 150z" transform="rotate(' + a + ' 150 150)" fill="#fffdf7" stroke="#2E2A26" stroke-width="2.5"/>';
-      regions += '<circle class="rg" cx="150" cy="62" r="17" transform="rotate(' + (a + 22) + ' 150 150)" fill="#fffdf7" stroke="#2E2A26" stroke-width="2.5"/>';
+
+    function pt(r, deg) {
+      var a = (deg - 90) * Math.PI / 180;
+      return (150 + r * Math.cos(a)).toFixed(1) + " " + (150 + r * Math.sin(a)).toFixed(1);
     }
+    function rg(d) {
+      return '<path class="rg" d="' + d + '" fill="#fffdf7" stroke="#2E2A26" stroke-width="1.7" stroke-linejoin="round"/>';
+    }
+    function sector(r1, r2, a1, a2) {
+      return rg("M" + pt(r2, a1) + " A" + r2 + " " + r2 + " 0 0 1 " + pt(r2, a2) +
+        " L" + pt(r1, a2) + " A" + r1 + " " + r1 + " 0 0 0 " + pt(r1, a1) + "z");
+    }
+    function ring(r1, r2, n, off) {
+      var s = "", step = 360 / n;
+      for (var i = 0; i < n; i++) s += sector(r1, r2, off + i * step, off + (i + 1) * step);
+      return s;
+    }
+    function petal(rBase, rTip, half, ang, waist) {
+      var w = waist || 0.55;
+      return rg("M" + pt(rBase, ang) +
+        " Q" + pt(rBase + (rTip - rBase) * w, ang - half) + " " + pt(rTip, ang) +
+        " Q" + pt(rBase + (rTip - rBase) * w, ang + half) + " " + pt(rBase, ang) + "z");
+    }
+    function petals(rBase, rTip, half, n, off, waist) {
+      var s = "";
+      for (var i = 0; i < n; i++) s += petal(rBase, rTip, half, off + i * 360 / n, waist);
+      return s;
+    }
+    function dot(r, rad, ang) {
+      var c = pt(r, ang).split(" ");
+      return '<circle class="rg" cx="' + c[0] + '" cy="' + c[1] + '" r="' + rad +
+        '" fill="#fffdf7" stroke="#2E2A26" stroke-width="1.7"/>';
+    }
+    function dots(r, rad, n, off) {
+      var s = "";
+      for (var i = 0; i < n; i++) s += dot(r, rad, off + i * 360 / n);
+      return s;
+    }
+    function circ(r) {
+      return '<circle class="rg" cx="150" cy="150" r="' + r +
+        '" fill="#fffdf7" stroke="#2E2A26" stroke-width="1.7"/>';
+    }
+    function flower(cx, cy, r, n, off) {
+      var s = "";
+      for (var i = 0; i < n; i++) {
+        var a = (off + i * 360 / n - 90) * Math.PI / 180;
+        s += '<ellipse class="rg" cx="' + (cx + r * 0.62 * Math.cos(a)).toFixed(1) +
+          '" cy="' + (cy + r * 0.62 * Math.sin(a)).toFixed(1) + '" rx="' + (r * 0.42).toFixed(1) +
+          '" ry="' + (r * 0.62).toFixed(1) + '" transform="rotate(' + (off + i * 360 / n) + " " +
+          (cx + r * 0.62 * Math.cos(a)).toFixed(1) + " " + (cy + r * 0.62 * Math.sin(a)).toFixed(1) +
+          ')" fill="#fffdf7" stroke="#2E2A26" stroke-width="1.5"/>';
+      }
+      s += '<circle class="rg" cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.34).toFixed(1) +
+        '" fill="#fffdf7" stroke="#2E2A26" stroke-width="1.5"/>';
+      return s;
+    }
+
+    function mandala() {
+      var s = "";
+      s += ring(128, 141, 36, 0);            /* outer bead ring */
+      s += dots(121, 5.5, 24, 7.5);
+      s += petals(96, 127, 10, 18, 0);       /* big outer petals */
+      s += petals(102, 120, 5, 18, 10, 0.4); /* inner petal lines */
+      s += ring(88, 98, 24, 7.5);
+      s += dots(82, 5, 16, 0);
+      s += petals(58, 90, 12, 12, 15);       /* middle petals */
+      s += petals(64, 82, 6, 12, 15, 0.4);
+      s += ring(50, 59, 20, 0);
+      s += petals(30, 54, 16, 8, 0);         /* inner petals */
+      s += dots(40, 4.5, 8, 22.5);
+      s += circ(29); s += petals(12, 28, 18, 8, 22.5, 0.45);
+      s += circ(13); s += circ(6);
+      return s;
+    }
+    function garden() {
+      var s = "";
+      s += ring(130, 141, 30, 6);
+      s += petals(104, 136, 11, 15, 0, 0.35);   /* long leaves */
+      s += petals(110, 128, 5, 15, 12, 0.35);
+      for (var i = 0; i < 10; i++) {             /* ring of little flowers */
+        var c = pt(96, i * 36 + 18).split(" ");
+        s += flower(+c[0], +c[1], 17, 5, i * 36);
+      }
+      s += dots(78, 5, 20, 9);
+      s += petals(52, 82, 13, 10, 0);            /* big bloom petals */
+      s += petals(58, 74, 6.5, 10, 0, 0.4);
+      s += ring(44, 52, 16, 11);
+      s += flower(150, 150, 42, 8, 0);           /* center flower */
+      s += dots(24, 4, 8, 22.5);
+      return s;
+    }
+
     function drawDesign() {
       painted = 0; st.textContent = "";
-      var extra = "";
-      if (designNo === 2) {
-        for (var k = 0; k < 12; k++) {
-          extra += '<ellipse class="rg" cx="150" cy="46" rx="17" ry="30" transform="rotate(' +
-            (k * 30) + ' 150 150)" fill="#fffdf7" stroke="#2E2A26" stroke-width="2.5"/>';
-        }
-        extra += '<circle class="rg" cx="150" cy="150" r="58" fill="#fffdf7" stroke="#2E2A26" stroke-width="2.5"/>';
-      }
-      svgBox.innerHTML = '<svg class="apn-art" viewBox="0 0 300 300" role="img" aria-label="Coloring design">' +
-        '<circle cx="150" cy="150" r="142" fill="#fffdf7" stroke="#B08D3E" stroke-width="4"/>' +
-        (designNo === 2 ? extra : regions) +
-        '<circle class="rg" cx="150" cy="150" r="42" fill="#fffdf7" stroke="#2E2A26" stroke-width="2.5"/>' +
-        '<circle class="rg" cx="150" cy="150" r="20" fill="#fffdf7" stroke="#2E2A26" stroke-width="2.5"/></svg>';
-      svgBox.querySelectorAll(".rg").forEach(function (r) {
+      svgBox.innerHTML = '<svg class="apn-art" viewBox="0 0 300 300" role="img" aria-label="Intricate coloring design">' +
+        '<circle cx="150" cy="150" r="145" fill="#fffdf7" stroke="#B08D3E" stroke-width="4"/>' +
+        (designNo === 2 ? garden() : mandala()) + "</svg>";
+      var regions = svgBox.querySelectorAll(".rg");
+      total = regions.length;
+      regions.forEach(function (r) {
         r.style.cursor = "pointer";
         r.addEventListener("click", function () {
           if (r.getAttribute("fill") === "#fffdf7") painted++;
           r.setAttribute("fill", current);
-          st.textContent = painted >= 10 ? "Coming to life. Keep going as long as you like." + win("coloring")
-            : painted + " spaces colored";
+          st.textContent = painted >= 25
+            ? painted + " of " + total + " spaces colored. Beautiful — keep going." + win("coloring")
+            : painted + " of " + total + " spaces colored";
         });
       });
     }
@@ -1300,32 +1380,15 @@
 
   /* ---------------- Jigsaw ---------------- */
   function buildJigsaw(p) {
-    how(p, "The picture is cut into nine tiles. Tap one tile, then another, to swap them until the scene is whole.");
+    how(p, "Real picture, real jigsaw pieces. Tap one piece, then another, to swap them until the picture is whole.");
     var wrap = el("div"); p.appendChild(wrap);
     var st = status(p);
-    var scene = "data:image/svg+xml," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">' +
-      '<rect width="300" height="300" fill="#BFD9D4"/>' +
-      '<circle cx="228" cy="62" r="34" fill="#F3B84B"/>' +
-      '<path d="M0 210 90 110l70 70 60-55 80 85v90H0z" fill="#4E7D4A"/>' +
-      '<path d="M0 252q50-22 100 0t100 0 100 0v48H0z" fill="#2F6F6A"/>' +
-      '<path d="M52 210v-58h52v58z" fill="#FAF5EA"/><path d="M44 154 78 122l34 32z" fill="#B5503C"/>' +
-      '<rect x="70" y="176" width="16" height="34" fill="#6E4A2F"/>' +
-      '<circle cx="196" cy="176" r="30" fill="#357A4A"/><rect x="191" y="196" width="10" height="34" fill="#6E4A2F"/>' +
-      '<path d="M30 60q14-12 28 0M74 44q12-10 24 0" stroke="#2E2A26" stroke-width="4" fill="none" stroke-linecap="round"/></svg>');
-    var scene2 = "data:image/svg+xml," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">' +
-      '<rect width="300" height="300" fill="#F2C894"/><circle cx="150" cy="150" r="52" fill="#E8734A"/>' +
-      '<rect y="188" width="300" height="112" fill="#31556E"/>' +
-      '<path d="M0 210q40-16 80 0t80 0 80 0 60 0v14H0z" fill="#2F6F6A"/>' +
-      '<path d="M196 188l14-92h22l12 92z" fill="#FAF5EA"/><path d="M202 140h34l4 26h-42z" fill="#B5503C"/>' +
-      '<rect x="204" y="82" width="22" height="16" fill="#2E2A26"/>' +
-      '<path d="M40 70q14-12 28 0M86 48q12-10 24 0" stroke="#2E2A26" stroke-width="4" fill="none" stroke-linecap="round"/></svg>');
+    var IMGS = { 1: "jigsaw/cottage.svg", 2: "jigsaw/lighthouse.svg" };
     var sceneNo = 1;
     var packRow = el("div", "apn-packrow");
     [1, 2].forEach(function (n) {
       var b = el("button", n === 1 ? "sel" : "",
-        n === 1 ? "Cottage Scene" : (unlocked(1500) ? "Sunset Lighthouse" : "Pack 2 · 1,500 pts"));
+        n === 1 ? "Cottage Garden" : (unlocked(1500) ? "Sunset Lighthouse" : "Pack 2 · 1,500 pts"));
       b.type = "button";
       b.disabled = n === 2 && !unlocked(1500);
       b.addEventListener("click", function () {
@@ -1337,35 +1400,82 @@
       packRow.appendChild(b);
     });
     p.insertBefore(packRow, wrap);
+
+    var N = 4, S = 300, C = S / N;
+    /* fixed tab pattern so pieces truly interlock: +1 tab out, -1 blank in */
+    var H = [[1,-1,1,-1],[-1,1,-1,1],[1,1,-1,-1]];   /* between rows */
+    var V = [[1,-1,1],[-1,1,-1],[1,1,-1],[-1,-1,1]]; /* between cols */
+    function edge(x, y, dx, dy, nx, ny, sign) {
+      if (!sign) return "L" + (x + dx * C).toFixed(1) + " " + (y + dy * C).toFixed(1);
+      function q(along, out) {
+        return (x + dx * along * C + nx * out * sign * C).toFixed(1) + " " +
+               (y + dy * along * C + ny * out * sign * C).toFixed(1);
+      }
+      return "L" + q(0.35, 0) +
+        "C" + q(0.42, 0) + " " + q(0.40, 0.13) + " " + q(0.45, 0.17) +
+        "C" + q(0.48, 0.21) + " " + q(0.52, 0.21) + " " + q(0.55, 0.17) +
+        "C" + q(0.60, 0.13) + " " + q(0.58, 0) + " " + q(0.65, 0) +
+        "L" + q(1, 0);
+    }
+    function piecePath(r, c) {
+      var x = c * C, y = r * C;
+      var top = r === 0 ? 0 : -H[r - 1][c];
+      var right = c === N - 1 ? 0 : V[r][c];
+      var bottom = r === N - 1 ? 0 : H[r][c];
+      var left = c === 0 ? 0 : -V[r][c - 1];
+      return "M" + x + " " + y +
+        edge(x, y, 1, 0, 0, -1, top) +
+        edge(x + C, y, 0, 1, 1, 0, right) +
+        edge(x + C, y + C, -1, 0, 0, 1, bottom) +
+        edge(x, y + C, 0, -1, -1, 0, left) + "z";
+    }
+
     function newGame() {
       wrap.innerHTML = ""; st.textContent = "";
-      var order = shuffle([0,1,2,3,4,5,6,7,8]);
-      var grid = el("div", "apn-jig");
-      var btns = [], sel = -1, moves = 0;
+      var order = shuffle([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]);
+      if (order.every(function (v, i) { return v === i; })) order.reverse();
+      var sel = -1, moves = 0;
+      var uid = "jg" + Math.floor(Math.random() * 1e9);
+      var defs = "", groups = "";
+      for (var i = 0; i < N * N; i++) {
+        var r = Math.floor(i / N), c = i % N, d = piecePath(r, c);
+        defs += '<clipPath id="' + uid + "-" + i + '"><path d="' + d + '"/></clipPath>';
+        groups += '<g class="apn-piece" data-slot="' + i + '" style="cursor:pointer">' +
+          '<image href="' + IMGS[sceneNo] + '" width="' + S + '" height="' + S +
+          '" clip-path="url(#' + uid + "-" + i + ')"/>' +
+          '<path d="' + d + '" fill="none" stroke="rgba(46,42,38,.65)" stroke-width="1.6"/></g>';
+      }
+      wrap.innerHTML =
+        '<div style="text-align:center;margin-bottom:10px">' +
+        '<img src="' + IMGS[sceneNo] + '" alt="Finished picture preview" ' +
+        'style="width:84px;height:84px;object-fit:cover;border-radius:12px;border:2px solid #D9BE7A">' +
+        '<div style="font-size:.82rem;font-weight:700;color:#6B6252;margin-top:3px">Finished picture</div></div>' +
+        '<svg class="apn-art" viewBox="-4 -4 308 308" role="img" aria-label="Jigsaw puzzle" ' +
+        'style="background:#E7EFEA;border-radius:14px;box-shadow:0 8px 20px rgba(46,42,38,.22)">' +
+        "<defs>" + defs + "</defs>" + groups + "</svg>";
+      var pieces = Array.prototype.slice.call(wrap.querySelectorAll(".apn-piece"));
       function paint() {
-        order.forEach(function (tile, i) {
-          btns[i].style.backgroundImage = "url(\"" + (sceneNo === 2 ? scene2 : scene) + "\")";
-          btns[i].style.backgroundPosition =
-            (tile % 3) * 50 + "% " + Math.floor(tile / 3) * 50 + "%";
+        pieces.forEach(function (g, slot) {
+          var tile = order[slot];
+          var img = g.querySelector("image");
+          img.setAttribute("x", ((slot % N) - (tile % N)) * C);
+          img.setAttribute("y", (Math.floor(slot / N) - Math.floor(tile / N)) * C);
+          var outline = g.querySelector("path");
+          outline.setAttribute("stroke", slot === sel ? "#E8A33D" : "rgba(46,42,38,.65)");
+          outline.setAttribute("stroke-width", slot === sel ? "4" : "1.6");
         });
       }
-      order.forEach(function (_, i) {
-        var b = el("button"); b.type = "button";
-        b.setAttribute("aria-label", "Puzzle tile " + (i + 1));
-        b.addEventListener("click", function () {
-          if (sel < 0) { sel = i; b.classList.add("sel"); return; }
-          if (sel !== i) {
-            var t = order[sel]; order[sel] = order[i]; order[i] = t;
-            moves++; paint();
-            var done = order.every(function (v, j) { return v === j; });
-            st.textContent = done ? "Picture complete in " + moves + " swaps." + win("jigsaw")
-              : moves + " swaps";
-          }
-          btns[sel].classList.remove("sel"); sel = -1;
+      pieces.forEach(function (g, slot) {
+        g.addEventListener("click", function () {
+          if (sel < 0) { sel = slot; paint(); return; }
+          if (sel === slot) { sel = -1; paint(); return; }
+          var t = order[sel]; order[sel] = order[slot]; order[slot] = t;
+          moves++; sel = -1; paint();
+          var done = order.every(function (v, j) { return v === j; });
+          st.textContent = done ? "Picture complete in " + moves + " swaps. Lovely." + win("jigsaw")
+            : moves + " swaps";
         });
-        btns.push(b); grid.appendChild(b);
       });
-      wrap.appendChild(grid);
       paint();
     }
     newGame();
