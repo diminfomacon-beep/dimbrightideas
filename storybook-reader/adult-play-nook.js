@@ -515,7 +515,7 @@
     rewardsBody.appendChild(rewardRow("500 points — Coloring Pack 2",
       "A second design in Adult Coloring.", 500, null, 0));
     rewardsBody.appendChild(rewardRow("1,500 points — Jigsaw Pack 2 + Memory Set 2",
-      "A new jigsaw scene and a second set of Memory artwork.", 1500, null, 0));
+      "Five more rotating jigsaw pictures and a second set of Memory artwork.", 1500, null, 0));
     rewardsBody.appendChild(rewardRow("3,000 points — 10% off the gift shop",
       "Claim a one-time code for dimbrightideas.com. One code per order; " +
       "cannot be combined with other discounts.", 3000, "reward10", 10));
@@ -1386,22 +1386,46 @@
 
   /* ---------------- Jigsaw ---------------- */
   function buildJigsaw(p) {
-    how(p, "Real picture, real jigsaw pieces. Tap one piece, then another, to swap them until the picture is whole.");
+    how(p, "A new real picture every day — tap Shuffle again for another. Tap one piece, then another, to swap them until the picture is whole.");
     var wrap = el("div"); p.appendChild(wrap);
     var st = status(p);
-    var IMGS = { 1: "jigsaw/cottage.svg", 2: "jigsaw/lighthouse.svg" };
-    var sceneNo = 1;
+    /* Rotating picture pools: Pack 1 for everyone, Pack 2 unlocks at
+       1,500 points. The day picks the starting picture (same all day,
+       new tomorrow); Shuffle again moves to a different picture. */
+    var PACKS = {
+      1: [
+        { src: "jigsaw/cottage.svg", name: "Cottage Garden" },
+        { src: "jigsaw/autumn-bridge.svg", name: "Autumn Bridge" },
+        { src: "jigsaw/cozy-bookstore.svg", name: "Cozy Bookstore" },
+        { src: "jigsaw/tropical-beach.svg", name: "Tropical Beach" },
+        { src: "jigsaw/snowy-village.svg", name: "Snowy Village" }
+      ],
+      2: [
+        { src: "jigsaw/lighthouse.svg", name: "Sunset Lighthouse" },
+        { src: "jigsaw/flower-market.svg", name: "Flower Market" },
+        { src: "jigsaw/waterfall-rainbow.svg", name: "Waterfall Rainbow" },
+        { src: "jigsaw/balloon-vineyard.svg", name: "Balloon Vineyard" },
+        { src: "jigsaw/sunset-harbor.svg", name: "Sunset Harbor" }
+      ]
+    };
+    var packNo = 1;
+    function dayIndex() {
+      var d = new Date();
+      return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    }
+    var picIdx = dayIndex() % PACKS[1].length;
     var packRow = el("div", "apn-packrow");
     [1, 2].forEach(function (n) {
       var b = el("button", n === 1 ? "sel" : "",
-        n === 1 ? "Cottage Garden" : (unlocked(1500) ? "Sunset Lighthouse" : "Pack 2 · 1,500 pts"));
+        n === 1 ? "Pack 1 · 5 pictures" : (unlocked(1500) ? "Pack 2 · 5 pictures" : "Pack 2 · 1,500 pts"));
       b.type = "button";
       b.disabled = n === 2 && !unlocked(1500);
       b.addEventListener("click", function () {
-        sceneNo = n;
+        packNo = n;
+        picIdx = dayIndex() % PACKS[packNo].length;
         packRow.querySelectorAll("button").forEach(function (x) { x.classList.remove("sel"); });
         b.classList.add("sel");
-        newGame();
+        newGame(false);
       });
       packRow.appendChild(b);
     });
@@ -1436,7 +1460,12 @@
         edge(x, y + C, 0, -1, -1, 0, left) + "z";
     }
 
-    function newGame() {
+    function newGame(nextPic) {
+      if (nextPic) {
+        var pool = PACKS[packNo], step = 1 + Math.floor(Math.random() * (pool.length - 1));
+        picIdx = (picIdx + step) % pool.length;
+      }
+      var pic = PACKS[packNo][picIdx];
       wrap.innerHTML = ""; st.textContent = "";
       var order = shuffle([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]);
       if (order.every(function (v, i) { return v === i; })) order.reverse();
@@ -1447,15 +1476,15 @@
         var r = Math.floor(i / N), c = i % N, d = piecePath(r, c);
         defs += '<clipPath id="' + uid + "-" + i + '"><path d="' + d + '"/></clipPath>';
         groups += '<g class="apn-piece" data-slot="' + i + '" style="cursor:pointer">' +
-          '<image href="' + IMGS[sceneNo] + '" width="' + S + '" height="' + S +
+          '<image href="' + pic.src + '" width="' + S + '" height="' + S +
           '" clip-path="url(#' + uid + "-" + i + ')"/>' +
           '<path d="' + d + '" fill="none" stroke="rgba(46,42,38,.65)" stroke-width="1.6"/></g>';
       }
       wrap.innerHTML =
         '<div style="text-align:center;margin-bottom:10px">' +
-        '<img src="' + IMGS[sceneNo] + '" alt="Finished picture preview" ' +
+        '<img src="' + pic.src + '" alt="Finished picture preview" ' +
         'style="width:84px;height:84px;object-fit:cover;border-radius:12px;border:2px solid #D9BE7A">' +
-        '<div style="font-size:.82rem;font-weight:700;color:#6B6252;margin-top:3px">Finished picture</div></div>' +
+        '<div style="font-size:.82rem;font-weight:700;color:#6B6252;margin-top:3px">Finished picture \u00b7 ' + pic.name + '</div></div>' +
         '<svg class="apn-art" viewBox="-4 -4 308 308" role="img" aria-label="Jigsaw puzzle" ' +
         'style="background:#E7EFEA;border-radius:14px;box-shadow:0 8px 20px rgba(46,42,38,.22)">' +
         "<defs>" + defs + "</defs>" + groups + "</svg>";
@@ -1495,8 +1524,8 @@
       });
       paint();
     }
-    newGame();
-    againBtn(p, "Shuffle again", newGame);
+    newGame(false);
+    againBtn(p, "Shuffle again — new picture", function () { newGame(true); });
   }
 
   var BUILDERS = {
