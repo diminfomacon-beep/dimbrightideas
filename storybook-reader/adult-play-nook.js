@@ -972,7 +972,7 @@
      from dimbrightideas.com so the reader file stays small. */
   function memIcon(name, label) {
     return [label, '<img src="https://dimbrightideas.com/storybook-reader/memory-icons/' +
-      name + '.webp" alt="' + label + '" loading="lazy" decoding="async" />'];
+      name + '.svg" alt="' + label + '" loading="lazy" decoding="async" />'];
   }
   var ART = ["moon","teapot","key","lighthouse","leaf","violin","compass","butterfly"]
     .map(function (n) { return memIcon(n, n.charAt(0).toUpperCase() + n.slice(1)); });
