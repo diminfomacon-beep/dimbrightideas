@@ -9940,7 +9940,7 @@
         var reward = recordActivityCompletion(playCtx);
         var cov = $("playDoneCover"), bd = $("playDoneBadge");
         if (playCtx && playCtx.llt) {
-          cov.src = PICS["llt_cover_" + playCtx.lb.n];
+          cov.src = "covers/little-learning-tools-book-" + playCtx.lb.n + ".svg?v=dec25";
           cov.hidden = false;
         } else { cov.hidden = true; }
         if (reward && reward.prog) {
@@ -11018,7 +11018,7 @@
       /* The one toddler engine, driven by the LLT_ACT data. */
       function playLLT(body, d){
         if (d.kind === "q") {
-          body.appendChild(lltImg(PICS["llt_cover_" + playCtx.lb.n], "play-pic"));
+          body.appendChild(lltImg("covers/little-learning-tools-book-" + playCtx.lb.n + ".svg?v=dec25", "play-pic"));
           playQuestion(body, d.q);
           var actions = playEl("div", "play-actions");
           var talked = playEl("button", "btn btn-primary", "We talked about it!");
@@ -11298,7 +11298,7 @@
           if (appMode === "kids" && !shownToKids("littlelearningtools-" + lb.n)) return;
           var b = playEl("button", "llt-book");
           b.type = "button";
-          b.appendChild(lltImg(PICS["llt_cover_" + lb.n]));
+          var covImg = lltImg("covers/little-learning-tools-book-" + lb.n + ".svg?v=dec25"); covImg.loading = "lazy"; b.appendChild(covImg);
           var num = playEl("span", "spine-num", String(lb.n));
           num.setAttribute("aria-hidden", "true");
           b.appendChild(num);
