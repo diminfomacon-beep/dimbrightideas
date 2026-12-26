@@ -1293,8 +1293,8 @@
     var COLORS = ["#B5503C","#E8734A","#E8A33D","#F3D98B","#A8C256","#7FB069","#2F6F6A","#4E9BB5",
       "#31556E","#5B5EA6","#7A5C8E","#C46A8E","#E8A0B4","#8A5A3B","#FAF5EA","#2E2A26"];
     var DESIGNS = {
-      1: { name: "Cozy Bookshelf", src: "coloring/cozy-bookshelf.svg" },
-      2: { name: "Fairy Garden", src: "coloring/fairy-garden.svg" }
+      1: { name: "Cozy Bookshelf", src: "coloring/cozy-bookshelf.svg?v=2" },
+      2: { name: "Fairy Garden", src: "coloring/fairy-garden.svg?v=2" }
     };
     var current = COLORS[6];
     var designNo = 1;
@@ -1373,7 +1373,7 @@
     function savePage() {
       if (!pageReady) return;
       try {
-        localStorage.setItem("apnColoringPage" + designNo,
+        localStorage.setItem("apnColoringPageV2" + designNo,
           canvas.toDataURL("image/jpeg", 0.88));
         localStorage.setItem("apnColoringCounts", JSON.stringify(fillCounts));
       } catch (e) { /* storage full/private: page still works this visit */ }
@@ -1383,15 +1383,20 @@
       st.textContent = "Loading your page…";
       var img = new Image();
       img.onload = function () {
-        canvas.width = img.naturalWidth || 864;
-        canvas.height = img.naturalHeight || 1080;
+        /* force full page resolution: SVG wrappers without intrinsic
+           size can report a tiny natural size on phones, which made
+           the line art render as speckled noise */
+        canvas.width = 864;
+        canvas.height = 1080;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         pageReady = true;
         /* restore saved coloring for this design, if any */
         var saved = null;
-        try { saved = localStorage.getItem("apnColoringPage" + designNo); } catch (e) {}
+        try { saved = localStorage.getItem("apnColoringPageV2" + designNo); } catch (e) {}
         if (saved) {
           var simg = new Image();
           simg.onload = function () {
@@ -1614,7 +1619,7 @@
     loadDesign();
     againBtn(p, "Start fresh", function () {
       fillCounts[designNo] = 0;
-      try { localStorage.removeItem("apnColoringPage" + designNo); } catch (e) {}
+      try { localStorage.removeItem("apnColoringPageV2" + designNo); } catch (e) {}
       loadDesign();
     });
   }
