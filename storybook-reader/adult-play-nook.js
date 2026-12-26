@@ -1434,7 +1434,7 @@
       wrap.innerHTML = ""; st.textContent = "";
       var order = shuffle([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]);
       if (order.every(function (v, i) { return v === i; })) order.reverse();
-      var sel = -1, moves = 0;
+      var sel = -1, moves = 0, finished = false;
       var uid = "jg" + Math.floor(Math.random() * 1e9);
       var defs = "", groups = "";
       for (var i = 0; i < N * N; i++) {
@@ -1467,11 +1467,22 @@
       }
       pieces.forEach(function (g, slot) {
         g.addEventListener("click", function () {
+          if (finished) return;
           if (sel < 0) { sel = slot; paint(); return; }
           if (sel === slot) { sel = -1; paint(); return; }
           var t = order[sel]; order[sel] = order[slot]; order[slot] = t;
           moves++; sel = -1; paint();
           var done = order.every(function (v, j) { return v === j; });
+          if (done) {
+            finished = true;
+            /* piece lines fade away so the finished picture is whole */
+            pieces.forEach(function (pg) {
+              pg.style.cursor = "default";
+              var o = pg.querySelector("path");
+              o.style.transition = "stroke .7s ease";
+              o.setAttribute("stroke", "rgba(46,42,38,0)");
+            });
+          }
           st.textContent = done ? "Picture complete in " + moves + " swaps. Lovely." + win("jigsaw")
             : moves + " swaps";
         });
