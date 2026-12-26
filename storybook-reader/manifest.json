@@ -1,23 +1,29 @@
 {
- "background_color": "#0A4D3A",
+ "background_color": "#064834",
  "description": "DimmiVU Story Nook \u2014 read storybooks like a real book, with read-aloud narration and games.",
  "display": "standalone",
  "icons": [
   {
    "sizes": "192x192",
-   "src": "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/story-nook/icon-192.png",
+   "src": "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/story-nook/icon-192-v2.png",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "sizes": "384x384",
+   "src": "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/story-nook/icon-384-v2.png",
    "type": "image/png",
    "purpose": "any"
   },
   {
    "sizes": "512x512",
-   "src": "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/story-nook/icon-512.png",
+   "src": "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/story-nook/icon-512-v2.png",
    "type": "image/png",
    "purpose": "any"
   },
   {
    "sizes": "512x512",
-   "src": "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/story-nook/icon-maskable-512.png",
+   "src": "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/story-nook/icon-maskable-512-v2.png",
    "type": "image/png",
    "purpose": "maskable"
   },
@@ -32,5 +38,5 @@
  "short_name": "Story Nook",
  "start_url": ".",
  "scope": ".",
- "theme_color": "#0A4D3A"
+ "theme_color": "#064834"
 }
