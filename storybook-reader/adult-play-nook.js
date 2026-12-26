@@ -68,11 +68,12 @@
     ".apn-opt.sel{background:#F6E7BC;border-color:var(--gold)}",
     ".apn-big{text-align:center;font-family:Georgia,serif;font-size:1.5rem;margin:6px 0 16px;line-height:1.4}",
     ".apn-clues{max-width:480px;margin:0 auto 14px;padding-left:22px;font-weight:650;line-height:1.65}",
-    ".apn-mem{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:480px;margin:0 auto}",
-    ".apn-mem button{aspect-ratio:1;border-radius:15px;border:2px solid var(--gold2);background:linear-gradient(145deg,#2F6F6A,#234F4B);cursor:pointer;padding:7px;color:#F3E3B3;font-family:Georgia,serif;font-size:1.3rem}",
+    ".apn-mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:min(100%,440px);margin:0 auto;position:static;clear:both}",
+    ".apn-mem button{min-width:0;width:100%;aspect-ratio:1;border-radius:15px;border:2px solid var(--gold2);background:linear-gradient(145deg,#2F6F6A,#234F4B);cursor:pointer;padding:5px;color:#F3E3B3;font-family:Georgia,serif;font-size:1.3rem;overflow:hidden}",
     ".apn-mem button.up{background:#fffdf7}",
     ".apn-mem button.done{background:#F6E7BC;border-color:var(--gold)}",
-    ".apn-mem svg{width:100%;height:100%;display:block}",
+    ".apn-mem svg,.apn-mem img{width:100%;height:100%;display:block;object-fit:cover;border-radius:10px}",
+    "@media(max-width:480px){.apn-mem{gap:6px}.apn-mem button{padding:3px;border-radius:12px}.apn-how{margin-bottom:10px}}",
     ".apn-slide{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:400px;margin:0 auto}",
     ".apn-slide button{aspect-ratio:1;border-radius:13px;border:2px solid var(--gold2);font-family:Georgia,serif;font-weight:800;font-size:1.35rem;color:#fff;cursor:pointer}",
     ".apn-slide button.blank{background:transparent;border-style:dashed;box-shadow:none}",
@@ -863,28 +864,16 @@
   }
 
   /* ---------------- Memory Match (unique artwork) ---------------- */
-  var ART = [
-    ["Moon", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#23304D"/><path d="M68 18a34 34 0 1 0 14 52A40 40 0 0 1 68 18z" fill="#F3D98B"/><circle cx="28" cy="26" r="3" fill="#fff"/><circle cx="82" cy="24" r="2.4" fill="#fff"/><circle cx="76" cy="82" r="2.6" fill="#fff"/></svg>'],
-    ["Teapot", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#EFE3CC"/><ellipse cx="50" cy="60" rx="27" ry="21" fill="#2F6F6A"/><path d="M24 55 8 44l4 16z" fill="#2F6F6A"/><path d="M76 50q16 4 8 18" fill="none" stroke="#2F6F6A" stroke-width="7"/><rect x="43" y="34" width="14" height="8" rx="3" fill="#B08D3E"/><path d="M40 28q4-7 0-13M56 28q4-7 0-13" stroke="#B08D3E" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>'],
-    ["Key", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#3A2E28"/><circle cx="36" cy="36" r="17" fill="none" stroke="#D9BE7A" stroke-width="8"/><path d="M48 48 82 82M68 68l10-4M77 77l10-4" stroke="#D9BE7A" stroke-width="8" stroke-linecap="round"/></svg>'],
-    ["Lighthouse", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#BFD9D4"/><path d="M42 92 47 34h10l5 58z" fill="#FAF5EA"/><path d="M45 58h14l1.5 13h-17zM46.5 38h11l1 10h-13z" fill="#B5503C"/><rect x="45" y="24" width="14" height="10" fill="#2E2A26"/><path d="M59 29 92 18v18zM45 29 12 18v18z" fill="#F3D98B" opacity=".85"/><path d="M0 92q16-8 32 0t34 0 34 0v8H0z" fill="#2F6F6A"/></svg>'],
-    ["Leaf", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#E7EFEA"/><path d="M78 16C40 20 20 42 22 80c38-2 58-24 56-64z" fill="#4E7D4A"/><path d="M28 74C44 52 58 36 74 24" stroke="#DCE8CF" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M22 80q-4 6-8 8" stroke="#4E7D4A" stroke-width="5" fill="none" stroke-linecap="round"/></svg>'],
-    ["Violin", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#EFE3CC"/><path d="M38 78a17 15 0 1 1 12-24 13 12 0 1 1 14 8 15 14 0 1 1-26 16z" fill="#9A5A2E"/><path d="M58 46 84 14" stroke="#5C3A1E" stroke-width="6" stroke-linecap="round"/><circle cx="86" cy="12" r="6" fill="#5C3A1E"/><path d="M44 66q-4 8 3 12M60 58q6 6 2 12" stroke="#3A2412" stroke-width="3" fill="none"/></svg>'],
-    ["Compass", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#E8DFC8"/><circle cx="50" cy="50" r="36" fill="#FAF5EA" stroke="#B08D3E" stroke-width="6"/><path d="M50 20 58 50 50 80 42 50z" fill="#B5503C"/><path d="M20 50h60" stroke="#2F6F6A" stroke-width="4"/><circle cx="50" cy="50" r="6" fill="#2E2A26"/></svg>'],
-    ["Butterfly", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#EFE7F2"/><ellipse cx="32" cy="36" rx="20" ry="15" fill="#7A5C8E" transform="rotate(-24 32 36)"/><ellipse cx="68" cy="36" rx="20" ry="15" fill="#7A5C8E" transform="rotate(24 68 36)"/><ellipse cx="34" cy="66" rx="16" ry="13" fill="#B08D3E" transform="rotate(20 34 66)"/><ellipse cx="66" cy="66" rx="16" ry="13" fill="#B08D3E" transform="rotate(-20 66 66)"/><rect x="46" y="28" width="8" height="46" rx="4" fill="#2E2A26"/><path d="M48 28q-10-14-18-14M52 28q10-14 18-14" stroke="#2E2A26" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>'],
-    ["Candle", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#2E2A26"/><path d="M50 12q12 16 0 28-12-12 0-28z" fill="#F3B84B"/><path d="M50 24q6 8 0 15-6-7 0-15z" fill="#FAF5EA"/><rect x="38" y="44" width="24" height="42" rx="4" fill="#FAF5EA"/><path d="M38 52q6 8 12 0t12 0v-8H38z" fill="#E8DFC8"/><ellipse cx="50" cy="90" rx="24" ry="5" fill="#B08D3E"/></svg>'],
-    ["Owl", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#DCE8CF"/><ellipse cx="50" cy="56" rx="28" ry="34" fill="#7A5A3A"/><circle cx="39" cy="46" r="11" fill="#FAF5EA"/><circle cx="61" cy="46" r="11" fill="#FAF5EA"/><circle cx="39" cy="46" r="5" fill="#2E2A26"/><circle cx="61" cy="46" r="5" fill="#2E2A26"/><path d="M46 58h8l-4 7z" fill="#E8A33D"/><path d="M30 30l-6-12 14 6M70 30l6-12-14 6" fill="#7A5A3A"/><ellipse cx="50" cy="74" rx="15" ry="13" fill="#EFE3CC"/></svg>']
-  ];
-  var ART2 = [
-    ["Book", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#31556E"/><path d="M50 28c-8-7-20-8-30-4v52c10-4 22-3 30 4 8-7 20-8 30-4V24c-10-4-22-3-30 4z" fill="#FAF5EA"/><path d="M50 28v52" stroke="#B08D3E" stroke-width="4"/></svg>'],
-    ["Flower", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#F6E7BC"/><g fill="#C46A8E"><circle cx="50" cy="28" r="14"/><circle cx="72" cy="44" r="14"/><circle cx="64" cy="68" r="14"/><circle cx="36" cy="68" r="14"/><circle cx="28" cy="44" r="14"/></g><circle cx="50" cy="48" r="13" fill="#E8A33D"/></svg>'],
-    ["House", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#BFD9D4"/><path d="M18 52 50 22l32 30z" fill="#B5503C"/><rect x="28" y="50" width="44" height="36" fill="#FAF5EA"/><rect x="44" y="64" width="13" height="22" fill="#6E4A2F"/><rect x="32" y="58" width="10" height="10" fill="#F3D98B"/><rect x="60" y="58" width="10" height="10" fill="#F3D98B"/></svg>'],
-    ["Star", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#23304D"/><path d="M50 14l10 24 26 3-19 17 6 26-23-14-23 14 6-26-19-17 26-3z" fill="#F3D98B"/></svg>'],
-    ["Umbrella", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#E7EFEA"/><path d="M14 52a36 36 0 0 1 72 0q-9-8-18 0t-18 0-18 0-18 0z" fill="#B5503C"/><path d="M50 16v58a10 10 0 0 0 20 0" fill="none" stroke="#2E2A26" stroke-width="6" stroke-linecap="round"/></svg>'],
-    ["Clock", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#EFE3CC"/><circle cx="50" cy="50" r="36" fill="#FAF5EA" stroke="#B08D3E" stroke-width="6"/><path d="M50 50V30M50 50l16 10" stroke="#2E2A26" stroke-width="6" stroke-linecap="round"/></svg>'],
-    ["Tree", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#DCE8CF"/><circle cx="50" cy="38" r="27" fill="#357A4A"/><circle cx="32" cy="52" r="18" fill="#4E7D4A"/><circle cx="68" cy="52" r="18" fill="#4E7D4A"/><rect x="45" y="62" width="10" height="26" fill="#6E4A2F"/></svg>'],
-    ["Gift", '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#5C3A4A"/><rect x="24" y="42" width="52" height="44" fill="#2F6F6A"/><rect x="20" y="32" width="60" height="14" fill="#357A72"/><rect x="45" y="32" width="10" height="54" fill="#F3D98B"/><path d="M50 32c-16 2-20-18-8-18 8 0 8 12 8 18zm0 0c16 2 20-18 8-18-8 0-8 12-8 18z" fill="none" stroke="#F3D98B" stroke-width="5"/></svg>']
-  ];
+  /* Cute glossy 3D icons (dashboard style), cropped tiles served
+     from dimbrightideas.com so the reader file stays small. */
+  function memIcon(name, label) {
+    return [label, '<img src="https://dimbrightideas.com/storybook-reader/memory-icons/' +
+      name + '.webp" alt="' + label + '" loading="lazy" decoding="async" />'];
+  }
+  var ART = ["moon","teapot","key","lighthouse","leaf","violin","compass","butterfly"]
+    .map(function (n) { return memIcon(n, n.charAt(0).toUpperCase() + n.slice(1)); });
+  var ART2 = ["candle","owl","book","flower","house","star","umbrella","gift"]
+    .map(function (n) { return memIcon(n, n.charAt(0).toUpperCase() + n.slice(1)); });
   function buildMemory(p) {
     how(p, "Eight pairs of artwork, sixteen cards. Flip two at a time and remember where each picture lives.");
     var wrap = el("div"); p.appendChild(wrap);
