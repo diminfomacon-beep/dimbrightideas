@@ -1767,6 +1767,8 @@
       .preorder-sent { background: var(--bg); border: 2px dashed var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
       .preorder-sent p { margin: 0 0 8px; }
       .preorder-sent p:last-child { margin-bottom: 0; }
+      #preorderForm.preorder-submitted > *:not(.preorder-sent) { display: none; }
+      #preorderForm.preorder-submitted .preorder-sent { margin-top: 0; }
 
       /* ---------- Buy page ---------- */
       .buy-top { display: flex; align-items: center; gap: 10px; }
@@ -2914,7 +2916,7 @@
           <button class="btn btn-ghost" id="preorderCancel" type="button">Cancel</button>
         </div>
         <div class="preorder-sent" id="preorderSent" hidden>
-          <p><strong>Almost done!</strong> Your email app should have opened with your pre-order ready to send to us. If it didn&rsquo;t open, use the link below &mdash; or copy your order details and email them to us yourself.</p>
+          <p><strong>Thank you! Almost done.</strong> Your email app should have opened with your pre-order ready to send to us. Tap Send in your email app and we will email your final invoice. If it didn&rsquo;t open, use the link below &mdash; or copy your order details and email them to us yourself.</p>
           <p><a id="preorderMailLink" href="#">Open my pre-order email again</a></p>
           <div class="dialog-actions">
             <button class="btn btn-ghost btn-small" id="preorderCopy" type="button">Copy order details</button>
@@ -5440,6 +5442,7 @@
         setPreorderMsg("");
         $("preorderCopyMsg").textContent = "";
         $("preorderSent").hidden = true;
+        $("preorderForm").classList.remove("preorder-submitted");
         preorderOrderText = "";
         preorderMailUrl = "";
         $("preorderOverlay").hidden = false;
@@ -5560,11 +5563,14 @@
           + "&body=" + encodeURIComponent(preorderOrderText);
         $("preorderMailLink").href = preorderMailUrl;
         $("preorderSent").hidden = false;
+        $("preorderForm").classList.add("preorder-submitted");
+        $("preorderOverlay").scrollTop = 0;
         var mailAnchor = document.createElement("a");
         mailAnchor.href = preorderMailUrl;
         document.body.appendChild(mailAnchor);
         mailAnchor.click();
         mailAnchor.remove();
+        setTimeout(function () { $("preorderDone").focus(); }, 50);
       });
       
       document.querySelectorAll(".buy-btn").forEach(function (btn) {
