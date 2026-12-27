@@ -1056,7 +1056,7 @@
       .nook-sub { font-family:"Baloo 2",sans-serif; font-size:1.15rem; margin:14px 0 10px; }
       .corner-tab { min-height:96px; padding:12px; border-radius:18px; border:3px solid rgba(255,255,255,.7); color:#fff; font-weight:800; font-size:1rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; box-shadow:0 6px 14px rgba(0,0,0,.18); overflow:hidden; }
       #tabMemory{background:linear-gradient(135deg,#7c3aed,#ec4899)} #tabSearch{background:linear-gradient(135deg,#0ea5e9,#22c55e)} #tabScramble{background:linear-gradient(135deg,#f97316,#eab308)} #tabRiddles{background:linear-gradient(135deg,#14b8a6,#6366f1)}
-      #tabActivities,#tabLLT{padding:0;justify-content:flex-end;background:#14532d} #tabLLT{background:#7c2d12}
+      #tabActivities,#tabLLT,.act-series-tab{padding:0;justify-content:flex-end;background:#14532d} #tabLLT{background:#7c2d12} .act-series-tab{background:#5b21b6}
       .corner-tab img{width:100%;height:72px;object-fit:cover;display:block} .corner-tab span{padding:8px}
       .corner-tab svg { width:34px; height:34px; }
       .corner-tab[aria-selected="true"] {
@@ -2461,6 +2461,24 @@
             <button id="tabLLT" class="corner-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="lltPanel">
 <img src="series-characters/little-learning-tools-scene.svg" alt=""><span>Little Learning Tools activities</span>
             </button>
+            <button id="tabAct-little-hearts" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel">
+<img src="series-characters/little-hearts-scene.svg" alt=""><span>Little Hearts activities</span>
+            </button>
+            <button id="tabAct-little-steps" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel">
+<img src="series-characters/little-steps-scene.svg" alt=""><span>Little Steps activities</span>
+            </button>
+            <button id="tabAct-curious" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel">
+<img src="series-characters/curious-scene.svg" alt=""><span>Curious Little Minds activities</span>
+            </button>
+            <button id="tabAct-my-voice" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel">
+<img src="series-characters/my-voice-my-world-scene.svg" alt=""><span>My Voice, My World activities</span>
+            </button>
+            <button id="tabAct-little-discoverers" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel">
+<img src="series-characters/little-discoverers-scene.svg" alt=""><span>Little Discoverers activities</span>
+            </button>
+            <button id="tabAct-little-hands" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel">
+<img src="series-characters/little-hands-scene.svg" alt=""><span>Little Hands, Big Ideas activities</span>
+            </button>
           </div>
           <div id="memoryPanel" role="tabpanel" aria-labelledby="tabMemory" hidden>
             <div class="memory-grid" id="memoryGrid"></div>
@@ -2541,6 +2559,7 @@
               <div id="lltActs" class="act-list"></div>
             </div>
           </div>
+          <div id="seriesActPanel" role="tabpanel" hidden></div>
           </div>
         </div>
 
@@ -11150,7 +11169,13 @@
         { id: "scramble", tab: "tabScramble", panel: "scramblePanel" },
         { id: "riddles", tab: "tabRiddles", panel: "riddlesPanel" },
         { id: "activities", tab: "tabActivities", panel: "activitiesPanel" },
-        { id: "llt", tab: "tabLLT", panel: "lltPanel" }
+        { id: "llt", tab: "tabLLT", panel: "lltPanel" },
+        { id: "act-little-hearts", tab: "tabAct-little-hearts", panel: "seriesActPanel" },
+        { id: "act-little-steps", tab: "tabAct-little-steps", panel: "seriesActPanel" },
+        { id: "act-curious", tab: "tabAct-curious", panel: "seriesActPanel" },
+        { id: "act-my-voice", tab: "tabAct-my-voice", panel: "seriesActPanel" },
+        { id: "act-little-discoverers", tab: "tabAct-little-discoverers", panel: "seriesActPanel" },
+        { id: "act-little-hands", tab: "tabAct-little-hands", panel: "seriesActPanel" }
       ];
       var cornerOpen = null;
       function showCornerTab(which){
@@ -11167,7 +11192,15 @@
           /* Play Nook cards collapse: tap again and the panel
              closes, back to just the cards. */
           if (cornerOpen === t.id) showCornerTab(null);
-          else showCornerTab(t.id);
+          else { showCornerTab(t.id);
+            if (t.id.indexOf("act-") === 0) {
+              var sid = t.id.slice(4);
+              var unlocks = {"little-hearts":isUnlockedLH,"little-steps":isUnlockedLS,"curious":isUnlockedCLM,"my-voice":isUnlockedMV,"little-discoverers":isUnlockedLD,"little-hands":isUnlockedHB};
+              var render = function(){ if (window.renderActivitySeries) window.renderActivitySeries(sid, unlocks[sid]); };
+              if (window.renderActivitySeries) render();
+              else { var sc=document.createElement("script"); sc.src="activity-pages.js?v=1"; sc.onload=render; document.body.appendChild(sc); }
+            }
+          }
         });
       });
 
