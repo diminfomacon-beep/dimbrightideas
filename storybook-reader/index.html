@@ -1754,6 +1754,16 @@
         background: var(--bg); padding: 10px 12px; font-weight: 600; color: var(--ink);
       }
       .form-field textarea { min-height: 96px; resize: vertical; line-height: 1.45; }
+      .preorder-lines { display:flex; flex-direction:column; gap:10px; margin:12px 0; }
+      .preorder-line { display:grid; grid-template-columns:1fr 76px auto; gap:8px; align-items:end; }
+      .preorder-line label { font-weight:700; font-size:.9rem; display:block; margin-bottom:4px; }
+      .preorder-line select, .preorder-line input { width:100%; min-height:48px; font:inherit; padding:8px; border-radius:10px; border:2px solid var(--line); background:var(--panel); color:var(--ink); box-sizing:border-box; }
+      .preorder-remove { min-height:48px; }
+      .preorder-totals { background:var(--bg); border:2px dashed var(--line); border-radius:12px; padding:12px 14px; margin:12px 0; font-weight:700; }
+      .preorder-totals div { display:flex; justify-content:space-between; gap:12px; padding:3px 0; }
+      .preorder-totals .preorder-grand { font-size:1.15rem; border-top:2px solid var(--line); margin-top:6px; padding-top:8px; }
+      .print-preorder-bar { margin:16px 0 4px; text-align:center; }
+      .print-preorder-bar .btn { width:100%; min-height:56px; font-size:1.1rem; }
       .preorder-sent { background: var(--bg); border: 2px dashed var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
       .preorder-sent p { margin: 0 0 8px; }
       .preorder-sent p:last-child { margin-bottom: 0; }
@@ -2037,7 +2047,6 @@
           </div>
           <button id="signOutBtn" class="btn btn-ghost btn-small" type="button" hidden>Sign out</button>
           <button id="subscribeBtn" class="btn btn-primary btn-small" type="button" hidden>Subscribe</button>
-          <button id="printOrderBtn" class="btn btn-ghost btn-small" type="button">Order a printed book</button>
         </div>
         <p id="accountMsg" class="account-msg" role="status"></p>
           <button id="kidsModeBtn" class="btn btn-ghost btn-small" type="button" hidden>Switch to Kids mode</button>
@@ -2069,6 +2078,9 @@
           </span>
           <span class="sample-teaser-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span>
         </button>
+        <div class="print-preorder-bar" id="printPreorderBar" hidden>
+          <button id="printOrderBtn" class="btn btn-primary" type="button">Pre-order printed copy</button>
+        </div>
         <div class="profile-switcher" id="profileSwitcher" hidden>
           <h2 id="profileSwitcherTitle">Who is reading today?</h2>
           <p class="profile-now" id="profileNowLine" hidden></p>
@@ -2625,7 +2637,7 @@
             <span class="preorder-pill">Pre-order &middot; Printed book</span>
             <h3 id="preorderCardTitle">Want this story as a printed book?</h3>
             <p id="preorderCardText">Pre-order the printed book for <strong>$12.99 + shipping</strong>. This is a pre-order for a paper copy to hold and keep &mdash; it is separate from the digital book above.</p>
-            <button class="btn btn-primary" id="preorderBtnBuyPage" type="button">Pre-order the printed book</button>
+            <button class="btn btn-primary" id="preorderBtnBuyPage" type="button">Pre-order printed copy</button>
             <p class="preorder-fine">This is a pre-order, not an instant buy. No payment is taken today &mdash; we will email you to confirm your shipping total and payment before your copy is mailed.</p>
           </div>
           <p class="buy-note" id="buyNote" role="status"></p>
@@ -2766,7 +2778,7 @@
             <strong>Love this story? Get it in print.</strong>
             <span id="readerPreorderText">Pre-order the printed book for $12.99 + shipping. This is a pre-order &mdash; no payment is taken today.</span>
           </div>
-          <button id="readerPreorderBtn" class="btn btn-primary" type="button">Pre-order the printed book</button>
+          <button id="readerPreorderBtn" class="btn btn-primary" type="button">Pre-order printed copy</button>
         </div>
 
         <div id="wordsPanel" class="words-panel" hidden>
@@ -2855,7 +2867,7 @@
             <div class="popup-preorder" id="bookPopupPreorderWrap">
               <p>Prefer paper? Pre-order the printed book for <strong>$12.99 + shipping</strong>. This is a pre-order &mdash; no payment is taken today.</p>
               <div class="dialog-actions">
-                <button class="btn btn-ghost" id="bookPopupPreorder" type="button">Pre-order the printed book</button>
+                <button class="btn btn-ghost" id="bookPopupPreorder" type="button">Pre-order printed copy</button>
               </div>
             </div>
           </div>
@@ -2872,13 +2884,17 @@
     <!-- ============ Printed-book pre-order form ============ -->
     <div class="overlay" id="preorderOverlay" hidden>
       <form class="dialog preorder-dialog" id="preorderForm">
-        <h2>Pre-order the printed book</h2>
+        <h2>Pre-order printed copy</h2>
         <p class="preorder-book-line" id="preorderBookLine"></p>
-        <p>This is a <strong>pre-order</strong>, not an instant buy. The printed book is <strong>$12.99 + shipping</strong>. No payment is taken now &mdash; fill in this form and your email app will open with your order addressed to us. Tap Send in your email app to send it, and we will reply to confirm your shipping total and payment before we mail your copy.</p>
-        <div class="form-field">
-          <label for="preorderBookSelect">Which book?</label>
-          <select id="preorderBookSelect"></select>
+        <p>This is a <strong>pre-order</strong>, not an instant buy. Printed copies are <strong>$12.99 each</strong>. Add as many books and copies as you like. No payment is taken now &mdash; your email app will open with your order addressed to us. Tap Send in your email app, and we will email your final invoice to confirm payment before we mail your copies.</p>
+        <div class="preorder-lines" id="preorderLines"></div>
+        <button class="btn btn-ghost btn-small" id="preorderAddLine" type="button">+ Add another book</button>
+        <div class="preorder-totals" aria-live="polite">
+          <div><span>Books subtotal</span><span id="preorderSubtotal">$12.99</span></div>
+          <div><span>Estimated tax (8%)</span><span id="preorderTax">$1.04</span></div>
+          <div class="preorder-grand"><span>Total before shipping</span><span id="preorderTotal">$14.03</span></div>
         </div>
+        <p class="preorder-fine"><strong>Shipping is not included in this total.</strong> Shipping is based on your address and order quantity, and will be included on your final invoice, which will be emailed to you.</p>
         <div class="form-field">
           <label for="preorderName">Your name</label>
           <input id="preorderName" type="text" autocomplete="name" placeholder="Your full name" />
@@ -5304,18 +5320,14 @@
         });
         return out;
       }
-      function populatePreorderBooks() {
-        if (preorderBooksReady) return;
-        var sel = $("preorderBookSelect");
+      var PREORDER_PRICE = 12.99;
+      var PREORDER_TAX_RATE = 0.08;
+      function money(n) { return "$" + n.toFixed(2); }
+      function fillPreorderSelect(sel) {
         var groups = {};
         preorderCatalog().forEach(function (b) {
           var g = groups[b.seriesLabel];
-          if (!g) {
-            g = document.createElement("optgroup");
-            g.label = b.seriesLabel;
-            groups[b.seriesLabel] = g;
-            sel.appendChild(g);
-          }
+          if (!g) { g = document.createElement("optgroup"); g.label = b.seriesLabel; groups[b.seriesLabel] = g; sel.appendChild(g); }
           var opt = document.createElement("option");
           opt.value = b.key;
           opt.textContent = b.title + " (Book " + b.n + ")";
@@ -5323,19 +5335,61 @@
           opt.setAttribute("data-series-label", b.seriesLabel);
           g.appendChild(opt);
         });
-        preorderBooksReady = true;
       }
-      function preorderSelected() {
-        var sel = $("preorderBookSelect");
-        var opt = sel.options[sel.selectedIndex];
-        if (!opt) return null;
-        return { key: sel.value, title: opt.getAttribute("data-title") || opt.textContent, seriesLabel: opt.getAttribute("data-series-label") || "" };
+      function preorderLineEls() { return Array.prototype.slice.call(document.querySelectorAll(".preorder-line")); }
+      function updatePreorderTotals() {
+        var count = 0;
+        preorderLineEls().forEach(function (row) {
+          var q = parseInt(row.querySelector(".preorder-qty").value, 10);
+          if (!isNaN(q) && q > 0) count += Math.min(q, 99);
+        });
+        var sub = count * PREORDER_PRICE;
+        var tax = Math.round(sub * PREORDER_TAX_RATE * 100) / 100;
+        $("preorderSubtotal").textContent = money(sub);
+        $("preorderTax").textContent = money(tax);
+        $("preorderTotal").textContent = money(sub + tax);
+        $("preorderBookLine").textContent = count + (count === 1 ? " printed copy" : " printed copies") + " \u00B7 $12.99 each";
+        preorderLineEls().forEach(function (row) {
+          row.querySelector(".preorder-remove").hidden = preorderLineEls().length < 2;
+        });
+        return { count: count, subtotal: sub, tax: tax, total: sub + tax };
       }
-      function updatePreorderBookLine() {
-        var b = preorderSelected();
-        $("preorderBookLine").textContent = b
-          ? "\u201C" + b.title + "\u201D \u00B7 " + b.seriesLabel + " \u00B7 $12.99 + shipping"
-          : "";
+      function addPreorderLine(key) {
+        var row = document.createElement("div");
+        row.className = "preorder-line";
+        var bookWrap = document.createElement("div");
+        var bl = document.createElement("label"); bl.textContent = "Book";
+        var sel = document.createElement("select"); sel.className = "preorder-book-select";
+        fillPreorderSelect(sel);
+        if (key) sel.value = key;
+        bookWrap.appendChild(bl); bookWrap.appendChild(sel);
+        var qtyWrap = document.createElement("div");
+        var ql = document.createElement("label"); ql.textContent = "Quantity";
+        var qty = document.createElement("input");
+        qty.className = "preorder-qty"; qty.type = "number"; qty.min = "1"; qty.max = "99"; qty.step = "1"; qty.value = "1"; qty.inputMode = "numeric";
+        qtyWrap.appendChild(ql); qtyWrap.appendChild(qty);
+        var rm = document.createElement("button");
+        rm.type = "button"; rm.className = "btn btn-ghost btn-small preorder-remove"; rm.textContent = "Remove";
+        rm.addEventListener("click", function () { row.remove(); updatePreorderTotals(); });
+        sel.addEventListener("change", updatePreorderTotals);
+        qty.addEventListener("input", updatePreorderTotals);
+        qty.addEventListener("change", function () {
+          var q = parseInt(qty.value, 10);
+          qty.value = isNaN(q) || q < 1 ? 1 : Math.min(q, 99);
+          updatePreorderTotals();
+        });
+        row.appendChild(bookWrap); row.appendChild(qtyWrap); row.appendChild(rm);
+        $("preorderLines").appendChild(row);
+        updatePreorderTotals();
+        return row;
+      }
+      function preorderSelectedLines() {
+        return preorderLineEls().map(function (row) {
+          var sel = row.querySelector(".preorder-book-select");
+          var opt = sel.options[sel.selectedIndex];
+          var q = parseInt(row.querySelector(".preorder-qty").value, 10);
+          return { key: sel.value, title: opt ? (opt.getAttribute("data-title") || opt.textContent) : "", seriesLabel: opt ? (opt.getAttribute("data-series-label") || "") : "", qty: isNaN(q) || q < 1 ? 0 : Math.min(q, 99) };
+        }).filter(function (l) { return l.title && l.qty > 0; });
       }
       function setPreorderMsg(text, isError) {
         var m = $("preorderMsg");
@@ -5343,9 +5397,8 @@
         m.className = "dialog-msg" + (isError ? " error" : "");
       }
       function openPreorderForm(ref) {
-        populatePreorderBooks();
-        if (ref && ref.key) $("preorderBookSelect").value = ref.key;
-        updatePreorderBookLine();
+        $("preorderLines").innerHTML = "";
+        addPreorderLine(ref && ref.key ? ref.key : null);
         setPreorderMsg("");
         $("preorderCopyMsg").textContent = "";
         $("preorderSent").hidden = true;
@@ -5391,7 +5444,7 @@
           }
         }
       }
-      $("preorderBookSelect").addEventListener("change", updatePreorderBookLine);
+      $("preorderAddLine").addEventListener("click", function () { addPreorderLine(null); });
       $("printOrderBtn").addEventListener("click", function () { openPreorderForm(null); });
       $("preorderBtnBuyPage").addEventListener("click", function () {
         openPreorderForm(lockedBook ? preorderRefForLocked(lockedBook) : null);
@@ -5425,20 +5478,29 @@
       });
       $("preorderForm").addEventListener("submit", function (e) {
         e.preventDefault();
-        var book = preorderSelected();
+        var orderLines = preorderSelectedLines();
+        var totals = updatePreorderTotals();
         var name = $("preorderName").value.trim();
         var email = $("preorderEmail").value.trim();
         var address = $("preorderAddress").value.trim();
-        if (!book) { setPreorderMsg("Pick which book you\u2019d like to pre-order.", true); return; }
+        if (!orderLines.length) { setPreorderMsg("Pick at least one book and quantity to pre-order.", true); return; }
         if (!name) { setPreorderMsg("Please add your name so we know who the book is for.", true); $("preorderName").focus(); return; }
         if (!email || email.indexOf("@") === -1 || email.indexOf(".") === -1) { setPreorderMsg("Please add an email we can reply to \u2014 we\u2019ll confirm your shipping total there.", true); $("preorderEmail").focus(); return; }
         if (!address) { setPreorderMsg("Please add the shipping address for your printed book.", true); $("preorderAddress").focus(); return; }
         setPreorderMsg("");
         var lines = [
-          "Printed book PRE-ORDER",
+          "Printed copy PRE-ORDER",
+          ""
+        ];
+        orderLines.forEach(function (l) {
+          lines.push(l.qty + " x " + l.title + " (" + l.seriesLabel + ") @ $12.99 = " + money(l.qty * PREORDER_PRICE));
+        });
+        lines.push(
           "",
-          "Book: " + book.title + " (" + book.seriesLabel + ")",
-          "Price: $12.99 + shipping (pre-order \u2014 no payment taken yet; please confirm my shipping total and how to pay)",
+          "Books subtotal: " + money(totals.subtotal),
+          "Estimated tax (8%): " + money(totals.tax),
+          "Total before shipping: " + money(totals.total),
+          "Shipping is not included above. Shipping is based on my address and order quantity and will be included on my final invoice, emailed to me. Pre-order \u2014 no payment taken yet; please confirm my final invoice and how to pay.",
           "",
           "Name: " + name,
           "Email: " + email,
@@ -5448,7 +5510,7 @@
           "Sent from the DimmiVU Story Nook pre-order form."
         ];
         preorderOrderText = lines.join("\n");
-        var subject = "Printed book pre-order: " + book.title;
+        var subject = "Printed copy pre-order: " + totals.count + (totals.count === 1 ? " book" : " books");
         preorderMailUrl = "mailto:" + PREORDER_EMAIL
           + "?subject=" + encodeURIComponent(subject)
           + "&body=" + encodeURIComponent(preorderOrderText);
@@ -13774,6 +13836,7 @@
         $("dailyThoughtCard").hidden = !adult;
         
         $("adultSampleTeaser").hidden = !adult;
+        $("printPreorderBar").hidden = !adult;
         if (!adult) setLibMsg("");
         renderDailyThought();
         updateShelfToggles();
