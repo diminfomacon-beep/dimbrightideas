@@ -884,7 +884,9 @@
       /* "Read to me" pill below the book, above the page count,
          so it never covers story words. Its row keeps its height
          while narration plays, so nothing below jumps. */
-      .read-row { display: flex; justify-content: center; align-items: center; min-height: 60px; margin-top: 8px; }
+      .read-row { display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 60px; margin-top: 8px; }
+      .pause-overlay { animation: none; }
+      @media (orientation: landscape) and (max-height: 500px) { .read-row { min-height: 48px; margin-top: 4px; } .read-overlay { min-height: 44px; padding: 8px 20px; } }
       .read-overlay {
         white-space: nowrap;
         min-height: 52px; padding: 12px 26px; font-size: 1.05rem;
@@ -2035,6 +2037,7 @@
           </div>
           <button id="signOutBtn" class="btn btn-ghost btn-small" type="button" hidden>Sign out</button>
           <button id="subscribeBtn" class="btn btn-primary btn-small" type="button" hidden>Subscribe</button>
+          <button id="printOrderBtn" class="btn btn-ghost btn-small" type="button">Order a printed book</button>
         </div>
         <p id="accountMsg" class="account-msg" role="status"></p>
           <button id="kidsModeBtn" class="btn btn-ghost btn-small" type="button" hidden>Switch to Kids mode</button>
@@ -2686,6 +2689,10 @@
             <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
             <span id="readOverlayLabel">Read to me</span>
           </button>
+          <button class="btn btn-ghost read-overlay pause-overlay" id="pauseOverlayBtn" type="button" hidden>
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            Pause
+          </button>
         </div>
 
         <div class="page-row">
@@ -3106,26 +3113,26 @@
         "littlelearningtools-8": [14, 3, 15, 16, 17, 18, 19],
         "littlelearningtools-9": [15, 3, 16, 17, 18, 19, 20],
         "littlelearningtools-10": [15, 3, 16, 17, 18, 19, 20],
-        "littlediscoverers-1": [11, 2, 13, 14],
-        "littlediscoverers-2": [11, 2, 13, 14],
-        "littlediscoverers-3": [11, 2, 13, 14],
-        "littlediscoverers-4": [11, 2, 13, 14],
-        "littlediscoverers-5": [11, 2, 13, 14],
-        "littlediscoverers-6": [11, 2, 13, 14],
-        "littlediscoverers-7": [11, 2, 13, 14],
-        "littlediscoverers-8": [11, 2, 13, 14],
-        "littlediscoverers-9": [11, 2, 13, 14],
-        "littlediscoverers-10": [11, 2, 13, 14],
-        "littlehands-1": [11, 2, 13, 14],
-        "littlehands-2": [11, 2, 13, 14],
-        "littlehands-3": [11, 2, 13, 14],
-        "littlehands-4": [11, 2, 13, 14],
-        "littlehands-5": [11, 2, 13, 14],
-        "littlehands-6": [11, 2, 13, 14],
-        "littlehands-7": [11, 2, 13, 14],
-        "littlehands-8": [11, 2, 13, 14],
-        "littlehands-9": [11, 2, 13, 14],
-        "littlehands-10": [11, 2, 13, 14],
+        "littlediscoverers-1": [12, 2, 13, 14],
+        "littlediscoverers-2": [12, 2, 13, 14],
+        "littlediscoverers-3": [12, 2, 13, 14],
+        "littlediscoverers-4": [12, 2, 13, 14],
+        "littlediscoverers-5": [12, 2, 13, 14],
+        "littlediscoverers-6": [12, 2, 13, 14],
+        "littlediscoverers-7": [12, 2, 13, 14],
+        "littlediscoverers-8": [12, 2, 13, 14],
+        "littlediscoverers-9": [12, 2, 13, 14],
+        "littlediscoverers-10": [12, 2, 13, 14],
+        "littlehands-1": [12, 2, 13, 14],
+        "littlehands-2": [12, 2, 13, 14],
+        "littlehands-3": [12, 2, 13, 14],
+        "littlehands-4": [12, 2, 13, 14],
+        "littlehands-5": [12, 2, 13, 14],
+        "littlehands-6": [12, 2, 13, 14],
+        "littlehands-7": [12, 2, 13, 14],
+        "littlehands-8": [12, 2, 13, 14],
+        "littlehands-9": [12, 2, 13, 14],
+        "littlehands-10": [12, 2, 13, 14],
         "cathy-and-kerry": [17, 17],
         "gias-adventures": [15, 15],
         "sample-little-star": [9, 3, 10, 11, 12, 13, 14]
@@ -3416,29 +3423,29 @@
       ];
       
       var LITTLE_DISCOVERERS_BOOKS = [
-        { n: 1, series: "little-discoverers", builtinId: "littlediscoverers-1", title: "My Five Senses", character: "Amaya", badge: "Five Senses Explorer \u2014 I can see, hear, smell, taste, and touch!", pages: 11, free: true, color: "#E85D75" },
-        { n: 2, series: "little-discoverers", title: "Big and Little", character: "Amaya", badge: "Size Spotter \u2014 I can tell big from little!", summary: "Amaya, Jonah, and Rusty compare big and little teddies, balls, trees, and animals \u2014 and learn little foxes can have BIG adventures.", pages: 11, free: false, color: "#C46A2B" },
-        { n: 3, series: "little-discoverers", title: "Colors All Around", character: "Amaya", badge: "Color Hunter \u2014 I can find colors everywhere!", summary: "A color hunt through red apples, yellow sunshine, blue sky, green grass, orange carrots, and purple flowers, ending in a rainbow.", pages: 11, free: false, color: "#3F9E63" },
-        { n: 4, series: "little-discoverers", title: "Shapes Everywhere", character: "Amaya", badge: "Shape Finder \u2014 I can spot circles, squares, triangles, and rectangles!", summary: "Amaya, Jonah, and Rusty go on a shape hunt \u2014 circles, squares, triangles, and rectangles are hiding everywhere!", pages: 11, free: false, color: "#2E7D9B" },
-        { n: 5, series: "little-discoverers", title: "Animal Sounds", character: "Amaya", badge: "Sound Maker \u2014 I can moo, quack, and oink!", summary: "Amaya, Jonah, and Rusty visit the farm \u2014 moo, quack, baaa, oink, neigh, cluck, and woof! Can you make all the animal sounds?", pages: 11, free: false, color: "#8A5A3B" },
-        { n: 6, series: "little-discoverers", title: "Who Lives Here?", character: "Amaya", badge: "Home Finder \u2014 I know where animals live!", summary: "Amaya, Jonah, and Rusty discover where animals live \u2014 in nests, burrows, ponds, hives, and cozy dens. Everyone needs a home!", pages: 11, free: false, color: "#256F6C" },
-        { n: 7, series: "little-discoverers", title: "Up, Down, Near and Far", character: "Amaya", badge: "Direction Explorer \u2014 I know up, down, near, and far!", summary: "Amaya, Jonah, and Rusty explore up and down, near and far \u2014 and learn which way things go!", pages: 11, free: false, color: "#D96C57" },
-        { n: 8, series: "little-discoverers", title: "Weather Watchers", character: "Amaya", badge: "Weather Watcher \u2014 I can tell what the weather is!", summary: "Amaya, Jonah, Rusty, and Grandma Bea watch the weather \u2014 sunny, rainy, windy, and cloudy days are all different!", pages: 11, free: false, color: "#4A7FB5" },
-        { n: 9, series: "little-discoverers", title: "Day and Night", character: "Amaya", badge: "Day-and-Night Explorer \u2014 I know daytime and nighttime!", summary: "Amaya, Jonah, and Rusty discover what happens in the daytime and what happens at night.", pages: 11, free: false, color: "#3B3B6D" },
-        { n: 10, series: "little-discoverers", title: "Things That Go", character: "Amaya", badge: "Go Spotter \u2014 I know cars, buses, trains, planes, and boats!", summary: "Amaya, Jonah, and Rusty spot things that go \u2014 cars, buses, trains, planes, and boats!", pages: 11, free: false, color: "#B84A48" }
+        { n: 1, series: "little-discoverers", builtinId: "littlediscoverers-1", title: "My Five Senses", character: "Amaya", badge: "Five Senses Explorer \u2014 I can see, hear, smell, taste, and touch!", pages: 12, free: true, color: "#E85D75" },
+        { n: 2, series: "little-discoverers", title: "Big and Little", character: "Amaya", badge: "Size Spotter \u2014 I can tell big from little!", summary: "Amaya, Jonah, and Rusty compare big and little teddies, balls, trees, and animals \u2014 and learn little foxes can have BIG adventures.", pages: 12, free: false, color: "#C46A2B" },
+        { n: 3, series: "little-discoverers", title: "Colors All Around", character: "Amaya", badge: "Color Hunter \u2014 I can find colors everywhere!", summary: "A color hunt through red apples, yellow sunshine, blue sky, green grass, orange carrots, and purple flowers, ending in a rainbow.", pages: 12, free: false, color: "#3F9E63" },
+        { n: 4, series: "little-discoverers", title: "Shapes Everywhere", character: "Amaya", badge: "Shape Finder \u2014 I can spot circles, squares, triangles, and rectangles!", summary: "Amaya, Jonah, and Rusty go on a shape hunt \u2014 circles, squares, triangles, and rectangles are hiding everywhere!", pages: 12, free: false, color: "#2E7D9B" },
+        { n: 5, series: "little-discoverers", title: "Animal Sounds", character: "Amaya", badge: "Sound Maker \u2014 I can moo, quack, and oink!", summary: "Amaya, Jonah, and Rusty visit the farm \u2014 moo, quack, baaa, oink, neigh, cluck, and woof! Can you make all the animal sounds?", pages: 12, free: false, color: "#8A5A3B" },
+        { n: 6, series: "little-discoverers", title: "Who Lives Here?", character: "Amaya", badge: "Home Finder \u2014 I know where animals live!", summary: "Amaya, Jonah, and Rusty discover where animals live \u2014 in nests, burrows, ponds, hives, and cozy dens. Everyone needs a home!", pages: 12, free: false, color: "#256F6C" },
+        { n: 7, series: "little-discoverers", title: "Up, Down, Near and Far", character: "Amaya", badge: "Direction Explorer \u2014 I know up, down, near, and far!", summary: "Amaya, Jonah, and Rusty explore up and down, near and far \u2014 and learn which way things go!", pages: 12, free: false, color: "#D96C57" },
+        { n: 8, series: "little-discoverers", title: "Weather Watchers", character: "Amaya", badge: "Weather Watcher \u2014 I can tell what the weather is!", summary: "Amaya, Jonah, Rusty, and Grandma Bea watch the weather \u2014 sunny, rainy, windy, and cloudy days are all different!", pages: 12, free: false, color: "#4A7FB5" },
+        { n: 9, series: "little-discoverers", title: "Day and Night", character: "Amaya", badge: "Day-and-Night Explorer \u2014 I know daytime and nighttime!", summary: "Amaya, Jonah, and Rusty discover what happens in the daytime and what happens at night.", pages: 12, free: false, color: "#3B3B6D" },
+        { n: 10, series: "little-discoverers", title: "Things That Go", character: "Amaya", badge: "Go Spotter \u2014 I know cars, buses, trains, planes, and boats!", summary: "Amaya, Jonah, and Rusty spot things that go \u2014 cars, buses, trains, planes, and boats!", pages: 12, free: false, color: "#B84A48" }
       ];
       
       var LITTLE_HANDS_BOOKS = [
-        { n: 1, series: "little-hands", builtinId: "littlehands-1", title: "Let\u2019s Build Something!", character: "Niko", badge: "Builder Star \u2014 I can build something tall!", pages: 11, free: true, color: "#E85D75" },
-        { n: 2, series: "little-hands", title: "Where Does It Go?", character: "Niko", badge: "Tidy-Up Star \u2014 I know where things go!", summary: "Niko, Lulu, and Bop tidy the playroom \u2014 every block, book, and toy has a place where it belongs.", pages: 11, free: false, color: "#C46A2B" },
-        { n: 3, series: "little-hands", title: "Match It Up!", character: "Niko", badge: "Matching Star \u2014 I can match things that go together!", summary: "A matching game with cards, socks, and shoes \u2014 can you find the two that are the same?", pages: 11, free: false, color: "#3F9E63" },
-        { n: 4, series: "little-hands", title: "What Comes Next?", character: "Niko", badge: "Pattern Star \u2014 I can tell what comes next!", summary: "Red, blue, red, blue \u2026 Niko and Lulu spot patterns with blocks and snacks. What comes next?", pages: 11, free: false, color: "#2E7D9B" },
-        { n: 5, series: "little-hands", title: "Little Puzzlers", character: "Niko", badge: "Puzzle Star \u2014 every piece matters!", summary: "Mr. Ollie brings out a big puzzle. Every piece has a place \u2014 even the tricky ones.", pages: 11, free: false, color: "#8A5A3B" },
-        { n: 6, series: "little-hands", title: "Let\u2019s Sort It Out", character: "Niko", badge: "Sorting Star \u2014 I can sort things into groups!", summary: "A basket full of toys to sort by color, size, and kind \u2014 there is more than one way to sort!", pages: 11, free: false, color: "#256F6C" },
-        { n: 7, series: "little-hands", title: "Try Another Way", character: "Niko", badge: "Try-Again Star \u2014 I can try another way!", summary: "Niko\u2019s tower keeps falling. When one way doesn\u2019t work, a new idea can help.", pages: 11, free: false, color: "#D96C57" },
-        { n: 8, series: "little-hands", title: "My Busy Little Hands", character: "Niko", badge: "Busy Hands Star \u2014 look what my hands can do!", summary: "Stacking, holding, fastening, drawing \u2014 little hands can do so many things.", pages: 11, free: false, color: "#4A7FB5" },
-        { n: 9, series: "little-hands", title: "Make-Believe Makers", character: "Niko", badge: "Imagination Star \u2014 I can make-believe!", summary: "A big cardboard box can be a spaceship, a boat, or a castle. Imagination has no limits!", pages: 11, free: false, color: "#7B5EA7" },
-        { n: 10, series: "little-hands", title: "I Can Figure It Out!", character: "Niko", badge: "Figure-It-Out Star \u2014 I can figure things out!", summary: "A toy car that won\u2019t roll, a string to untangle \u2014 little thinkers look, think, try, and ask for help.", pages: 11, free: false, color: "#B84A48" }
+        { n: 1, series: "little-hands", builtinId: "littlehands-1", title: "Let\u2019s Build Something!", character: "Niko", badge: "Builder Star \u2014 I can build something tall!", pages: 12, free: true, color: "#E85D75" },
+        { n: 2, series: "little-hands", title: "Where Does It Go?", character: "Niko", badge: "Tidy-Up Star \u2014 I know where things go!", summary: "Niko, Lulu, and Bop tidy the playroom \u2014 every block, book, and toy has a place where it belongs.", pages: 12, free: false, color: "#C46A2B" },
+        { n: 3, series: "little-hands", title: "Match It Up!", character: "Niko", badge: "Matching Star \u2014 I can match things that go together!", summary: "A matching game with cards, socks, and shoes \u2014 can you find the two that are the same?", pages: 12, free: false, color: "#3F9E63" },
+        { n: 4, series: "little-hands", title: "What Comes Next?", character: "Niko", badge: "Pattern Star \u2014 I can tell what comes next!", summary: "Red, blue, red, blue \u2026 Niko and Lulu spot patterns with blocks and snacks. What comes next?", pages: 12, free: false, color: "#2E7D9B" },
+        { n: 5, series: "little-hands", title: "Little Puzzlers", character: "Niko", badge: "Puzzle Star \u2014 every piece matters!", summary: "Mr. Ollie brings out a big puzzle. Every piece has a place \u2014 even the tricky ones.", pages: 12, free: false, color: "#8A5A3B" },
+        { n: 6, series: "little-hands", title: "Let\u2019s Sort It Out", character: "Niko", badge: "Sorting Star \u2014 I can sort things into groups!", summary: "A basket full of toys to sort by color, size, and kind \u2014 there is more than one way to sort!", pages: 12, free: false, color: "#256F6C" },
+        { n: 7, series: "little-hands", title: "Try Another Way", character: "Niko", badge: "Try-Again Star \u2014 I can try another way!", summary: "Niko\u2019s tower keeps falling. When one way doesn\u2019t work, a new idea can help.", pages: 12, free: false, color: "#D96C57" },
+        { n: 8, series: "little-hands", title: "My Busy Little Hands", character: "Niko", badge: "Busy Hands Star \u2014 look what my hands can do!", summary: "Stacking, holding, fastening, drawing \u2014 little hands can do so many things.", pages: 12, free: false, color: "#4A7FB5" },
+        { n: 9, series: "little-hands", title: "Make-Believe Makers", character: "Niko", badge: "Imagination Star \u2014 I can make-believe!", summary: "A big cardboard box can be a spaceship, a boat, or a castle. Imagination has no limits!", pages: 12, free: false, color: "#7B5EA7" },
+        { n: 10, series: "little-hands", title: "I Can Figure It Out!", character: "Niko", badge: "Figure-It-Out Star \u2014 I can figure things out!", summary: "A toy car that won\u2019t roll, a string to untangle \u2014 little thinkers look, think, try, and ask for help.", pages: 12, free: false, color: "#B84A48" }
       ];
       
       var BOOK_ACTIVITIES = {
@@ -5385,6 +5392,7 @@
         }
       }
       $("preorderBookSelect").addEventListener("change", updatePreorderBookLine);
+      $("printOrderBtn").addEventListener("click", function () { openPreorderForm(null); });
       $("preorderBtnBuyPage").addEventListener("click", function () {
         openPreorderForm(lockedBook ? preorderRefForLocked(lockedBook) : null);
       });
@@ -7754,10 +7762,18 @@
           setLibMsg("That book could not be opened — the PDF may be damaged or locked.", true);
         });
       }
+      function endPageInfo(rec) {
+        var id = rec && rec.builtinId;
+        if (!id) return null;
+        if (id.indexOf("littlediscoverers-") === 0) return { series: "Little Discoverers", img: "series-characters/little-discoverers-scene.svg", cropBottom: 0 };
+        if (id.indexOf("littlehands-") === 0) return { series: "Little Hands, Big Ideas", img: "series-characters/little-hands-scene.svg", cropBottom: 0.18 };
+        return null;
+      }
       function startReading(rec, pdf) {
         stopNarration();
         preloadRecordedNarration(rec);
-        current = { record: rec, pdf: pdf, numPages: pdf.numPages, texts: null, start: 1 };
+        var endInfo = endPageInfo(rec);
+        current = { record: rec, pdf: pdf, pdfPages: pdf.numPages, endInfo: endInfo, numPages: pdf.numPages + (endInfo ? 1 : 0), texts: null, start: 1 };
         clearRenderCache();
         flipping = false;
         sheet.hidden = true;
@@ -7766,7 +7782,7 @@
         var startPage = (rec && rec.builtinId)
           ? (rec.lastPage || 1)
           : (profilePageFor(rec) || 1);
-        current.start = spreadStartFor(Math.max(1, Math.min(startPage, pdf.numPages)));
+        current.start = spreadStartFor(Math.max(1, Math.min(startPage, current.numPages)));
         libraryView.hidden = true;
         $("buyView").hidden = true;
         $("lockedPanel").hidden = true;
@@ -7934,7 +7950,8 @@
         book.texts = texts;
         book.textsComplete = false;
         var chain = Promise.resolve();
-        var n = book.numPages;
+        var n = book.pdfPages || book.numPages;
+        if (book.endInfo) texts[book.numPages] = "The End";
         var i;
         var queue = [];
         for (i = 1; i <= n; i++) queue.push(i);
@@ -7980,6 +7997,46 @@
         }
         if (renderPending.has(num)) return renderPending.get(num);
         var book = current, gen = renderGen;
+        if (book.endInfo && num > book.pdfPages) {
+          var endJob = new Promise(function (resolve) {
+            var w = Math.max(600, slotPixelWidth() * Math.min(window.devicePixelRatio || 1, 2));
+            var cv = document.createElement("canvas");
+            cv.className = "page-canvas"; cv.width = Math.round(w); cv.height = Math.round(w);
+            var ctx = cv.getContext("2d");
+            ctx.fillStyle = "#FFF8E6"; ctx.fillRect(0, 0, cv.width, cv.height);
+            ctx.strokeStyle = "#C9A227"; ctx.lineWidth = cv.width * 0.012;
+            ctx.strokeRect(cv.width * 0.03, cv.height * 0.03, cv.width * 0.94, cv.height * 0.94);
+            var done = function () {
+              ctx.fillStyle = "#1F4D3A"; ctx.textAlign = "center";
+              ctx.font = "800 " + Math.round(cv.width * 0.13) + "px 'Baloo 2', Georgia, serif";
+              ctx.fillText("The End", cv.width / 2, cv.height * 0.20);
+              ctx.fillStyle = "#6B5A2A";
+              ctx.font = "700 " + Math.round(cv.width * 0.045) + "px 'Baloo 2', Georgia, serif";
+              ctx.fillText(book.endInfo.series, cv.width / 2, cv.height * 0.90);
+              if (current === book && gen === renderGen) renderCache.set(num, cv);
+              resolve(cv);
+            };
+            var img = new Image();
+            img.onload = function () {
+              var sw = img.naturalWidth || 640, sh = (img.naturalHeight || 384) * (1 - book.endInfo.cropBottom);
+              var dw = cv.width * 0.84, dh = dw * sh / sw;
+              if (dh > cv.height * 0.52) { dh = cv.height * 0.52; dw = dh * sw / sh; }
+              ctx.save();
+              var x = (cv.width - dw) / 2, y = cv.height * 0.27, r = cv.width * 0.03;
+              ctx.beginPath();
+              ctx.moveTo(x + r, y); ctx.arcTo(x + dw, y, x + dw, y + dh, r); ctx.arcTo(x + dw, y + dh, x, y + dh, r);
+              ctx.arcTo(x, y + dh, x, y, r); ctx.arcTo(x, y, x + dw, y, r); ctx.closePath(); ctx.clip();
+              ctx.drawImage(img, 0, 0, sw, sh, x, y, dw, dh);
+              ctx.restore();
+              done();
+            };
+            img.onerror = done;
+            img.src = book.endInfo.img;
+          });
+          renderPending.set(num, endJob);
+          endJob.then(function () { if (renderPending.get(num) === endJob) renderPending.delete(num); });
+          return endJob;
+        }
         var job = book.pdf.getPage(num).then(function (page) {
           var vp = page.getViewport({ scale: 1 });
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -10512,6 +10569,8 @@
       var readOverlayIdleSince = 0;
       function syncReadOverlay() {
         var btn = $("readOverlayBtn");
+        var pbtn = $("pauseOverlayBtn");
+        if (pbtn) pbtn.hidden = !(current && !readerView.hidden && narrationActive && !narrationPaused);
         if (!current || readerView.hidden || !stageMsg.hidden || flipping ||
             (narrationActive && !narrationPaused)) {
           btn.hidden = true;
@@ -10529,6 +10588,8 @@
       }
       setInterval(syncReadOverlay, 250);
       $("readOverlayBtn").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+      $("pauseOverlayBtn").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+      $("pauseOverlayBtn").addEventListener("click", function () { $("pauseBtn").click(); syncReadOverlay(); });
       $("readOverlayBtn").addEventListener("click", function () {
         $("readOverlayBtn").hidden = true;
         readOverlayIdleSince = 0;
@@ -10660,6 +10721,15 @@
             if (thumbCache.has(p)) {
               holder.appendChild(copyCanvas(thumbCache.get(p)));
               return;
+            }
+            if (book.endInfo && p > book.pdfPages) {
+              return renderPage(p).then(function (big) {
+                var cv = document.createElement("canvas");
+                cv.width = 168; cv.height = 168;
+                cv.getContext("2d").drawImage(big, 0, 0, 168, 168);
+                thumbCache.set(p, cv);
+                if (token === overviewToken && current === book) holder.appendChild(copyCanvas(cv));
+              }).catch(function () {});
             }
             return book.pdf.getPage(p).then(function (page) {
               var vp = page.getViewport({ scale: 1 });
