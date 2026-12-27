@@ -2200,6 +2200,23 @@
               </div>
             </div>
           </div>
+          <div class="series-block">
+            <button class="series-banner" type="button" data-series="little-discoverers" aria-expanded="false" aria-controls="seriesPanel-little-discoverers" style="--series-color: #6A4C9C">
+              <span class="series-scene" aria-hidden="true"><span class="series-chars"><img data-pic="lumi" alt="" /><img data-pic="finn" alt="" /><img data-pic="mochi" alt="" /></span><img class="series-scene-img" data-scene-src="https://dimbrightideas.com/storybook-reader/series-characters/little-discoverers-scene.svg" alt="" decoding="async" /></span>
+              <span class="series-banner-text">
+                <span class="series-banner-name"><strong>Little Discoverers</strong><span class="stack-age">Ages 2&ndash;4</span></span>
+                <span class="series-banner-sub">Senses, sizes, colors, shapes, animal sounds, homes, directions, weather, day and night, and things that go &middot; 10 books</span>
+              </span>
+              <span class="series-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="series-panel" id="seriesPanel-little-discoverers" hidden>
+              <div class="shelf">
+                <div class="shelf-stacks shelf-stacks--series">
+                  <div class="shelf-stack"><div id="shelfBooksLD" class="shelf-books"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="series-block series-block--singles">
             <div class="singles-head">
               <span class="singles-star" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.5L12 17.4l-5.9 3.2 1.3-6.5L2.5 9.5l6.6-.8z"/></svg></span>
@@ -3046,6 +3063,16 @@
         "littlelearningtools-8": [14, 3, 15, 16, 17, 18, 19],
         "littlelearningtools-9": [15, 3, 16, 17, 18, 19, 20],
         "littlelearningtools-10": [15, 3, 16, 17, 18, 19, 20],
+        "littlediscoverers-1": [11, 2, 13, 14],
+        "littlediscoverers-2": [11, 2, 13, 14],
+        "littlediscoverers-3": [11, 2, 13, 14],
+        "littlediscoverers-4": [11, 2, 13, 14],
+        "littlediscoverers-5": [11, 2, 13, 14],
+        "littlediscoverers-6": [11, 2, 13, 14],
+        "littlediscoverers-7": [11, 2, 13, 14],
+        "littlediscoverers-8": [11, 2, 13, 14],
+        "littlediscoverers-9": [11, 2, 13, 14],
+        "littlediscoverers-10": [11, 2, 13, 14],
         "cathy-and-kerry": [17, 17],
         "gias-adventures": [15, 15],
         "sample-little-star": [9, 3, 10, 11, 12, 13, 14]
@@ -3333,6 +3360,19 @@
         { n: 4, series: "my-voice-my-world", title: "When I Need Help", character: "Micah", badge: "THE BRAVE ASKER \u2014 I can ask for help. I deserve to be heard!", summary: "Micah learns that asking for help is brave, how to choose a helper, and to keep telling until someone listens.", pages: 24, free: false, color: "#2F8F6E" },
         { n: 5, series: "my-voice-my-world", title: "Safe People, Safe Places", character: "Amara", badge: "THE SAFETY EXPLORER \u2014 I know who can help me and where I can go!", summary: "Amara and her friends learn about trusted grown-ups, safer places, and making a safety plan.", pages: 24, free: false, color: "#2E7D9B" },
         { n: 6, series: "my-voice-my-world", title: "I Can Speak Up", character: "Amara", badge: "THE BRAVE VOICE \u2014 I can express myself. I can ask for help. I deserve to be heard!", summary: "The friends practice sharing ideas, expressing boundaries, asking for help, and speaking up for themselves and others. Your voice matters. You can keep telling until someone listens.", pages: 24, free: false, color: "#A44A7A" }
+      ];
+      
+      var LITTLE_DISCOVERERS_BOOKS = [
+        { n: 1, series: "little-discoverers", builtinId: "littlediscoverers-1", title: "My Five Senses", character: "Amaya", badge: "Five Senses Explorer \u2014 I can see, hear, smell, taste, and touch!", pages: 11, free: true, color: "#E85D75" },
+        { n: 2, series: "little-discoverers", title: "Big and Little", character: "Amaya", badge: "Size Spotter \u2014 I can tell big from little!", summary: "Amaya, Jonah, and Rusty compare big and little teddies, balls, trees, and animals \u2014 and learn little foxes can have BIG adventures.", pages: 11, free: false, color: "#C46A2B" },
+        { n: 3, series: "little-discoverers", title: "Colors All Around", character: "Amaya", badge: "Color Hunter \u2014 I can find colors everywhere!", summary: "A color hunt through red apples, yellow sunshine, blue sky, green grass, orange carrots, and purple flowers, ending in a rainbow.", pages: 11, free: false, color: "#3F9E63" },
+        { n: 4, series: "little-discoverers", title: "Shapes Everywhere", character: "Amaya", badge: "Shape Finder \u2014 I can spot circles, squares, triangles, and rectangles!", summary: "Amaya, Jonah, and Rusty go on a shape hunt \u2014 circles, squares, triangles, and rectangles are hiding everywhere!", pages: 11, free: false, color: "#2E7D9B" },
+        { n: 5, series: "little-discoverers", title: "Animal Sounds", character: "Amaya", badge: "Sound Maker \u2014 I can moo, quack, and oink!", summary: "Amaya, Jonah, and Rusty visit the farm \u2014 moo, quack, baaa, oink, neigh, cluck, and woof! Can you make all the animal sounds?", pages: 11, free: false, color: "#8A5A3B" },
+        { n: 6, series: "little-discoverers", title: "Who Lives Here?", character: "Amaya", badge: "Home Finder \u2014 I know where animals live!", summary: "Amaya, Jonah, and Rusty discover where animals live \u2014 in nests, burrows, ponds, hives, and cozy dens. Everyone needs a home!", pages: 11, free: false, color: "#256F6C" },
+        { n: 7, series: "little-discoverers", title: "Up, Down, Near and Far", character: "Amaya", badge: "Direction Explorer \u2014 I know up, down, near, and far!", summary: "Amaya, Jonah, and Rusty explore up and down, near and far \u2014 and learn which way things go!", pages: 11, free: false, color: "#D96C57" },
+        { n: 8, series: "little-discoverers", title: "Weather Watchers", character: "Amaya", badge: "Weather Watcher \u2014 I can tell what the weather is!", summary: "Amaya, Jonah, Rusty, and Grandma Bea watch the weather \u2014 sunny, rainy, windy, and cloudy days are all different!", pages: 11, free: false, color: "#4A7FB5" },
+        { n: 9, series: "little-discoverers", title: "Day and Night", character: "Amaya", badge: "Day-and-Night Explorer \u2014 I know daytime and nighttime!", summary: "Amaya, Jonah, and Rusty discover what happens in the daytime and what happens at night.", pages: 11, free: false, color: "#3B3B6D" },
+        { n: 10, series: "little-discoverers", title: "Things That Go", character: "Amaya", badge: "Go Spotter \u2014 I know cars, buses, trains, planes, and boats!", summary: "Amaya, Jonah, and Rusty spot things that go \u2014 cars, buses, trains, planes, and boats!", pages: 11, free: false, color: "#B84A48" }
       ];
       
       var BOOK_ACTIVITIES = {
@@ -4376,6 +4416,7 @@
       var LS_BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-steps-book-1.pdf";
       var CLM_BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/curious-little-minds-book-1.pdf";
       var MV_BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/my-voice-my-world-book-1.pdf";
+      var LD_BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-discoverers-book-1.pdf";
       
       var SAMPLE_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/sample-little-star.pdf";
       
@@ -4616,6 +4657,32 @@
         if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
         setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
         fetch(MV_BOOK1_PDF_URL).then(function (r) {
+          if (!r.ok) throw new Error("fetch");
+          return fetchWithProgress(r);
+        }).then(function (buf) {
+          return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+        }).then(function (pdf) {
+          setLibMsg("");
+          $("lockedPanel").hidden = true;
+          startReading({
+            id: null,
+            builtinId: lb.builtinId,
+            name: lb.title,
+            badgeName: lb.badge,
+            pageCount: pdf.numPages,
+            words: {},
+            lastPage: builtinLastPage(lb.builtinId)
+          }, pdf);
+        }).catch(function () {
+          setLibMsg("Book 1 could not be opened just now. Close the app, open it again, and try once more.", true);
+        });
+      }
+
+      function openLittleDiscoverersBook1() {
+        var lb = LITTLE_DISCOVERERS_BOOKS[0];
+        if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
+        setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
+        fetch(LD_BOOK1_PDF_URL).then(function (r) {
           if (!r.ok) throw new Error("fetch");
           return fetchWithProgress(r);
         }).then(function (buf) {
@@ -4883,6 +4950,7 @@
         var isLS = lb.series === "little-steps";
         var isCLM = lb.series === "curious-little-minds";
         var isMV = lb.series === "my-voice-my-world";
+        var isLD = lb.series === "little-discoverers";
         $("lockedTitle").textContent = lb.title;
         if (isLLT) {
           $("lockedSub").textContent = "Book " + lb.n + " of Little Learning Tools \u00B7 Ages 2\u20134";
@@ -4908,6 +4976,12 @@
           $("lockedBadge").textContent = rewardLineForLibraryBook(lb);
           $("buySeriesTitle").textContent = "Buy the full series \u2014 $10.99";
           $("buySeriesDesc").textContent = "All six My Voice, My World books, yours to keep \u2014 about $4 less than buying the five paid books one by one.";
+        } else if (isLD) {
+          $("lockedSub").textContent = "Book " + lb.n + " of Little Discoverers \u00B7 Ages 2\u20134";
+          $("lockedBadgeRow").hidden = false;
+          $("lockedBadge").textContent = rewardLineForLibraryBook(lb);
+          $("buySeriesTitle").textContent = "Buy the full series \u2014 $19.99";
+          $("buySeriesDesc").textContent = "All ten Little Discoverers books, yours to keep \u2014 about $7 less than buying the nine paid books one by one.";
         } else if (isLH) {
           $("lockedSub").textContent = "Book " + lb.n + " of Little Hearts Big Feelings \u00B7 Ages 2\u20134";
           $("lockedBadgeRow").hidden = false;
@@ -4934,7 +5008,7 @@
         
         $("preorderCard").hidden = kids || isLLT;
         $("preorderCardTitle").textContent = "Want \u201C" + lb.title + "\u201D as a printed book?";
-        $("preorderCardText").textContent = "Pre-order the printed book for $12.99 + shipping. This is a pre-order for a paper copy of \u201C" + lb.title + "\u201D (" + (isLH ? "Little Hearts Big Feelings" : isLS ? "Little Steps Big Skills" : isCLM ? "Curious Little Minds" : isMV ? "My Voice, My World" : "D.I.M. Bright Minds") + ") to hold and keep \u2014 it is separate from the digital book above.";
+        $("preorderCardText").textContent = "Pre-order the printed book for $12.99 + shipping. This is a pre-order for a paper copy of \u201C" + lb.title + "\u201D (" + (isLH ? "Little Hearts Big Feelings" : isLS ? "Little Steps Big Skills" : isCLM ? "Curious Little Minds" : isMV ? "My Voice, My World" : isLD ? "Little Discoverers" : "D.I.M. Bright Minds") + ") to hold and keep \u2014 it is separate from the digital book above.";
         $("buyBookTitle").textContent = "Buy \u201C" + lb.title + "\u201D \u2014 $2.99";
         $("buyNote").textContent = authUser ? "" :
           "Please sign in with Google before paying \u2014 the sign-in button is at the top of the bookshelf page. That is how your books stay saved to you.";
@@ -4968,7 +5042,7 @@
         $("lockedSub").textContent = "Subscribe to read them all, buy a whole series to keep, or use an access code.";
         $("lockedBadgeRow").hidden = true;
         $("lockedBadge").textContent = "";
-        $("lockedSummary").textContent = "A subscription opens every book in all six series and the three adult books for as long as it lasts. Buying a series instead keeps those books forever, with no subscription needed.";
+        $("lockedSummary").textContent = "A subscription opens every book in all seven series and the three adult books for as long as it lasts. Buying a series instead keeps those books forever, with no subscription needed.";
         $("lockedSummary").hidden = false;
         $("kidLockNote").hidden = true;
         $("buySeriesTitle").textContent = "Buy the full series \u2014 $10.99";
@@ -4979,7 +5053,7 @@
         $("codeForm").hidden = false;
         $("preorderCard").hidden = appMode === "kids";
         $("preorderCardTitle").textContent = "Want a story as a printed book?";
-        $("preorderCardText").textContent = "Every D.I.M. Bright Minds, Little Hearts Big Feelings, Little Steps Big Skills, Curious Little Minds and My Voice, My World book \u2014 all six of each series \u2014 can be pre-ordered in print for $12.99 + shipping. Pick your book in the pre-order form.";
+        $("preorderCardText").textContent = "Every D.I.M. Bright Minds, Little Hearts Big Feelings, Little Steps Big Skills, Curious Little Minds, My Voice, My World and Little Discoverers book \u2014 every book in each series \u2014 can be pre-ordered in print for $12.99 + shipping. Pick your book in the pre-order form.";
         $("buyNote").textContent = authUser ? "" :
           "Please sign in with Google before paying \u2014 the sign-in button is at the top of the bookshelf page. That is how your books stay saved to you.";
         $("codeNote").textContent = "";
@@ -5020,6 +5094,7 @@
         var isLS = lb.series === "little-steps";
         var isCLM = lb.series === "curious-little-minds";
         var isMV = lb.series === "my-voice-my-world";
+        var isLD = lb.series === "little-discoverers";
         var kids = appMode === "kids";
         $("bookPopupBand").style.backgroundColor = lb.color;
         var host = BOOK_HOSTS[lb.character] || DEFAULT_HOST;
@@ -5039,6 +5114,8 @@
           ? "Book " + lb.n + " of Curious Little Minds \u00B7 Ages 4\u20138"
           : isMV
           ? "Book " + lb.n + " of My Voice, My World \u00B7 Ages 4\u20138"
+          : isLD
+          ? "Book " + lb.n + " of Little Discoverers \u00B7 Ages 2\u20134"
           : isLH
           ? "Book " + lb.n + " of Little Hearts Big Feelings \u00B7 Ages 2\u20134"
           : "Book " + lb.n + " of D.I.M. Bright Minds \u00B7 " + lb.subtitle;
@@ -5109,6 +5186,9 @@
         MY_VOICE_BOOKS.forEach(function (lb) {
           out.push({ key: "myvoice-" + lb.n, series: "my-voice-my-world", seriesLabel: "My Voice, My World", n: lb.n, title: lb.title });
         });
+        LITTLE_DISCOVERERS_BOOKS.forEach(function (lb) {
+          out.push({ key: "littlediscoverers-" + lb.n, series: "little-discoverers", seriesLabel: "Little Discoverers", n: lb.n, title: lb.title });
+        });
         return out;
       }
       function populatePreorderBooks() {
@@ -5172,12 +5252,14 @@
           ? { key: "curious-" + lb.n }
           : lb.series === "my-voice-my-world"
           ? { key: "myvoice-" + lb.n }
+          : lb.series === "little-discoverers"
+          ? { key: "littlediscoverers-" + lb.n }
           : { key: "brightminds-" + lb.n };
       }
       function preorderRefForCurrent() {
         if (!current || !current.record || !current.record.builtinId) return null;
         var id = current.record.builtinId;
-        if (id.indexOf("brightminds-") === 0 || id.indexOf("littlehearts-") === 0 || id.indexOf("littlesteps-") === 0 || id.indexOf("curious-") === 0 || id.indexOf("myvoice-") === 0) return { key: id };
+        if (id.indexOf("brightminds-") === 0 || id.indexOf("littlehearts-") === 0 || id.indexOf("littlesteps-") === 0 || id.indexOf("curious-") === 0 || id.indexOf("myvoice-") === 0 || id.indexOf("littlediscoverers-") === 0) return { key: id };
         return null;
       }
       function updateReaderPreorder() {
@@ -5682,6 +5764,26 @@
         var ms = gateExpiresMsMV();
         return !!ms && ms <= Date.now();
       }
+
+      function gateTokenLD() { return lsGet("dim_gate_token_ld") || ""; }
+      function gateBooksLD() {
+        try {
+          var b = JSON.parse(lsGet("dim_gate_books_ld") || "[]");
+          return Array.isArray(b) ? b : [];
+        } catch (e) { return []; }
+      }
+      function gateExpiresMsLD() {
+        var raw = lsGet("dim_gate_expires_ld");
+        if (!raw) return 0;
+        var num = Number(raw);
+        if (!isNaN(num) && num > 0) return num < 1e12 ? num * 1000 : num;
+        var parsed = Date.parse(raw);
+        return isNaN(parsed) ? 0 : parsed;
+      }
+      function gateTokenExpiredLD() {
+        var ms = gateExpiresMsLD();
+        return !!ms && ms <= Date.now();
+      }
       
       function gateTokenAd() { return lsGet("dim_gate_token_ad") || ""; }
       function gateBooksAd() {
@@ -5749,6 +5851,12 @@
         if (gateBooksMV().indexOf(n) !== -1) return true;
         return !!bothGateToken();
       }
+      /* A Little Discoverers book is unlocked the same way: by its
+         own purchase grant, or by a held "both" token. */
+      function isUnlockedLD(n) {
+        if (gateBooksLD().indexOf(n) !== -1) return true;
+        return !!bothGateToken();
+      }
       function applyGateAccessTo(prefix, data) {
         if (data.token) lsSet("dim_gate_token" + prefix, data.token);
         if (data.books) lsSet("dim_gate_books" + prefix, JSON.stringify(data.books));
@@ -5789,6 +5897,8 @@
           applyGateAccessTo("_clm", data);
         } else if (series === "my-voice-my-world") {
           applyGateAccessTo("_mv", data);
+        } else if (series === "little-discoverers") {
+          applyGateAccessTo("_ld", data);
         } else if (series === "both") {
           applyGateAccessTo("", data);
           applyGateAccessTo("_lh", data);
@@ -5805,7 +5915,8 @@
          "dim_gate_token_llt", "dim_gate_books_llt", "dim_gate_expires_llt", "dim_gate_kind_llt",
          "dim_gate_token_ls", "dim_gate_books_ls", "dim_gate_expires_ls", "dim_gate_kind_ls",
          "dim_gate_token_clm", "dim_gate_books_clm", "dim_gate_expires_clm", "dim_gate_kind_clm",
-         "dim_gate_token_mv", "dim_gate_books_mv", "dim_gate_expires_mv", "dim_gate_kind_mv"].forEach(lsDel);
+         "dim_gate_token_mv", "dim_gate_books_mv", "dim_gate_expires_mv", "dim_gate_kind_mv",
+         "dim_gate_token_ld", "dim_gate_books_ld", "dim_gate_expires_ld", "dim_gate_kind_ld"].forEach(lsDel);
       }
       
       function clearGateToken() {
@@ -5870,7 +5981,8 @@
         var lsOk = !!gateTokenLS() && !gateTokenExpiredLS();
         var clmOk = !!gateTokenCLM() && !gateTokenExpiredCLM();
         var mvOk = !!gateTokenMV() && !gateTokenExpiredMV();
-        if (bmOk && lhOk && adOk && lltOk && lsOk && clmOk && mvOk) return;
+        var ldOk = !!gateTokenLD() && !gateTokenExpiredLD();
+        if (bmOk && lhOk && adOk && lltOk && lsOk && clmOk && mvOk && ldOk) return;
         recoverInFlight = true;
         authUser.getIdToken().then(function (idToken) {
           return gatePost("/api/recover", { idToken: idToken });
@@ -5898,6 +6010,8 @@
               if (!clmOk) { applyGateAccessTo("_clm", g); applied = true; }
             } else if (series === "my-voice-my-world") {
               if (!mvOk) { applyGateAccessTo("_mv", g); applied = true; }
+            } else if (series === "little-discoverers") {
+              if (!ldOk) { applyGateAccessTo("_ld", g); applied = true; }
             } else if (series === "both") {
               if (!bmOk) { applyGateAccessTo("", g); applied = true; }
               if (!lhOk) { applyGateAccessTo("_lh", g); applied = true; }
@@ -6335,6 +6449,68 @@
           setLibMsg(err && err.message ? err.message : "That book could not be opened just now. Please try again in a minute.", true);
         });
       }
+
+      function fetchPaidBookBytesLD(n) {
+        function attempt(token) {
+          return fetch(GATE_URL + "/api/book/little-discoverers/" + n, {
+            headers: { "Authorization": "Bearer " + token }
+          }).then(function (r) {
+            if (r.status === 401) { var e = gateErr(MSG_SIGNIN); e.status = 401; throw e; }
+            if (r.status === 502) throw gateErr(MSG_PAYPAL);
+            if (!r.ok) throw gateErr("That book could not be opened just now. Please try again in a minute.");
+            return fetchWithProgress(r);
+          });
+        }
+        function trySubscription(err) {
+          if (err && err.status === 401 && lsGet("dim_subscription_id")) {
+            return refreshSubscriptionToken().then(function () { return attempt(bothGateToken()); });
+          }
+          throw err;
+        }
+        var purchaseToken = gateBooksLD().indexOf(n) !== -1 ? gateTokenLD() : "";
+        var first = purchaseToken || bothGateToken();
+        return attempt(first).catch(function (err) {
+          var both = bothGateToken();
+          if (err && err.status === 401 && both && both !== first) {
+            return attempt(both).catch(trySubscription);
+          }
+          return trySubscription(err);
+        });
+      }
+      function openPaidBookLD(lb) {
+        if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
+        setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
+        var prep = Promise.resolve();
+        if (gateBooksLD().indexOf(lb.n) === -1 && bothGateToken() && bothGateTokenExpired() && lsGet("dim_subscription_id")) {
+          prep = refreshSubscriptionToken();
+        }
+        prep.then(function () {
+          return fetchPaidBookBytesLD(lb.n);
+        }).then(function (buf) {
+          return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+        }).then(function (pdf) {
+          setLibMsg("");
+          $("lockedPanel").hidden = true;
+          startReading({
+            id: null,
+            builtinId: "littlediscoverers-" + lb.n,
+            name: lb.title,
+            badgeName: lb.badge,
+            pageCount: pdf.numPages,
+            words: {},
+            lastPage: builtinLastPage("littlediscoverers-" + lb.n)
+          }, pdf);
+        }).catch(function (err) {
+          setLibMsg("");
+          if (err && err.subscriptionDead) {
+            loadLibrary();
+            showLockedPanel(lb);
+            $("buyNote").textContent = "Your subscription is no longer active.";
+            return;
+          }
+          setLibMsg(err && err.message ? err.message : "That book could not be opened just now. Please try again in a minute.", true);
+        });
+      }
       
       function fetchPaidBookBytesAdult(slug) {
         function attempt(token, subId) {
@@ -6453,6 +6629,7 @@
           : lockedBook && lockedBook.series === "little-steps" ? "little-steps"
           : lockedBook && lockedBook.series === "curious-little-minds" ? "curious-little-minds"
           : lockedBook && lockedBook.series === "my-voice-my-world" ? "my-voice-my-world"
+          : lockedBook && lockedBook.series === "little-discoverers" ? "little-discoverers"
           : isAdultBuy ? "adult" : "bright-minds";
         authUser.getIdToken().then(function (idToken) {
           if (kind === "subscribe") return gatePost("/api/create-subscription", { idToken: idToken, interval: subInterval });
@@ -6546,7 +6723,11 @@
                 var lbMV = lockedBook;
                 $("lockedPanel").hidden = true;
                 openPaidBookMV(lbMV);
-              } else if (lockedBook && lockedBook.series !== "little-hearts" && lockedBook.series !== "little-learning-tools" && lockedBook.series !== "little-steps" && lockedBook.series !== "curious-little-minds" && lockedBook.series !== "my-voice-my-world" && isUnlocked(lockedBook.n)) {
+              } else if (lockedBook && lockedBook.series === "little-discoverers" && isUnlockedLD(lockedBook.n)) {
+                var lbLD = lockedBook;
+                $("lockedPanel").hidden = true;
+                openPaidBookLD(lbLD);
+              } else if (lockedBook && lockedBook.series !== "little-hearts" && lockedBook.series !== "little-learning-tools" && lockedBook.series !== "little-steps" && lockedBook.series !== "curious-little-minds" && lockedBook.series !== "my-voice-my-world" && lockedBook.series !== "little-discoverers" && isUnlocked(lockedBook.n)) {
                 var lb = lockedBook;
                 $("lockedPanel").hidden = true;
                 openPaidBook(lb);
@@ -6633,7 +6814,11 @@
             for (var q2 = 0; q2 < MY_VOICE_BOOKS.length; q2++) {
               if (MY_VOICE_BOOKS[q2].n === target && !MY_VOICE_BOOKS[q2].free) { openPaidBookMV(MY_VOICE_BOOKS[q2]); break; }
             }
-          } else if (target && targetSeries !== "little-hearts" && targetSeries !== "little-learning-tools" && targetSeries !== "little-steps" && targetSeries !== "curious-little-minds" && targetSeries !== "my-voice-my-world" && isUnlocked(target)) {
+          } else if (target && targetSeries === "little-discoverers" && isUnlockedLD(target)) {
+            for (var q3 = 0; q3 < LITTLE_DISCOVERERS_BOOKS.length; q3++) {
+              if (LITTLE_DISCOVERERS_BOOKS[q3].n === target && !LITTLE_DISCOVERERS_BOOKS[q3].free) { openPaidBookLD(LITTLE_DISCOVERERS_BOOKS[q3]); break; }
+            }
+          } else if (target && targetSeries !== "little-hearts" && targetSeries !== "little-learning-tools" && targetSeries !== "little-steps" && targetSeries !== "curious-little-minds" && targetSeries !== "my-voice-my-world" && targetSeries !== "little-discoverers" && isUnlocked(target)) {
             for (var i = 0; i < LIBRARY_BOOKS.length; i++) {
               if (LIBRARY_BOOKS[i].n === target && !LIBRARY_BOOKS[i].free) { openPaidBook(LIBRARY_BOOKS[i]); break; }
             }
@@ -6674,7 +6859,7 @@
             return Object.keys(fin).some(function (k) { return fin[k] && fin[k].name === t; });
           };
           if (!done(name)) return null;
-          var allSeries = [LIBRARY_BOOKS, LITTLE_HEARTS_BOOKS, LITTLE_LEARNING_TOOLS_BOOKS, LITTLE_STEPS_BOOKS, CURIOUS_BOOKS, MY_VOICE_BOOKS];
+          var allSeries = [LIBRARY_BOOKS, LITTLE_HEARTS_BOOKS, LITTLE_LEARNING_TOOLS_BOOKS, LITTLE_STEPS_BOOKS, CURIOUS_BOOKS, MY_VOICE_BOOKS, LITTLE_DISCOVERERS_BOOKS];
           for (var i = 0; i < allSeries.length; i++) {
             var books = allSeries[i];
             if (books.some(function (b) { return b.title === name; }) &&
@@ -6809,6 +6994,8 @@
         if (shelfCLM) shelfCLM.innerHTML = "";
         var shelfMV = $("shelfBooksMV");
         if (shelfMV) shelfMV.innerHTML = "";
+        var shelfLD = $("shelfBooksLD");
+        if (shelfLD) shelfLD.innerHTML = "";
         var shelfExtra = $("shelfBooksExtra");
         if (shelfExtra) shelfExtra.innerHTML = "";
         var shelfSingles = $("shelfBooksSingles");
@@ -7143,6 +7330,60 @@
                 noPull: true,
                 hint: "\u201C" + lb.title + "\u201D \u2014 My Voice, My World, ages 4\u20138 (locked \u2014 subscribe to unlock)",
                 kidsToggle: mvVis,
+                open: function () { showBookPopup(lb); }
+              }));
+            }
+          });
+        }
+        if (shelfLD) {
+          LITTLE_DISCOVERERS_BOOKS.forEach(function (lb) {
+            var ldKey = "littlediscoverers-" + lb.n;
+            /* A book a grown-up hid simply isn't on the kids' shelf. */
+            if (appMode === "kids" && !shownToKids(ldKey)) return;
+            var ldVis = appMode === "adult" ? {
+              shown: shownToKids(ldKey),
+              onToggle: function (show) {
+                setShownToKids(ldKey, show);
+                loadLibrary();
+                setLibMsg(show
+                  ? "\u201C" + lb.title + "\u201D will show on the kids\u2019 shelf."
+                  : "\u201C" + lb.title + "\u201D is hidden from the kids\u2019 shelf \u2014 it stays here on the grown-ups\u2019 shelf.");
+              }
+            } : null;
+            if (lb.free) {
+              shelfLD.appendChild(makeShelfItem({
+                name: lb.title,
+                num: lb.n,
+                pageCount: lb.pages + 9,
+                color: lb.color,
+                tag: "Free",
+                ribbon: builtinLastPage(lb.builtinId) > 1,
+                hint: "Open \u201C" + lb.title + "\u201D \u2014 free to read \u00B7 Little Discoverers, ages 2\u20134",
+                kidsToggle: ldVis,
+                open: function () { openLittleDiscoverersBook1(); }
+              }));
+            } else if (isUnlockedLD(lb.n)) {
+              shelfLD.appendChild(makeShelfItem({
+                name: lb.title,
+                num: lb.n,
+                pageCount: lb.pages + 9,
+                color: lb.color,
+                ribbon: builtinLastPage("littlediscoverers-" + lb.n) > 1,
+                hint: "Open \u201C" + lb.title + "\u201D \u2014 Little Discoverers, ages 2\u20134",
+                kidsToggle: ldVis,
+                open: function () { openPaidBookLD(lb); }
+              }));
+            } else {
+              shelfLD.appendChild(makeShelfItem({
+                name: lb.title,
+                num: lb.n,
+                pageCount: lb.pages + 9,
+                color: lb.color,
+                tag: "Locked",
+                locked: true,
+                noPull: true,
+                hint: "\u201C" + lb.title + "\u201D \u2014 Little Discoverers, ages 2\u20134 (locked \u2014 subscribe to unlock)",
+                kidsToggle: ldVis,
                 open: function () { showBookPopup(lb); }
               }));
             }
@@ -8242,6 +8483,96 @@
             22: [90.74, 98.94], 23: [99.29, 114.59]
           }
         },
+        "littlediscoverers-1": {
+          url: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-discoverers-book-1-narration.mp3",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.76], 2: [2.11, 13.895], 3: [14.245, 25.635], 4: [25.985, 37.24],
+            5: [37.59, 50.81], 6: [51.16, 60.92], 7: [61.27, 72.455], 8: [72.805, 82.215],
+            9: [82.565, 92.055], 10: [92.405, 100.795], 11: [101.145, 112.92]
+          }
+        },
+        "littlediscoverers-2": {
+          gate: "little-discoverers/2",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.02], 2: [1.37, 8.08], 3: [8.43, 19.33], 4: [19.68, 28.155],
+            5: [28.505, 38.025], 6: [38.375, 47.35], 7: [47.7, 55.4], 8: [55.75, 62.645],
+            9: [62.995, 72.46], 10: [72.81, 79.71], 11: [80.06, 90.525]
+          }
+        },
+        "littlediscoverers-3": {
+          gate: "little-discoverers/3",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.85], 2: [2.2, 11.95], 3: [12.3, 21.47], 4: [21.82, 30.475],
+            5: [30.825, 39.075], 6: [39.425, 46.14], 7: [46.49, 54.25], 8: [54.6, 62.17],
+            9: [62.52, 72], 10: [72.35, 81.975], 11: [82.325, 90.11]
+          }
+        },
+        "littlediscoverers-4": {
+          gate: "little-discoverers/4",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.73], 2: [2.08, 7.56], 3: [7.91, 16.65], 4: [17, 25.025],
+            5: [25.375, 33.64], 6: [33.99, 38.95], 7: [39.3, 45.06], 8: [45.41, 51.26],
+            9: [51.61, 59.31], 10: [59.66, 66.065], 11: [66.415, 75.615]
+          }
+        },
+        "littlediscoverers-5": {
+          gate: "little-discoverers/5",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.46], 2: [1.81, 7.845], 3: [8.195, 17.075], 4: [17.425, 23.04],
+            5: [23.39, 28.985], 6: [29.335, 36.68], 7: [37.03, 43.685], 8: [44.035, 49.455],
+            9: [49.805, 56.06], 10: [56.41, 63.355], 11: [63.705, 72.58]
+          }
+        },
+        "littlediscoverers-6": {
+          gate: "little-discoverers/6",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.32], 2: [1.67, 6.595], 3: [6.945, 12.635], 4: [12.985, 21.655],
+            5: [22.005, 27.77], 6: [28.12, 33.495], 7: [33.845, 40.875], 8: [41.225, 47.53],
+            9: [47.88, 52.565], 10: [52.915, 59.695], 11: [60.045, 68.545]
+          }
+        },
+        "littlediscoverers-7": {
+          gate: "little-discoverers/7",
+          lastPage: 11,
+          segments: {
+            1: [0, 2.77], 2: [3.12, 9.795], 3: [10.145, 14.52], 4: [14.87, 20.31],
+            5: [20.66, 24.765], 6: [25.115, 30.125], 7: [30.475, 34.605], 8: [34.955, 39.805],
+            9: [40.155, 46.78], 10: [47.13, 54.955], 11: [55.305, 62.825]
+          }
+        },
+        "littlediscoverers-8": {
+          gate: "little-discoverers/8",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.49], 2: [1.84, 6.24], 3: [6.59, 14.345], 4: [14.695, 21.39],
+            5: [21.74, 28.155], 6: [28.505, 33.97], 7: [34.32, 42.89], 8: [43.24, 51.835],
+            9: [52.185, 57.085], 10: [57.435, 61.7], 11: [62.05, 69.315]
+          }
+        },
+        "littlediscoverers-9": {
+          gate: "little-discoverers/9",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.67], 2: [2.02, 9.73], 3: [10.08, 16.515], 4: [16.865, 25.135],
+            5: [25.485, 30.375], 6: [30.725, 37.11], 7: [37.46, 44.895], 8: [45.245, 51.48],
+            9: [51.83, 60.93], 10: [61.28, 68.51], 11: [68.86, 76.095]
+          }
+        },
+        "littlediscoverers-10": {
+          gate: "little-discoverers/10",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.45], 2: [1.8, 8.495], 3: [8.845, 15.66], 4: [16.01, 21.985],
+            5: [22.335, 28.895], 6: [29.245, 34.74], 7: [35.09, 39.91], 8: [40.26, 47.195],
+            9: [47.545, 54.735], 10: [55.085, 62.08], 11: [62.43, 71.53]
+          }
+        },
         "littlehearts-1": {
           url: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-hearts-book-1-narration.mp3",
           lastPage: 27,
@@ -8707,13 +9038,15 @@
             }
             return retryAfterRefresh(refreshSubscriptionToken, bothGateToken)(err);
           });
-        } else if (series === "little-learning-tools" || series === "little-steps" || series === "curious-little-minds" || series === "my-voice-my-world") {
+        } else if (series === "little-learning-tools" || series === "little-steps" || series === "curious-little-minds" || series === "my-voice-my-world" || series === "little-discoverers") {
           var purchaseToken = series === "little-steps"
             ? (gateBooksLS().indexOf(n) !== -1 ? gateTokenLS() : "")
             : series === "curious-little-minds"
             ? (gateBooksCLM().indexOf(n) !== -1 ? gateTokenCLM() : "")
             : series === "my-voice-my-world"
             ? (gateBooksMV().indexOf(n) !== -1 ? gateTokenMV() : "")
+            : series === "little-discoverers"
+            ? (gateBooksLD().indexOf(n) !== -1 ? gateTokenLD() : "")
             : (gateBooksLLT().indexOf(n) !== -1 ? gateTokenLLT() : "");
           var first = purchaseToken || bothGateToken();
           job = attempt(first).catch(function (err) {
@@ -9314,7 +9647,7 @@
       function hasUnlimitedUploads() {
         if (subscriptionLapsed()) return false;
         if (lsGet("dim_subscription_id")) return true;
-        return gateBooks().length > 0 || gateBooksLH().length > 0 || gateBooksAd().length > 0 || gateBooksLLT().length > 0 || gateBooksLS().length > 0;
+        return gateBooks().length > 0 || gateBooksLH().length > 0 || gateBooksAd().length > 0 || gateBooksLLT().length > 0 || gateBooksLS().length > 0 || gateBooksCLM().length > 0 || gateBooksMV().length > 0 || gateBooksLD().length > 0;
       }
       
       function verifySubscriptionLive() {
@@ -10025,6 +10358,9 @@
         { key: "series:my-voice-my-world", label: "My Voice, My World",
           badge: "THE BRAVE VOICE SERIES STAR \u2014 I finished all 6 My Voice, My World books!",
           prefix: "myvoice-", books: MY_VOICE_BOOKS },
+        { key: "series:little-discoverers", label: "Little Discoverers",
+          badge: "THE LITTLE DISCOVERER SERIES STAR \u2014 I finished all 10 Little Discoverers books!",
+          prefix: "littlediscoverers-", books: LITTLE_DISCOVERERS_BOOKS },
         { key: "series:little-hearts", label: "Little Hearts Big Feelings",
           badge: "THE LITTLE HEARTS SERIES STAR \u2014 I finished all 6 Little Hearts Big Feelings books!",
           prefix: "littlehearts-", books: LITTLE_HEARTS_BOOKS }
@@ -10132,8 +10468,8 @@
         });
         if (!series) return "";
         if ((prof.badges || {})[series.key]) return "\u2605 Series badge earned: " + series.badge;
-        return "Finish all 6 " + series.label + " books to earn the series badge (" +
-          seriesFinishedCount(prof, series) + " of 6 finished)";
+        return "Finish all " + series.books.length + " " + series.label + " books to earn the series badge (" +
+          seriesFinishedCount(prof, series) + " of " + series.books.length + " finished)";
       }
       function calcStreak(days){
         if(!days.length) return 0;
@@ -10213,8 +10549,8 @@
         if(seriesEarnedNow){
           msg += " You also earned the series badge: \u201C"+series.badge+"\u201D!";
         } else if(series && !p.badges[series.key]){
-          msg += " Finish all 6 "+series.label+" books to earn the series badge ("+
-            seriesFinishedCount(activeProfile(), series)+" of 6 finished).";
+          msg += " Finish all "+series.books.length+" "+series.label+" books to earn the series badge ("+
+            seriesFinishedCount(activeProfile(), series)+" of "+series.books.length+" finished).";
         } else if(builtinId && activityBookInfo(builtinId)){
           var prog=activityProgress(activeProfile(), builtinId);
           if(prog && !prog.badgeEarned){
