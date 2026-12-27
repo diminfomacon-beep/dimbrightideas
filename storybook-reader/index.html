@@ -8012,7 +8012,7 @@
               ctx.fillText("The End", cv.width / 2, cv.height * 0.20);
               ctx.fillStyle = "#6B5A2A";
               ctx.font = "700 " + Math.round(cv.width * 0.045) + "px 'Baloo 2', Georgia, serif";
-              ctx.fillText(book.endInfo.series, cv.width / 2, cv.height * 0.90);
+              ctx.fillText(book.endInfo.series, cv.width / 2, cv.height * 0.84);
               if (current === book && gen === renderGen) renderCache.set(num, cv);
               resolve(cv);
             };
@@ -8022,7 +8022,7 @@
               var dw = cv.width * 0.84, dh = dw * sh / sw;
               if (dh > cv.height * 0.52) { dh = cv.height * 0.52; dw = dh * sw / sh; }
               ctx.save();
-              var x = (cv.width - dw) / 2, y = cv.height * 0.27, r = cv.width * 0.03;
+              var x = (cv.width - dw) / 2, y = cv.height * 0.30, r = cv.width * 0.03;
               ctx.beginPath();
               ctx.moveTo(x + r, y); ctx.arcTo(x + dw, y, x + dw, y + dh, r); ctx.arcTo(x + dw, y + dh, x, y + dh, r);
               ctx.arcTo(x, y + dh, x, y, r); ctx.arcTo(x, y, x + dw, y, r); ctx.closePath(); ctx.clip();
