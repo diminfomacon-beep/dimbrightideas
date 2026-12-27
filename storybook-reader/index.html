@@ -2220,6 +2220,23 @@
               </div>
             </div>
           </div>
+          <div class="series-block">
+            <button class="series-banner" type="button" data-series="little-hands" aria-expanded="false" aria-controls="seriesPanel-little-hands" style="--series-color: #2E8C6B">
+              <span class="series-scene" aria-hidden="true"><span class="series-chars"><img data-pic="lumi" alt="" /><img data-pic="finn" alt="" /><img data-pic="mochi" alt="" /></span><img class="series-scene-img" data-scene-src="https://dimbrightideas.com/storybook-reader/series-characters/little-hands-scene.svg" alt="" decoding="async" /></span>
+              <span class="series-banner-text">
+                <span class="series-banner-name"><strong>Little Hands, Big Ideas</strong><span class="stack-age">Ages 2&ndash;4</span></span>
+                <span class="series-banner-sub">Building, matching, patterns, puzzles, sorting, and figuring things out &middot; 10 books</span>
+              </span>
+              <span class="series-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="series-panel" id="seriesPanel-little-hands" hidden>
+              <div class="shelf">
+                <div class="shelf-stacks shelf-stacks--series">
+                  <div class="shelf-stack"><div id="shelfBooksHB" class="shelf-books"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="series-block series-block--singles">
             <div class="singles-head">
               <span class="singles-star" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.5L12 17.4l-5.9 3.2 1.3-6.5L2.5 9.5l6.6-.8z"/></svg></span>
@@ -3080,6 +3097,16 @@
         "littlediscoverers-8": [11, 2, 13, 14],
         "littlediscoverers-9": [11, 2, 13, 14],
         "littlediscoverers-10": [11, 2, 13, 14],
+        "littlehands-1": [11, 2, 13, 14],
+        "littlehands-2": [11, 2, 13, 14],
+        "littlehands-3": [11, 2, 13, 14],
+        "littlehands-4": [11, 2, 13, 14],
+        "littlehands-5": [11, 2, 13, 14],
+        "littlehands-6": [11, 2, 13, 14],
+        "littlehands-7": [11, 2, 13, 14],
+        "littlehands-8": [11, 2, 13, 14],
+        "littlehands-9": [11, 2, 13, 14],
+        "littlehands-10": [11, 2, 13, 14],
         "cathy-and-kerry": [17, 17],
         "gias-adventures": [15, 15],
         "sample-little-star": [9, 3, 10, 11, 12, 13, 14]
@@ -3380,6 +3407,19 @@
         { n: 8, series: "little-discoverers", title: "Weather Watchers", character: "Amaya", badge: "Weather Watcher \u2014 I can tell what the weather is!", summary: "Amaya, Jonah, Rusty, and Grandma Bea watch the weather \u2014 sunny, rainy, windy, and cloudy days are all different!", pages: 11, free: false, color: "#4A7FB5" },
         { n: 9, series: "little-discoverers", title: "Day and Night", character: "Amaya", badge: "Day-and-Night Explorer \u2014 I know daytime and nighttime!", summary: "Amaya, Jonah, and Rusty discover what happens in the daytime and what happens at night.", pages: 11, free: false, color: "#3B3B6D" },
         { n: 10, series: "little-discoverers", title: "Things That Go", character: "Amaya", badge: "Go Spotter \u2014 I know cars, buses, trains, planes, and boats!", summary: "Amaya, Jonah, and Rusty spot things that go \u2014 cars, buses, trains, planes, and boats!", pages: 11, free: false, color: "#B84A48" }
+      ];
+      
+      var LITTLE_HANDS_BOOKS = [
+        { n: 1, series: "little-hands", builtinId: "littlehands-1", title: "Let\u2019s Build Something!", character: "Niko", badge: "Builder Star \u2014 I can build something tall!", pages: 11, free: true, color: "#E85D75" },
+        { n: 2, series: "little-hands", title: "Where Does It Go?", character: "Niko", badge: "Tidy-Up Star \u2014 I know where things go!", summary: "Niko, Lulu, and Bop tidy the playroom \u2014 every block, book, and toy has a place where it belongs.", pages: 11, free: false, color: "#C46A2B" },
+        { n: 3, series: "little-hands", title: "Match It Up!", character: "Niko", badge: "Matching Star \u2014 I can match things that go together!", summary: "A matching game with cards, socks, and shoes \u2014 can you find the two that are the same?", pages: 11, free: false, color: "#3F9E63" },
+        { n: 4, series: "little-hands", title: "What Comes Next?", character: "Niko", badge: "Pattern Star \u2014 I can tell what comes next!", summary: "Red, blue, red, blue \u2026 Niko and Lulu spot patterns with blocks and snacks. What comes next?", pages: 11, free: false, color: "#2E7D9B" },
+        { n: 5, series: "little-hands", title: "Little Puzzlers", character: "Niko", badge: "Puzzle Star \u2014 every piece matters!", summary: "Mr. Ollie brings out a big puzzle. Every piece has a place \u2014 even the tricky ones.", pages: 11, free: false, color: "#8A5A3B" },
+        { n: 6, series: "little-hands", title: "Let\u2019s Sort It Out", character: "Niko", badge: "Sorting Star \u2014 I can sort things into groups!", summary: "A basket full of toys to sort by color, size, and kind \u2014 there is more than one way to sort!", pages: 11, free: false, color: "#256F6C" },
+        { n: 7, series: "little-hands", title: "Try Another Way", character: "Niko", badge: "Try-Again Star \u2014 I can try another way!", summary: "Niko\u2019s tower keeps falling. When one way doesn\u2019t work, a new idea can help.", pages: 11, free: false, color: "#D96C57" },
+        { n: 8, series: "little-hands", title: "My Busy Little Hands", character: "Niko", badge: "Busy Hands Star \u2014 look what my hands can do!", summary: "Stacking, holding, fastening, drawing \u2014 little hands can do so many things.", pages: 11, free: false, color: "#4A7FB5" },
+        { n: 9, series: "little-hands", title: "Make-Believe Makers", character: "Niko", badge: "Imagination Star \u2014 I can make-believe!", summary: "A big cardboard box can be a spaceship, a boat, or a castle. Imagination has no limits!", pages: 11, free: false, color: "#7B5EA7" },
+        { n: 10, series: "little-hands", title: "I Can Figure It Out!", character: "Niko", badge: "Figure-It-Out Star \u2014 I can figure things out!", summary: "A toy car that won\u2019t roll, a string to untangle \u2014 little thinkers look, think, try, and ask for help.", pages: 11, free: false, color: "#B84A48" }
       ];
       
       var BOOK_ACTIVITIES = {
@@ -4424,6 +4464,7 @@
       var CLM_BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/curious-little-minds-book-1.pdf";
       var MV_BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/my-voice-my-world-book-1.pdf";
       var LD_BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-discoverers-book-1.pdf";
+      var HB_BOOK1_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-hands-book-1.pdf";
       
       var SAMPLE_PDF_URL = "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/sample-little-star.pdf";
       
@@ -4710,6 +4751,32 @@
           setLibMsg("Book 1 could not be opened just now. Close the app, open it again, and try once more.", true);
         });
       }
+
+      function openLittleHandsBook1() {
+        var lb = LITTLE_HANDS_BOOKS[0];
+        if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
+        setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
+        fetch(HB_BOOK1_PDF_URL).then(function (r) {
+          if (!r.ok) throw new Error("fetch");
+          return fetchWithProgress(r);
+        }).then(function (buf) {
+          return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+        }).then(function (pdf) {
+          setLibMsg("");
+          $("lockedPanel").hidden = true;
+          startReading({
+            id: null,
+            builtinId: lb.builtinId,
+            name: lb.title,
+            badgeName: lb.badge,
+            pageCount: pdf.numPages,
+            words: {},
+            lastPage: builtinLastPage(lb.builtinId)
+          }, pdf);
+        }).catch(function () {
+          setLibMsg("Book 1 could not be opened just now. Close the app, open it again, and try once more.", true);
+        });
+      }
       
       var ADULT_BOOKS = [
         { series: "adult", slug: "woman-rediscovered", title: "A Woman Rediscovered", author: "Dana Lindo", pages: 14, freeSample: true,
@@ -4958,6 +5025,7 @@
         var isCLM = lb.series === "curious-little-minds";
         var isMV = lb.series === "my-voice-my-world";
         var isLD = lb.series === "little-discoverers";
+        var isHB = lb.series === "little-hands";
         $("lockedTitle").textContent = lb.title;
         if (isLLT) {
           $("lockedSub").textContent = "Book " + lb.n + " of Little Learning Tools \u00B7 Ages 2\u20134";
@@ -4989,6 +5057,12 @@
           $("lockedBadge").textContent = rewardLineForLibraryBook(lb);
           $("buySeriesTitle").textContent = "Buy the full series \u2014 $19.99";
           $("buySeriesDesc").textContent = "All ten Little Discoverers books, yours to keep \u2014 about $7 less than buying the nine paid books one by one.";
+        } else if (isHB) {
+          $("lockedSub").textContent = "Book " + lb.n + " of Little Hands, Big Ideas \u00B7 Ages 2\u20134";
+          $("lockedBadgeRow").hidden = false;
+          $("lockedBadge").textContent = rewardLineForLibraryBook(lb);
+          $("buySeriesTitle").textContent = "Buy the full series \u2014 $19.99";
+          $("buySeriesDesc").textContent = "All ten Little Hands, Big Ideas books, yours to keep \u2014 about $7 less than buying the nine paid books one by one.";
         } else if (isLH) {
           $("lockedSub").textContent = "Book " + lb.n + " of Little Hearts Big Feelings \u00B7 Ages 2\u20134";
           $("lockedBadgeRow").hidden = false;
@@ -5015,7 +5089,7 @@
         
         $("preorderCard").hidden = kids || isLLT;
         $("preorderCardTitle").textContent = "Want \u201C" + lb.title + "\u201D as a printed book?";
-        $("preorderCardText").textContent = "Pre-order the printed book for $12.99 + shipping. This is a pre-order for a paper copy of \u201C" + lb.title + "\u201D (" + (isLH ? "Little Hearts Big Feelings" : isLS ? "Little Steps Big Skills" : isCLM ? "Curious Little Minds" : isMV ? "My Voice, My World" : isLD ? "Little Discoverers" : "D.I.M. Bright Minds") + ") to hold and keep \u2014 it is separate from the digital book above.";
+        $("preorderCardText").textContent = "Pre-order the printed book for $12.99 + shipping. This is a pre-order for a paper copy of \u201C" + lb.title + "\u201D (" + (isLH ? "Little Hearts Big Feelings" : isLS ? "Little Steps Big Skills" : isCLM ? "Curious Little Minds" : isMV ? "My Voice, My World" : isLD ? "Little Discoverers" : isHB ? "Little Hands, Big Ideas" : "D.I.M. Bright Minds") + ") to hold and keep \u2014 it is separate from the digital book above.";
         $("buyBookTitle").textContent = "Buy \u201C" + lb.title + "\u201D \u2014 $2.99";
         $("buyNote").textContent = authUser ? "" :
           "Please sign in with Google before paying \u2014 the sign-in button is at the top of the bookshelf page. That is how your books stay saved to you.";
@@ -5049,7 +5123,7 @@
         $("lockedSub").textContent = "Subscribe to read them all, buy a whole series to keep, or use an access code.";
         $("lockedBadgeRow").hidden = true;
         $("lockedBadge").textContent = "";
-        $("lockedSummary").textContent = "A subscription opens every book in all seven series and the three adult books for as long as it lasts. Buying a series instead keeps those books forever, with no subscription needed.";
+        $("lockedSummary").textContent = "A subscription opens every book in all eight series and the three adult books for as long as it lasts. Buying a series instead keeps those books forever, with no subscription needed.";
         $("lockedSummary").hidden = false;
         $("kidLockNote").hidden = true;
         $("buySeriesTitle").textContent = "Buy the full series \u2014 $10.99";
@@ -5060,7 +5134,7 @@
         $("codeForm").hidden = false;
         $("preorderCard").hidden = appMode === "kids";
         $("preorderCardTitle").textContent = "Want a story as a printed book?";
-        $("preorderCardText").textContent = "Every D.I.M. Bright Minds, Little Hearts Big Feelings, Little Steps Big Skills, Curious Little Minds, My Voice, My World and Little Discoverers book \u2014 every book in each series \u2014 can be pre-ordered in print for $12.99 + shipping. Pick your book in the pre-order form.";
+        $("preorderCardText").textContent = "Every D.I.M. Bright Minds, Little Hearts Big Feelings, Little Steps Big Skills, Curious Little Minds, My Voice, My World, Little Discoverers and Little Hands, Big Ideas book \u2014 every book in each series \u2014 can be pre-ordered in print for $12.99 + shipping. Pick your book in the pre-order form.";
         $("buyNote").textContent = authUser ? "" :
           "Please sign in with Google before paying \u2014 the sign-in button is at the top of the bookshelf page. That is how your books stay saved to you.";
         $("codeNote").textContent = "";
@@ -5102,6 +5176,7 @@
         var isCLM = lb.series === "curious-little-minds";
         var isMV = lb.series === "my-voice-my-world";
         var isLD = lb.series === "little-discoverers";
+        var isHB = lb.series === "little-hands";
         var kids = appMode === "kids";
         $("bookPopupBand").style.backgroundColor = lb.color;
         var host = BOOK_HOSTS[lb.character] || DEFAULT_HOST;
@@ -5123,6 +5198,8 @@
           ? "Book " + lb.n + " of My Voice, My World \u00B7 Ages 4\u20138"
           : isLD
           ? "Book " + lb.n + " of Little Discoverers \u00B7 Ages 2\u20134"
+          : isHB
+          ? "Book " + lb.n + " of Little Hands, Big Ideas \u00B7 Ages 2\u20134"
           : isLH
           ? "Book " + lb.n + " of Little Hearts Big Feelings \u00B7 Ages 2\u20134"
           : "Book " + lb.n + " of D.I.M. Bright Minds \u00B7 " + lb.subtitle;
@@ -5196,6 +5273,9 @@
         LITTLE_DISCOVERERS_BOOKS.forEach(function (lb) {
           out.push({ key: "littlediscoverers-" + lb.n, series: "little-discoverers", seriesLabel: "Little Discoverers", n: lb.n, title: lb.title });
         });
+        LITTLE_HANDS_BOOKS.forEach(function (lb) {
+          out.push({ key: "littlehands-" + lb.n, series: "little-hands", seriesLabel: "Little Hands, Big Ideas", n: lb.n, title: lb.title });
+        });
         return out;
       }
       function populatePreorderBooks() {
@@ -5261,12 +5341,14 @@
           ? { key: "myvoice-" + lb.n }
           : lb.series === "little-discoverers"
           ? { key: "littlediscoverers-" + lb.n }
+          : lb.series === "little-hands"
+          ? { key: "littlehands-" + lb.n }
           : { key: "brightminds-" + lb.n };
       }
       function preorderRefForCurrent() {
         if (!current || !current.record || !current.record.builtinId) return null;
         var id = current.record.builtinId;
-        if (id.indexOf("brightminds-") === 0 || id.indexOf("littlehearts-") === 0 || id.indexOf("littlesteps-") === 0 || id.indexOf("curious-") === 0 || id.indexOf("myvoice-") === 0 || id.indexOf("littlediscoverers-") === 0) return { key: id };
+        if (id.indexOf("brightminds-") === 0 || id.indexOf("littlehearts-") === 0 || id.indexOf("littlesteps-") === 0 || id.indexOf("curious-") === 0 || id.indexOf("myvoice-") === 0 || id.indexOf("littlediscoverers-") === 0 || id.indexOf("littlehands-") === 0) return { key: id };
         return null;
       }
       function updateReaderPreorder() {
@@ -5791,6 +5873,26 @@
         var ms = gateExpiresMsLD();
         return !!ms && ms <= Date.now();
       }
+
+      function gateTokenHB() { return lsGet("dim_gate_token_hb") || ""; }
+      function gateBooksHB() {
+        try {
+          var b = JSON.parse(lsGet("dim_gate_books_hb") || "[]");
+          return Array.isArray(b) ? b : [];
+        } catch (e) { return []; }
+      }
+      function gateExpiresMsHB() {
+        var raw = lsGet("dim_gate_expires_hb");
+        if (!raw) return 0;
+        var num = Number(raw);
+        if (!isNaN(num) && num > 0) return num < 1e12 ? num * 1000 : num;
+        var parsed = Date.parse(raw);
+        return isNaN(parsed) ? 0 : parsed;
+      }
+      function gateTokenExpiredHB() {
+        var ms = gateExpiresMsHB();
+        return !!ms && ms <= Date.now();
+      }
       
       function gateTokenAd() { return lsGet("dim_gate_token_ad") || ""; }
       function gateBooksAd() {
@@ -5864,6 +5966,12 @@
         if (gateBooksLD().indexOf(n) !== -1) return true;
         return !!bothGateToken();
       }
+      /* A Little Hands, Big Ideas book is unlocked the same way: by its
+         own purchase grant, or by a held "both" token. */
+      function isUnlockedHB(n) {
+        if (gateBooksHB().indexOf(n) !== -1) return true;
+        return !!bothGateToken();
+      }
       function applyGateAccessTo(prefix, data) {
         if (data.token) lsSet("dim_gate_token" + prefix, data.token);
         if (data.books) lsSet("dim_gate_books" + prefix, JSON.stringify(data.books));
@@ -5906,6 +6014,8 @@
           applyGateAccessTo("_mv", data);
         } else if (series === "little-discoverers") {
           applyGateAccessTo("_ld", data);
+        } else if (series === "little-hands") {
+          applyGateAccessTo("_hb", data);
         } else if (series === "both") {
           applyGateAccessTo("", data);
           applyGateAccessTo("_lh", data);
@@ -5923,7 +6033,8 @@
          "dim_gate_token_ls", "dim_gate_books_ls", "dim_gate_expires_ls", "dim_gate_kind_ls",
          "dim_gate_token_clm", "dim_gate_books_clm", "dim_gate_expires_clm", "dim_gate_kind_clm",
          "dim_gate_token_mv", "dim_gate_books_mv", "dim_gate_expires_mv", "dim_gate_kind_mv",
-         "dim_gate_token_ld", "dim_gate_books_ld", "dim_gate_expires_ld", "dim_gate_kind_ld"].forEach(lsDel);
+         "dim_gate_token_ld", "dim_gate_books_ld", "dim_gate_expires_ld", "dim_gate_kind_ld",
+         "dim_gate_token_hb", "dim_gate_books_hb", "dim_gate_expires_hb", "dim_gate_kind_hb"].forEach(lsDel);
       }
       
       function clearGateToken() {
@@ -5989,7 +6100,8 @@
         var clmOk = !!gateTokenCLM() && !gateTokenExpiredCLM();
         var mvOk = !!gateTokenMV() && !gateTokenExpiredMV();
         var ldOk = !!gateTokenLD() && !gateTokenExpiredLD();
-        if (bmOk && lhOk && adOk && lltOk && lsOk && clmOk && mvOk && ldOk) return;
+        var hbOk = !!gateTokenHB() && !gateTokenExpiredHB();
+        if (bmOk && lhOk && adOk && lltOk && lsOk && clmOk && mvOk && ldOk && hbOk) return;
         recoverInFlight = true;
         authUser.getIdToken().then(function (idToken) {
           return gatePost("/api/recover", { idToken: idToken });
@@ -6019,6 +6131,8 @@
               if (!mvOk) { applyGateAccessTo("_mv", g); applied = true; }
             } else if (series === "little-discoverers") {
               if (!ldOk) { applyGateAccessTo("_ld", g); applied = true; }
+            } else if (series === "little-hands") {
+              if (!hbOk) { applyGateAccessTo("_hb", g); applied = true; }
             } else if (series === "both") {
               if (!bmOk) { applyGateAccessTo("", g); applied = true; }
               if (!lhOk) { applyGateAccessTo("_lh", g); applied = true; }
@@ -6518,6 +6632,68 @@
           setLibMsg(err && err.message ? err.message : "That book could not be opened just now. Please try again in a minute.", true);
         });
       }
+
+      function fetchPaidBookBytesHB(n) {
+        function attempt(token) {
+          return fetch(GATE_URL + "/api/book/little-hands/" + n, {
+            headers: { "Authorization": "Bearer " + token }
+          }).then(function (r) {
+            if (r.status === 401) { var e = gateErr(MSG_SIGNIN); e.status = 401; throw e; }
+            if (r.status === 502) throw gateErr(MSG_PAYPAL);
+            if (!r.ok) throw gateErr("That book could not be opened just now. Please try again in a minute.");
+            return fetchWithProgress(r);
+          });
+        }
+        function trySubscription(err) {
+          if (err && err.status === 401 && lsGet("dim_subscription_id")) {
+            return refreshSubscriptionToken().then(function () { return attempt(bothGateToken()); });
+          }
+          throw err;
+        }
+        var purchaseToken = gateBooksHB().indexOf(n) !== -1 ? gateTokenHB() : "";
+        var first = purchaseToken || bothGateToken();
+        return attempt(first).catch(function (err) {
+          var both = bothGateToken();
+          if (err && err.status === 401 && both && both !== first) {
+            return attempt(both).catch(trySubscription);
+          }
+          return trySubscription(err);
+        });
+      }
+      function openPaidBookHB(lb) {
+        if (typeof pdfjsLib === "undefined") { setLibMsg("The book viewer could not load. Close the app, open it again, and try once more.", true); return; }
+        setLibMsg("Opening \u201C" + lb.title + "\u201D\u2026");
+        var prep = Promise.resolve();
+        if (gateBooksHB().indexOf(lb.n) === -1 && bothGateToken() && bothGateTokenExpired() && lsGet("dim_subscription_id")) {
+          prep = refreshSubscriptionToken();
+        }
+        prep.then(function () {
+          return fetchPaidBookBytesHB(lb.n);
+        }).then(function (buf) {
+          return pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+        }).then(function (pdf) {
+          setLibMsg("");
+          $("lockedPanel").hidden = true;
+          startReading({
+            id: null,
+            builtinId: "littlehands-" + lb.n,
+            name: lb.title,
+            badgeName: lb.badge,
+            pageCount: pdf.numPages,
+            words: {},
+            lastPage: builtinLastPage("littlehands-" + lb.n)
+          }, pdf);
+        }).catch(function (err) {
+          setLibMsg("");
+          if (err && err.subscriptionDead) {
+            loadLibrary();
+            showLockedPanel(lb);
+            $("buyNote").textContent = "Your subscription is no longer active.";
+            return;
+          }
+          setLibMsg(err && err.message ? err.message : "That book could not be opened just now. Please try again in a minute.", true);
+        });
+      }
       
       function fetchPaidBookBytesAdult(slug) {
         function attempt(token, subId) {
@@ -6637,6 +6813,7 @@
           : lockedBook && lockedBook.series === "curious-little-minds" ? "curious-little-minds"
           : lockedBook && lockedBook.series === "my-voice-my-world" ? "my-voice-my-world"
           : lockedBook && lockedBook.series === "little-discoverers" ? "little-discoverers"
+          : lockedBook && lockedBook.series === "little-hands" ? "little-hands"
           : isAdultBuy ? "adult" : "bright-minds";
         authUser.getIdToken().then(function (idToken) {
           if (kind === "subscribe") return gatePost("/api/create-subscription", { idToken: idToken, interval: subInterval });
@@ -6734,7 +6911,11 @@
                 var lbLD = lockedBook;
                 $("lockedPanel").hidden = true;
                 openPaidBookLD(lbLD);
-              } else if (lockedBook && lockedBook.series !== "little-hearts" && lockedBook.series !== "little-learning-tools" && lockedBook.series !== "little-steps" && lockedBook.series !== "curious-little-minds" && lockedBook.series !== "my-voice-my-world" && lockedBook.series !== "little-discoverers" && isUnlocked(lockedBook.n)) {
+              } else if (lockedBook && lockedBook.series === "little-hands" && isUnlockedHB(lockedBook.n)) {
+                var lbHB = lockedBook;
+                $("lockedPanel").hidden = true;
+                openPaidBookHB(lbHB);
+              } else if (lockedBook && lockedBook.series !== "little-hearts" && lockedBook.series !== "little-learning-tools" && lockedBook.series !== "little-steps" && lockedBook.series !== "curious-little-minds" && lockedBook.series !== "my-voice-my-world" && lockedBook.series !== "little-discoverers" && lockedBook.series !== "little-hands" && isUnlocked(lockedBook.n)) {
                 var lb = lockedBook;
                 $("lockedPanel").hidden = true;
                 openPaidBook(lb);
@@ -6825,7 +7006,11 @@
             for (var q3 = 0; q3 < LITTLE_DISCOVERERS_BOOKS.length; q3++) {
               if (LITTLE_DISCOVERERS_BOOKS[q3].n === target && !LITTLE_DISCOVERERS_BOOKS[q3].free) { openPaidBookLD(LITTLE_DISCOVERERS_BOOKS[q3]); break; }
             }
-          } else if (target && targetSeries !== "little-hearts" && targetSeries !== "little-learning-tools" && targetSeries !== "little-steps" && targetSeries !== "curious-little-minds" && targetSeries !== "my-voice-my-world" && targetSeries !== "little-discoverers" && isUnlocked(target)) {
+          } else if (target && targetSeries === "little-hands" && isUnlockedHB(target)) {
+            for (var q4 = 0; q4 < LITTLE_HANDS_BOOKS.length; q4++) {
+              if (LITTLE_HANDS_BOOKS[q4].n === target && !LITTLE_HANDS_BOOKS[q4].free) { openPaidBookHB(LITTLE_HANDS_BOOKS[q4]); break; }
+            }
+          } else if (target && targetSeries !== "little-hearts" && targetSeries !== "little-learning-tools" && targetSeries !== "little-steps" && targetSeries !== "curious-little-minds" && targetSeries !== "my-voice-my-world" && targetSeries !== "little-discoverers" && targetSeries !== "little-hands" && isUnlocked(target)) {
             for (var i = 0; i < LIBRARY_BOOKS.length; i++) {
               if (LIBRARY_BOOKS[i].n === target && !LIBRARY_BOOKS[i].free) { openPaidBook(LIBRARY_BOOKS[i]); break; }
             }
@@ -6866,7 +7051,7 @@
             return Object.keys(fin).some(function (k) { return fin[k] && fin[k].name === t; });
           };
           if (!done(name)) return null;
-          var allSeries = [LIBRARY_BOOKS, LITTLE_HEARTS_BOOKS, LITTLE_LEARNING_TOOLS_BOOKS, LITTLE_STEPS_BOOKS, CURIOUS_BOOKS, MY_VOICE_BOOKS, LITTLE_DISCOVERERS_BOOKS];
+          var allSeries = [LIBRARY_BOOKS, LITTLE_HEARTS_BOOKS, LITTLE_LEARNING_TOOLS_BOOKS, LITTLE_STEPS_BOOKS, CURIOUS_BOOKS, MY_VOICE_BOOKS, LITTLE_DISCOVERERS_BOOKS, LITTLE_HANDS_BOOKS];
           for (var i = 0; i < allSeries.length; i++) {
             var books = allSeries[i];
             if (books.some(function (b) { return b.title === name; }) &&
@@ -7003,6 +7188,8 @@
         if (shelfMV) shelfMV.innerHTML = "";
         var shelfLD = $("shelfBooksLD");
         if (shelfLD) shelfLD.innerHTML = "";
+        var shelfHB = $("shelfBooksHB");
+        if (shelfHB) shelfHB.innerHTML = "";
         var shelfExtra = $("shelfBooksExtra");
         if (shelfExtra) shelfExtra.innerHTML = "";
         var shelfSingles = $("shelfBooksSingles");
@@ -7391,6 +7578,60 @@
                 noPull: true,
                 hint: "\u201C" + lb.title + "\u201D \u2014 Little Discoverers, ages 2\u20134 (locked \u2014 subscribe to unlock)",
                 kidsToggle: ldVis,
+                open: function () { showBookPopup(lb); }
+              }));
+            }
+          });
+        }
+        if (shelfHB) {
+          LITTLE_HANDS_BOOKS.forEach(function (lb) {
+            var hbKey = "littlehands-" + lb.n;
+            /* A book a grown-up hid simply isn't on the kids' shelf. */
+            if (appMode === "kids" && !shownToKids(hbKey)) return;
+            var hbVis = appMode === "adult" ? {
+              shown: shownToKids(hbKey),
+              onToggle: function (show) {
+                setShownToKids(hbKey, show);
+                loadLibrary();
+                setLibMsg(show
+                  ? "\u201C" + lb.title + "\u201D will show on the kids\u2019 shelf."
+                  : "\u201C" + lb.title + "\u201D is hidden from the kids\u2019 shelf \u2014 it stays here on the grown-ups\u2019 shelf.");
+              }
+            } : null;
+            if (lb.free) {
+              shelfHB.appendChild(makeShelfItem({
+                name: lb.title,
+                num: lb.n,
+                pageCount: lb.pages + 9,
+                color: lb.color,
+                tag: "Free",
+                ribbon: builtinLastPage(lb.builtinId) > 1,
+                hint: "Open \u201C" + lb.title + "\u201D \u2014 free to read \u00B7 Little Hands, Big Ideas, ages 2\u20134",
+                kidsToggle: hbVis,
+                open: function () { openLittleHandsBook1(); }
+              }));
+            } else if (isUnlockedHB(lb.n)) {
+              shelfHB.appendChild(makeShelfItem({
+                name: lb.title,
+                num: lb.n,
+                pageCount: lb.pages + 9,
+                color: lb.color,
+                ribbon: builtinLastPage("littlehands-" + lb.n) > 1,
+                hint: "Open \u201C" + lb.title + "\u201D \u2014 Little Hands, Big Ideas, ages 2\u20134",
+                kidsToggle: hbVis,
+                open: function () { openPaidBookHB(lb); }
+              }));
+            } else {
+              shelfHB.appendChild(makeShelfItem({
+                name: lb.title,
+                num: lb.n,
+                pageCount: lb.pages + 9,
+                color: lb.color,
+                tag: "Locked",
+                locked: true,
+                noPull: true,
+                hint: "\u201C" + lb.title + "\u201D \u2014 Little Hands, Big Ideas, ages 2\u20134 (locked \u2014 subscribe to unlock)",
+                kidsToggle: hbVis,
                 open: function () { showBookPopup(lb); }
               }));
             }
@@ -8582,6 +8823,96 @@
             9: [47.545, 54.735], 10: [55.085, 62.08], 11: [62.43, 71.53]
           }
         },
+        "littlehands-1": {
+          url: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-hands-book-1-narration.mp3",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.48], 2: [1.83, 11.78], 3: [12.13, 18.29], 4: [18.64, 25.085],
+            5: [25.435, 31.585], 6: [31.935, 39.32], 7: [39.67, 46.52], 8: [46.87, 53.27],
+            9: [53.62, 60.98], 10: [61.33, 66.35], 11: [66.7, 72.72]
+          }
+        },
+        "littlehands-2": {
+          gate: "little-hands/2",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.31], 2: [1.66, 9.565], 3: [9.915, 16.555], 4: [16.905, 23.42],
+            5: [23.77, 30.81], 6: [31.16, 38.6], 7: [38.95, 43.54], 8: [43.89, 51.16],
+            9: [51.51, 59.54], 10: [59.89, 66.28], 11: [66.63, 74.725]
+          }
+        },
+        "littlehands-3": {
+          gate: "little-hands/3",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.32], 2: [1.67, 6.93], 3: [7.28, 14.045], 4: [14.395, 19.645],
+            5: [19.995, 25.395], 6: [25.745, 32.1], 7: [32.45, 37.65], 8: [38, 44.07],
+            9: [44.42, 53.07], 10: [53.42, 60.645], 11: [60.995, 69.31]
+          }
+        },
+        "littlehands-4": {
+          gate: "little-hands/4",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.52], 2: [1.87, 10.805], 3: [11.155, 18.665], 4: [19.015, 26.095],
+            5: [26.445, 31.995], 6: [32.345, 40.45], 7: [40.8, 48.655], 8: [49.005, 55.595],
+            9: [55.945, 62.315], 10: [62.665, 71.845], 11: [72.195, 79.095]
+          }
+        },
+        "littlehands-5": {
+          gate: "little-hands/5",
+          lastPage: 11,
+          segments: {
+            1: [0, 0.965], 2: [1.315, 8.67], 3: [9.02, 16], 4: [16.35, 22.84],
+            5: [23.19, 29.35], 6: [29.7, 36.82], 7: [37.17, 44.38], 8: [44.73, 49.42],
+            9: [49.77, 56.27], 10: [56.62, 62.4], 11: [62.75, 69.345]
+          }
+        },
+        "littlehands-6": {
+          gate: "little-hands/6",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.43], 2: [1.78, 6.67], 3: [7.02, 14.115], 4: [14.465, 21.615],
+            5: [21.965, 28.585], 6: [28.935, 35.445], 7: [35.795, 39.8], 8: [40.15, 47.65],
+            9: [48, 53.445], 10: [53.795, 60.995], 11: [61.345, 68.715]
+          }
+        },
+        "littlehands-7": {
+          gate: "little-hands/7",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.5], 2: [1.85, 8.47], 3: [8.82, 14.74], 4: [15.09, 20.425],
+            5: [20.775, 25.5], 6: [25.85, 31.425], 7: [31.775, 37.56], 8: [37.91, 42.46],
+            9: [42.81, 48.2], 10: [48.55, 54.39], 11: [54.74, 59.325]
+          }
+        },
+        "littlehands-8": {
+          gate: "little-hands/8",
+          lastPage: 11,
+          segments: {
+            1: [0, 2], 2: [2.35, 10.13], 3: [10.48, 16.04], 4: [16.39, 20.89],
+            5: [21.24, 27.67], 6: [28.02, 32.47], 7: [32.82, 39.99], 8: [40.34, 46.47],
+            9: [46.82, 52.635], 10: [52.985, 60.045], 11: [60.395, 67.705]
+          }
+        },
+        "littlehands-9": {
+          gate: "little-hands/9",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.91], 2: [2.26, 6.98], 3: [7.33, 15.135], 4: [15.485, 24.635],
+            5: [24.985, 29.615], 6: [29.965, 34.555], 7: [34.905, 41.035], 8: [41.385, 48.56],
+            9: [48.91, 53.76], 10: [54.11, 60.605], 11: [60.955, 69.96]
+          }
+        },
+        "littlehands-10": {
+          gate: "little-hands/10",
+          lastPage: 11,
+          segments: {
+            1: [0, 1.79], 2: [2.14, 8.65], 3: [9, 14.1], 4: [14.45, 18.46],
+            5: [18.81, 23.505], 6: [23.855, 28.505], 7: [28.855, 36.45], 8: [36.8, 41.1],
+            9: [41.45, 47.315], 10: [47.665, 53.405], 11: [53.755, 65.415]
+          }
+        },
         "littlehearts-1": {
           url: "https://pub-0a85fb2c0e7e4246bd883730e8e7c343.r2.dev/little-hearts-book-1-narration.mp3",
           lastPage: 27,
@@ -9047,7 +9378,7 @@
             }
             return retryAfterRefresh(refreshSubscriptionToken, bothGateToken)(err);
           });
-        } else if (series === "little-learning-tools" || series === "little-steps" || series === "curious-little-minds" || series === "my-voice-my-world" || series === "little-discoverers") {
+        } else if (series === "little-learning-tools" || series === "little-steps" || series === "curious-little-minds" || series === "my-voice-my-world" || series === "little-discoverers" || series === "little-hands") {
           var purchaseToken = series === "little-steps"
             ? (gateBooksLS().indexOf(n) !== -1 ? gateTokenLS() : "")
             : series === "curious-little-minds"
@@ -9056,6 +9387,8 @@
             ? (gateBooksMV().indexOf(n) !== -1 ? gateTokenMV() : "")
             : series === "little-discoverers"
             ? (gateBooksLD().indexOf(n) !== -1 ? gateTokenLD() : "")
+            : series === "little-hands"
+            ? (gateBooksHB().indexOf(n) !== -1 ? gateTokenHB() : "")
             : (gateBooksLLT().indexOf(n) !== -1 ? gateTokenLLT() : "");
           var first = purchaseToken || bothGateToken();
           job = attempt(first).catch(function (err) {
@@ -9656,7 +9989,7 @@
       function hasUnlimitedUploads() {
         if (subscriptionLapsed()) return false;
         if (lsGet("dim_subscription_id")) return true;
-        return gateBooks().length > 0 || gateBooksLH().length > 0 || gateBooksAd().length > 0 || gateBooksLLT().length > 0 || gateBooksLS().length > 0 || gateBooksCLM().length > 0 || gateBooksMV().length > 0 || gateBooksLD().length > 0;
+        return gateBooks().length > 0 || gateBooksLH().length > 0 || gateBooksAd().length > 0 || gateBooksLLT().length > 0 || gateBooksLS().length > 0 || gateBooksCLM().length > 0 || gateBooksMV().length > 0 || gateBooksLD().length > 0 || gateBooksHB().length > 0;
       }
       
       function verifySubscriptionLive() {
@@ -10370,6 +10703,9 @@
         { key: "series:little-discoverers", label: "Little Discoverers",
           badge: "THE LITTLE DISCOVERER SERIES STAR \u2014 I finished all 10 Little Discoverers books!",
           prefix: "littlediscoverers-", books: LITTLE_DISCOVERERS_BOOKS },
+        { key: "series:little-hands", label: "Little Hands, Big Ideas",
+          badge: "THE LITTLE HANDS SERIES STAR \u2014 I finished all 10 Little Hands, Big Ideas books!",
+          prefix: "littlehands-", books: LITTLE_HANDS_BOOKS },
         { key: "series:little-hearts", label: "Little Hearts Big Feelings",
           badge: "THE LITTLE HEARTS SERIES STAR \u2014 I finished all 6 Little Hearts Big Feelings books!",
           prefix: "littlehearts-", books: LITTLE_HEARTS_BOOKS }
@@ -10532,7 +10868,8 @@
           { prefix: "littlesteps-", books: LITTLE_STEPS_BOOKS, unlocked: isUnlockedLS, open: openPaidBookLS, first: openLittleStepsBook1 },
           { prefix: "curious-", books: CURIOUS_BOOKS, unlocked: isUnlockedCLM, open: openPaidBookCLM, first: openCuriousBook1 },
           { prefix: "myvoice-", books: MY_VOICE_BOOKS, unlocked: isUnlockedMV, open: openPaidBookMV, first: openMyVoiceBook1 },
-          { prefix: "littlediscoverers-", books: LITTLE_DISCOVERERS_BOOKS, unlocked: isUnlockedLD, open: openPaidBookLD, first: openLittleDiscoverersBook1 }
+          { prefix: "littlediscoverers-", books: LITTLE_DISCOVERERS_BOOKS, unlocked: isUnlockedLD, open: openPaidBookLD, first: openLittleDiscoverersBook1 },
+          { prefix: "littlehands-", books: LITTLE_HANDS_BOOKS, unlocked: isUnlockedHB, open: openPaidBookHB, first: openLittleHandsBook1 }
         ];
         return NEXT_BOOK_SERIES;
       }
