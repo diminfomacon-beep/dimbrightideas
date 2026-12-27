@@ -1283,8 +1283,8 @@
   /* ---------------- Adult Coloring ----------------
      Original realistic line-art pages (created for the Nook, not copied),
      redrawn Dec 27 with fewer, larger joined spaces so they are easy to
-     tap on a phone: four simple pages for everyone (vase of flowers,
-     cozy bookshelf, palm sunset, flower garden) and two harder unlock
+     tap on a phone: six simple pages for everyone (vase of flowers,
+     cozy bookshelf, palm sunset, flower garden, fish bowl, owl) and two harder unlock
      pages at 500 pts (detailed bookshelf, fairy garden). Tap a space
      and it flood-fills to the black outlines. Full-screen pop-up with
      pinch zoom + drag pan. Progress is saved on the device so a page
@@ -1301,14 +1301,16 @@
       3: { name: "Palm Sunset", src: "coloring/palm-sunset.svg?v=1" },
       4: { name: "Flower Garden", src: "coloring/flower-garden.svg?v=1" },
       5: { name: "Detailed Bookshelf", src: "coloring/cozy-bookshelf-detailed.svg?v=1", lock: 500 },
-      6: { name: "Fairy Garden", src: "coloring/fairy-garden.svg?v=3", lock: 500 }
+      6: { name: "Fairy Garden", src: "coloring/fairy-garden.svg?v=3", lock: 500 },
+      7: { name: "Fish Bowl", src: "coloring/fish-bowl.svg?v=1" },
+      8: { name: "Owl on a Branch", src: "coloring/owl-branch.svg?v=1" }
     };
     var current = COLORS[6];
     var designNo = 2;
-    var fillCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+    var fillCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 };
     try {
       var fc = JSON.parse(localStorage.getItem("apnColoringCountsV3") || "{}");
-      [1, 2, 3, 4, 5, 6].forEach(function (n) { fillCounts[n] = fc[n] || 0; });
+      [1, 2, 3, 4, 5, 6, 7, 8].forEach(function (n) { fillCounts[n] = fc[n] || 0; });
     } catch (e) {}
 
     var palettes = [];
@@ -1336,7 +1338,7 @@
     makePalette(wrap);
 
     var packRow = el("div", "apn-packrow");
-    [1, 2, 3, 4, 5, 6].forEach(function (n) {
+    [1, 2, 3, 4, 7, 8, 5, 6].forEach(function (n) {
       var locked = DESIGNS[n].lock && !unlocked(DESIGNS[n].lock);
       var b = el("button", n === designNo ? "sel" : "",
         DESIGNS[n].name + (locked ? " · " + DESIGNS[n].lock + " pts" : ""));
