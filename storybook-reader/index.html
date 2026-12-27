@@ -855,6 +855,9 @@
       }
       .begin-btn { min-height: 48px; }
       .begin-btn:disabled { opacity: .45; }
+      .next-book-row { display: flex; justify-content: center; margin-top: 12px; }
+      .next-book-row[hidden] { display: none; }
+      .next-book-btn { min-height: 56px; font-size: 1.05rem; padding: 12px 26px; border-radius: 999px; max-width: 100%; }
       .nav-btn {
         width: 60px; height: 60px; min-height: 60px; border-radius: 50%; border: 0;
         background: var(--accent); color: #fff; display: grid; place-items: center;
@@ -2661,6 +2664,10 @@
           <button id="nextBtn" class="nav-btn" type="button" aria-label="Next page">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
           </button>
+        </div>
+
+        <div class="next-book-row" id="nextBookRow" hidden>
+          <button id="nextBookBtn" class="btn btn-primary next-book-btn" type="button">Next Book</button>
         </div>
 
         <div class="scrub-row">
@@ -7508,6 +7515,7 @@
         updateReaderPreorder();
         updateAboutBookBtn();
         var fb=$("finishBanner"); if(fb) fb.hidden=true;
+        var nbr=$("nextBookRow"); if(nbr) nbr.hidden=true;
         $("wordsPanel").hidden = true;
         $("wordsBtn").setAttribute("aria-expanded", "false");
         $("wordsBtn").hidden = isWriteYourOwn();
@@ -7955,6 +7963,7 @@
         $("zonePrev").disabled = !canPrev;
         $("zoneNext").disabled = !canNext;
         updateNoWordsNote();
+        updateNextBookBtn();
         if (!$("wordsPanel").hidden) buildWordBlocks();
         saveProgress();
         checkFinished();
@@ -10507,6 +10516,74 @@
            child's profile card — keep that copy fresh too. */
         renderProfileManager();
       }
+      /* Next Book: on the last page of a series book, one big button
+         leads straight to the next book in the same series. A locked
+         next book opens the same popup as tapping it on the shelf
+         (kids see ask-a-grown-up, grown-ups get Buy). The last book
+         of a series says so and leads back to the shelf. Standalone,
+         write-your-own, adult and uploaded books get no button.
+         When a new series is wired in, add one line here. */
+      var NEXT_BOOK_SERIES = null;
+      function nextBookSeries() {
+        if (!NEXT_BOOK_SERIES) NEXT_BOOK_SERIES = [
+          { prefix: "brightminds-", books: LIBRARY_BOOKS, unlocked: isUnlocked, open: openPaidBook, first: openLibraryBook1 },
+          { prefix: "littlehearts-", books: LITTLE_HEARTS_BOOKS, unlocked: isUnlockedLH, open: openPaidBookLH, first: openLittleHeartsBook1 },
+          { prefix: "littlelearningtools-", books: LITTLE_LEARNING_TOOLS_BOOKS, unlocked: isUnlockedLLT, open: openPaidBookLLT, first: openLittleLearningToolsBook1 },
+          { prefix: "littlesteps-", books: LITTLE_STEPS_BOOKS, unlocked: isUnlockedLS, open: openPaidBookLS, first: openLittleStepsBook1 },
+          { prefix: "curious-", books: CURIOUS_BOOKS, unlocked: isUnlockedCLM, open: openPaidBookCLM, first: openCuriousBook1 },
+          { prefix: "myvoice-", books: MY_VOICE_BOOKS, unlocked: isUnlockedMV, open: openPaidBookMV, first: openMyVoiceBook1 },
+          { prefix: "littlediscoverers-", books: LITTLE_DISCOVERERS_BOOKS, unlocked: isUnlockedLD, open: openPaidBookLD, first: openLittleDiscoverersBook1 }
+        ];
+        return NEXT_BOOK_SERIES;
+      }
+      function nextBookInfo() {
+        if (!current || !current.record || !current.record.builtinId) return null;
+        var id = current.record.builtinId;
+        var list = nextBookSeries();
+        for (var i = 0; i < list.length; i++) {
+          var cfg = list[i];
+          if (id.indexOf(cfg.prefix) === 0) {
+            var n = parseInt(id.slice(cfg.prefix.length), 10);
+            if (!n || n < 1 || n > cfg.books.length) return null;
+            return { cfg: cfg, book: cfg.books[n - 1], next: cfg.books[n] || null };
+          }
+        }
+        return null;
+      }
+      function updateNextBookBtn() {
+        var row = $("nextBookRow"), btn = $("nextBookBtn");
+        if (!row || !btn) return;
+        var info = (current && visiblePages().indexOf(current.numPages) !== -1)
+          ? nextBookInfo() : null;
+        if (!info) { row.hidden = true; return; }
+        /* A next book a grown-up hid from kids stays hidden here too. */
+        if (info.next && appMode === "kids" &&
+            !shownToKids(info.cfg.prefix + info.next.n)) { row.hidden = true; return; }
+        row.hidden = false;
+        btn.disabled = false;
+        if (info.next) {
+          var locked = !info.next.free && !info.cfg.unlocked(info.next.n);
+          btn.textContent = "Next Book: " + info.next.title + (locked ? " \uD83D\uDD12" : "") + " \u203A";
+          btn.setAttribute("aria-label", "Next book: " + info.next.title + (locked ? " (locked)" : ""));
+        } else {
+          btn.textContent = "\u2605 Series complete! Back to the shelf";
+          btn.setAttribute("aria-label", "Series complete. Back to the shelf");
+        }
+      }
+      $("nextBookBtn").addEventListener("click", function () {
+        var info = nextBookInfo();
+        if (!info) return;
+        if (!info.next) { $("backBtn").click(); return; }
+        var next = info.next, cfg = info.cfg;
+        /* Leave the reader first, exactly like tapping the book on
+           the shelf: the Opening note, the locked popup and any
+           failure message all show on the shelf where they belong,
+           and narration stops with the book we are leaving. */
+        $("backBtn").click();
+        if (next.free) { cfg.first(); return; }
+        if (!cfg.unlocked(next.n)) { showBookPopup(next); return; }
+        cfg.open(next);
+      });
       function checkFinished(){
         if(!current) return;
         
