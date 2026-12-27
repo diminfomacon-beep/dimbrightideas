@@ -1296,14 +1296,14 @@
     var COLORS = ["#B5503C","#E8734A","#E8A33D","#F3D98B","#A8C256","#7FB069","#2F6F6A","#4E9BB5",
       "#31556E","#5B5EA6","#7A5C8E","#C46A8E","#E8A0B4","#8A5A3B","#FAF5EA","#2E2A26"];
     var DESIGNS = {
-      1: { name: "Vase of Flowers", src: "coloring/vase-flowers.svg?v=1" },
-      2: { name: "Cozy Bookshelf", src: "coloring/cozy-bookshelf.svg?v=3" },
-      3: { name: "Palm Sunset", src: "coloring/palm-sunset.svg?v=1" },
-      4: { name: "Flower Garden", src: "coloring/flower-garden.svg?v=1" },
-      5: { name: "Detailed Bookshelf", src: "coloring/cozy-bookshelf-detailed.svg?v=1", lock: 500 },
-      6: { name: "Fairy Garden", src: "coloring/fairy-garden.svg?v=3", lock: 500 },
-      7: { name: "Fish Bowl", src: "coloring/fish-bowl.svg?v=1" },
-      8: { name: "Owl on a Branch", src: "coloring/owl-branch.svg?v=1" }
+      1: { name: "Vase of Flowers", src: "coloring/vase-flowers.svg?v=2" },
+      2: { name: "Cozy Bookshelf", src: "coloring/cozy-bookshelf.svg?v=4" },
+      3: { name: "Palm Sunset", src: "coloring/palm-sunset.svg?v=2" },
+      4: { name: "Flower Garden", src: "coloring/flower-garden.svg?v=2" },
+      5: { name: "Detailed Bookshelf", src: "coloring/cozy-bookshelf-detailed.svg?v=2", lock: 500 },
+      6: { name: "Fairy Garden", src: "coloring/fairy-garden.svg?v=4", lock: 500 },
+      7: { name: "Fish Bowl", src: "coloring/fish-bowl.svg?v=2" },
+      8: { name: "Owl on a Branch", src: "coloring/owl-branch.svg?v=2" }
     };
     var current = COLORS[6];
     var designNo = 2;
