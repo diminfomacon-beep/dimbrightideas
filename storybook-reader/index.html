@@ -2886,11 +2886,12 @@
       <form class="dialog preorder-dialog" id="preorderForm">
         <h2>Pre-order printed copy</h2>
         <p class="preorder-book-line" id="preorderBookLine"></p>
-        <p>This is a <strong>pre-order</strong>, not an instant buy. Printed copies are <strong>$12.99 each</strong>. Add as many books and copies as you like. No payment is taken now &mdash; your email app will open with your order addressed to us. Tap Send in your email app, and we will email your final invoice to confirm payment before we mail your copies.</p>
+        <p>This is a <strong>pre-order</strong>, not an instant buy. Printed copies are <strong>$12.99 each</strong>. Add as many books and copies as you like. <strong>Order every book in a series and the bundle price applies automatically</strong> &mdash; a 6-book series is $69.99 (save $7.95) and a 10-book series is $114.99 (save $14.91). No payment is taken now &mdash; your email app will open with your order addressed to us. Tap Send in your email app, and we will email your final invoice to confirm payment before we mail your copies.</p>
         <div class="preorder-lines" id="preorderLines"></div>
         <button class="btn btn-ghost btn-small" id="preorderAddLine" type="button">+ Add another book</button>
         <div class="preorder-totals" aria-live="polite">
           <div><span>Books subtotal</span><span id="preorderSubtotal">$12.99</span></div>
+          <div id="preorderSavingsRow" hidden style="color:#1E7A46;"><span id="preorderSavingsLabel">Full-series savings</span><span id="preorderSavings">-$0.00</span></div>
           <div><span>Estimated tax (8%)</span><span id="preorderTax">$1.04</span></div>
           <div class="preorder-grand"><span>Total before shipping</span><span id="preorderTotal">$14.03</span></div>
         </div>
@@ -5321,6 +5322,7 @@
         return out;
       }
       var PREORDER_PRICE = 12.99;
+      var PREORDER_BUNDLE_PRICES = { 6: 69.99, 10: 114.99 };
       var PREORDER_TAX_RATE = 0.08;
       function money(n) { return "$" + n.toFixed(2); }
       function fillPreorderSelect(sel) {
@@ -5333,26 +5335,62 @@
           opt.textContent = b.title + " (Book " + b.n + ")";
           opt.setAttribute("data-title", b.title);
           opt.setAttribute("data-series-label", b.seriesLabel);
+          opt.setAttribute("data-series", b.series);
+          opt.setAttribute("data-n", b.n);
           g.appendChild(opt);
         });
       }
       function preorderLineEls() { return Array.prototype.slice.call(document.querySelectorAll(".preorder-line")); }
-      function updatePreorderTotals() {
-        var count = 0;
-        preorderLineEls().forEach(function (row) {
-          var q = parseInt(row.querySelector(".preorder-qty").value, 10);
-          if (!isNaN(q) && q > 0) count += Math.min(q, 99);
+      function preorderBundleSavings(lines) {
+        var catalog = preorderCatalog();
+        var sizes = {}, labels = {};
+        catalog.forEach(function (b) { sizes[b.series] = (sizes[b.series] || 0) + 1; labels[b.series] = b.seriesLabel; });
+        var bySeries = {};
+        lines.forEach(function (l) {
+          if (!bySeries[l.series]) bySeries[l.series] = {};
+          bySeries[l.series][l.n] = (bySeries[l.series][l.n] || 0) + l.qty;
         });
-        var sub = count * PREORDER_PRICE;
-        var tax = Math.round(sub * PREORDER_TAX_RATE * 100) / 100;
+        var savings = 0, bundles = [];
+        Object.keys(bySeries).forEach(function (series) {
+          var size = sizes[series];
+          var bundlePrice = PREORDER_BUNDLE_PRICES[size];
+          if (!bundlePrice) return;
+          var sets = null;
+          for (var n = 1; n <= size; n++) {
+            var q = bySeries[series][n] || 0;
+            sets = sets === null ? q : Math.min(sets, q);
+          }
+          if (sets > 0) {
+            var save = Math.round(sets * (size * PREORDER_PRICE - bundlePrice) * 100) / 100;
+            savings += save;
+            bundles.push({ seriesLabel: labels[series], size: size, sets: sets, bundlePrice: bundlePrice, savings: save });
+          }
+        });
+        return { savings: Math.round(savings * 100) / 100, bundles: bundles };
+      }
+      function updatePreorderTotals() {
+        var lines = preorderSelectedLines();
+        var count = 0;
+        lines.forEach(function (l) { count += l.qty; });
+        var sub = Math.round(count * PREORDER_PRICE * 100) / 100;
+        var bundle = preorderBundleSavings(lines);
+        var discounted = Math.round((sub - bundle.savings) * 100) / 100;
+        var tax = Math.round(discounted * PREORDER_TAX_RATE * 100) / 100;
         $("preorderSubtotal").textContent = money(sub);
+        $("preorderSavingsRow").hidden = bundle.savings <= 0;
+        if (bundle.savings > 0) {
+          $("preorderSavingsLabel").textContent = bundle.bundles.map(function (b) {
+            return "Full series: " + b.seriesLabel + (b.sets > 1 ? " x" + b.sets : "") + " (" + money(b.bundlePrice) + (b.sets > 1 ? " each" : "") + ")";
+          }).join("; ");
+          $("preorderSavings").textContent = "-" + money(bundle.savings);
+        }
         $("preorderTax").textContent = money(tax);
-        $("preorderTotal").textContent = money(sub + tax);
-        $("preorderBookLine").textContent = count + (count === 1 ? " printed copy" : " printed copies") + " \u00B7 $12.99 each";
+        $("preorderTotal").textContent = money(discounted + tax);
+        $("preorderBookLine").textContent = count + (count === 1 ? " printed copy" : " printed copies") + " \u00B7 $12.99 each" + (bundle.savings > 0 ? " \u00B7 bundle savings applied" : "");
         preorderLineEls().forEach(function (row) {
           row.querySelector(".preorder-remove").hidden = preorderLineEls().length < 2;
         });
-        return { count: count, subtotal: sub, tax: tax, total: sub + tax };
+        return { count: count, subtotal: sub, savings: bundle.savings, bundles: bundle.bundles, discounted: discounted, tax: tax, total: discounted + tax };
       }
       function addPreorderLine(key) {
         var row = document.createElement("div");
@@ -5388,7 +5426,7 @@
           var sel = row.querySelector(".preorder-book-select");
           var opt = sel.options[sel.selectedIndex];
           var q = parseInt(row.querySelector(".preorder-qty").value, 10);
-          return { key: sel.value, title: opt ? (opt.getAttribute("data-title") || opt.textContent) : "", seriesLabel: opt ? (opt.getAttribute("data-series-label") || "") : "", qty: isNaN(q) || q < 1 ? 0 : Math.min(q, 99) };
+          return { key: sel.value, title: opt ? (opt.getAttribute("data-title") || opt.textContent) : "", seriesLabel: opt ? (opt.getAttribute("data-series-label") || "") : "", series: opt ? (opt.getAttribute("data-series") || "") : "", n: opt ? parseInt(opt.getAttribute("data-n"), 10) : 0, qty: isNaN(q) || q < 1 ? 0 : Math.min(q, 99) };
         }).filter(function (l) { return l.title && l.qty > 0; });
       }
       function setPreorderMsg(text, isError) {
@@ -5495,9 +5533,15 @@
         orderLines.forEach(function (l) {
           lines.push(l.qty + " x " + l.title + " (" + l.seriesLabel + ") @ $12.99 = " + money(l.qty * PREORDER_PRICE));
         });
+        if (totals.savings > 0) {
+          totals.bundles.forEach(function (b) {
+            lines.push("Full-series bundle: " + b.seriesLabel + " (" + b.size + " books" + (b.sets > 1 ? " x " + b.sets + " sets" : "") + ") @ " + money(b.bundlePrice) + " per set \u2014 you save " + money(b.savings));
+          });
+        }
         lines.push(
           "",
           "Books subtotal: " + money(totals.subtotal),
+          (totals.savings > 0 ? "Full-series savings: -" + money(totals.savings) + "\nSubtotal after savings: " + money(totals.discounted) : "Subtotal after savings: " + money(totals.discounted)),
           "Estimated tax (8%): " + money(totals.tax),
           "Total before shipping: " + money(totals.total),
           "Shipping is not included above. Shipping is based on my address and order quantity and will be included on my final invoice, emailed to me. Pre-order \u2014 no payment taken yet; please confirm my final invoice and how to pay.",
