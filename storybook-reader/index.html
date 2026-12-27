@@ -11053,16 +11053,34 @@
            child's profile card — keep that copy fresh too. */
         renderProfileManager();
       }
-      /* Next Book: on the last page of a series book, one big button
-         leads straight to the next book in the same series. A locked
-         next book opens the same popup as tapping it on the shelf
-         (kids see ask-a-grown-up, grown-ups get Buy). The last book
-         of a series says so and leads back to the shelf. Standalone,
-         write-your-own, adult and uploaded books get no button.
-         When a new series is wired in, add one line here. */
-      var NEXT_BOOK_SERIES = null;
-      function nextBookSeries() {
-        if (!NEXT_BOOK_SERIES) NEXT_BOOK_SERIES = [
+      /* Next Book: on the last page, one big button cycles to the
+         next book the reader can actually open on the same shelf,
+         wrapping from the last back to the first.
+         - Kids shelf: all eight series in shelf order, then the
+           sample story, the free standalone stories and the
+           write-your-own books. Free readers cycle only the free
+           books (every Book 1, sample, standalones, write-your-own);
+           owned/subscription books join the cycle as they unlock,
+           and locked or grown-up-hidden books are skipped.
+         - Adult shelf: adult books only, never crossing to kids.
+           The free sample and owned/subscription books cycle;
+           a free preview's Next Book leads to the next book the
+           reader can open in full.
+         The button always says "Next Book" in words. */
+      function nextBookShelf() {
+        var id = current && current.record && current.record.builtinId;
+        if (!id) return null;
+        if (id.indexOf("adult-") === 0) {
+          return ADULT_BOOKS.map(function (book) {
+            return {
+              id: "adult-" + book.slug,
+              title: book.title,
+              accessible: !!book.freeSample || isAdultBookUnlocked(book.slug),
+              open: function () { openAdultBook(book); }
+            };
+          });
+        }
+        var series = [
           { prefix: "brightminds-", books: LIBRARY_BOOKS, unlocked: isUnlocked, open: openPaidBook, first: openLibraryBook1 },
           { prefix: "littlehearts-", books: LITTLE_HEARTS_BOOKS, unlocked: isUnlockedLH, open: openPaidBookLH, first: openLittleHeartsBook1 },
           { prefix: "littlelearningtools-", books: LITTLE_LEARNING_TOOLS_BOOKS, unlocked: isUnlockedLLT, open: openPaidBookLLT, first: openLittleLearningToolsBook1 },
@@ -11072,19 +11090,43 @@
           { prefix: "littlediscoverers-", books: LITTLE_DISCOVERERS_BOOKS, unlocked: isUnlockedLD, open: openPaidBookLD, first: openLittleDiscoverersBook1 },
           { prefix: "littlehands-", books: LITTLE_HANDS_BOOKS, unlocked: isUnlockedHB, open: openPaidBookHB, first: openLittleHandsBook1 }
         ];
-        return NEXT_BOOK_SERIES;
+        var shelf = [];
+        series.forEach(function (cfg) {
+          cfg.books.forEach(function (book) {
+            shelf.push({
+              id: cfg.prefix + book.n,
+              title: book.title,
+              accessible: (!!book.free || cfg.unlocked(book.n)) &&
+                (appMode !== "kids" || shownToKids(cfg.prefix + book.n)),
+              open: function () { if (book.free) cfg.first(); else cfg.open(book); }
+            });
+          });
+        });
+        shelf.push({
+          id: "sample-little-star",
+          title: "The Little Star Who Collected Wishes",
+          accessible: true,
+          open: openSampleBook
+        });
+        STANDALONE_FREE_BOOKS.concat(WRITE_YOUR_OWN_BOOKS).forEach(function (book) {
+          shelf.push({
+            id: book.builtinId,
+            title: book.title,
+            accessible: true,
+            open: function () { openStandaloneFreeBook(book); }
+          });
+        });
+        return shelf;
       }
       function nextBookInfo() {
-        if (!current || !current.record || !current.record.builtinId) return null;
-        var id = current.record.builtinId;
-        var list = nextBookSeries();
-        for (var i = 0; i < list.length; i++) {
-          var cfg = list[i];
-          if (id.indexOf(cfg.prefix) === 0) {
-            var n = parseInt(id.slice(cfg.prefix.length), 10);
-            if (!n || n < 1 || n > cfg.books.length) return null;
-            return { cfg: cfg, book: cfg.books[n - 1], next: cfg.books[n] || null };
-          }
+        var shelf = nextBookShelf();
+        if (!shelf) return null;
+        var id = current.record.builtinId, at = -1;
+        for (var i = 0; i < shelf.length; i++) if (shelf[i].id === id) { at = i; break; }
+        if (at === -1) return null;
+        for (var step = 1; step <= shelf.length; step++) {
+          var next = shelf[(at + step) % shelf.length];
+          if (next.accessible && next.id !== id) return { next: next };
         }
         return null;
       }
@@ -11094,33 +11136,19 @@
         var info = (current && visiblePages().indexOf(current.numPages) !== -1)
           ? nextBookInfo() : null;
         if (!info) { row.hidden = true; return; }
-        /* A next book a grown-up hid from kids stays hidden here too. */
-        if (info.next && appMode === "kids" &&
-            !shownToKids(info.cfg.prefix + info.next.n)) { row.hidden = true; return; }
         row.hidden = false;
         btn.disabled = false;
-        if (info.next) {
-          var locked = !info.next.free && !info.cfg.unlocked(info.next.n);
-          btn.textContent = "Next Book: " + info.next.title + (locked ? " \uD83D\uDD12" : "") + " \u203A";
-          btn.setAttribute("aria-label", "Next book: " + info.next.title + (locked ? " (locked)" : ""));
-        } else {
-          btn.textContent = "\u2605 Series complete! Back to the shelf";
-          btn.setAttribute("aria-label", "Series complete. Back to the shelf");
-        }
+        btn.textContent = "Next Book: " + info.next.title + " \u203A";
+        btn.setAttribute("aria-label", "Next book: " + info.next.title);
       }
       $("nextBookBtn").addEventListener("click", function () {
         var info = nextBookInfo();
         if (!info) return;
-        if (!info.next) { $("backBtn").click(); return; }
-        var next = info.next, cfg = info.cfg;
         /* Leave the reader first, exactly like tapping the book on
-           the shelf: the Opening note, the locked popup and any
-           failure message all show on the shelf where they belong,
-           and narration stops with the book we are leaving. */
+           the shelf, so opening notes show where they belong and
+           narration stops with the book we are leaving. */
         $("backBtn").click();
-        if (next.free) { cfg.first(); return; }
-        if (!cfg.unlocked(next.n)) { showBookPopup(next); return; }
-        cfg.open(next);
+        info.next.open();
       });
       function checkFinished(){
         if(!current) return;
