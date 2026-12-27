@@ -526,8 +526,8 @@
     rewardsBody.appendChild(el("p", null,
       "Earn: Daily Challenge 100 · each game 10 once a day · 7-day streak bonus 200. " +
       "Discount codes cannot be combined — one code per order."));
-    rewardsBody.appendChild(rewardRow("500 points — Coloring Pack 2",
-      "The Fairy Garden page in Adult Coloring.", 500, null, 0));
+    rewardsBody.appendChild(rewardRow("500 points — Harder Coloring Pages",
+      "The Detailed Bookshelf and Fairy Garden pages in Adult Coloring.", 500, null, 0));
     rewardsBody.appendChild(rewardRow("1,500 points — Jigsaw Pack 2 + Memory Set 2",
       "Five more rotating jigsaw pictures and a second set of Memory artwork.", 1500, null, 0));
     rewardsBody.appendChild(rewardRow("3,000 points — 10% off the gift shop",
@@ -1281,27 +1281,34 @@
   }
 
   /* ---------------- Adult Coloring ----------------
-     Original detailed line-art pages (created for the Nook, not copied):
-     Pack 1 Cozy Bookshelf, Pack 2 Fairy Garden (500 pts). Tap a space
+     Original realistic line-art pages (created for the Nook, not copied),
+     redrawn Dec 27 with fewer, larger joined spaces so they are easy to
+     tap on a phone: four simple pages for everyone (vase of flowers,
+     cozy bookshelf, palm sunset, flower garden) and two harder unlock
+     pages at 500 pts (detailed bookshelf, fairy garden). Tap a space
      and it flood-fills to the black outlines. Full-screen pop-up with
-     pinch zoom + drag pan for the little spaces. Progress is saved on
-     the device so a page can be finished over several sittings. */
+     pinch zoom + drag pan. Progress is saved on the device so a page
+     can be finished over several sittings. */
   function buildColoring(p) {
-    how(p, "Pick a color, then tap any space to fill it. Tap Full screen for a big page you can pinch to zoom.");
+    how(p, "Pick a color, then tap a big space to fill it. Tap Full screen for a bigger page you can pinch to zoom.");
     var wrap = el("div"); p.appendChild(wrap);
     var st = status(p);
     var COLORS = ["#B5503C","#E8734A","#E8A33D","#F3D98B","#A8C256","#7FB069","#2F6F6A","#4E9BB5",
       "#31556E","#5B5EA6","#7A5C8E","#C46A8E","#E8A0B4","#8A5A3B","#FAF5EA","#2E2A26"];
     var DESIGNS = {
-      1: { name: "Cozy Bookshelf", src: "coloring/cozy-bookshelf.svg?v=2" },
-      2: { name: "Fairy Garden", src: "coloring/fairy-garden.svg?v=2" }
+      1: { name: "Vase of Flowers", src: "coloring/vase-flowers.svg?v=1" },
+      2: { name: "Cozy Bookshelf", src: "coloring/cozy-bookshelf.svg?v=3" },
+      3: { name: "Palm Sunset", src: "coloring/palm-sunset.svg?v=1" },
+      4: { name: "Flower Garden", src: "coloring/flower-garden.svg?v=1" },
+      5: { name: "Detailed Bookshelf", src: "coloring/cozy-bookshelf-detailed.svg?v=1", lock: 500 },
+      6: { name: "Fairy Garden", src: "coloring/fairy-garden.svg?v=3", lock: 500 }
     };
     var current = COLORS[6];
-    var designNo = 1;
-    var fillCounts = { 1: 0, 2: 0 };
+    var designNo = 2;
+    var fillCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
     try {
-      var fc = JSON.parse(localStorage.getItem("apnColoringCounts") || "{}");
-      fillCounts[1] = fc[1] || 0; fillCounts[2] = fc[2] || 0;
+      var fc = JSON.parse(localStorage.getItem("apnColoringCountsV3") || "{}");
+      [1, 2, 3, 4, 5, 6].forEach(function (n) { fillCounts[n] = fc[n] || 0; });
     } catch (e) {}
 
     var palettes = [];
@@ -1329,11 +1336,12 @@
     makePalette(wrap);
 
     var packRow = el("div", "apn-packrow");
-    [1, 2].forEach(function (n) {
-      var b = el("button", n === 1 ? "sel" : "",
-        n === 1 ? DESIGNS[1].name : (unlocked(500) ? DESIGNS[2].name : DESIGNS[2].name + " · 500 pts"));
+    [1, 2, 3, 4, 5, 6].forEach(function (n) {
+      var locked = DESIGNS[n].lock && !unlocked(DESIGNS[n].lock);
+      var b = el("button", n === designNo ? "sel" : "",
+        DESIGNS[n].name + (locked ? " · " + DESIGNS[n].lock + " pts" : ""));
       b.type = "button";
-      b.disabled = n === 2 && !unlocked(500);
+      b.disabled = !!locked;
       b.addEventListener("click", function () {
         if (designNo === n) return;
         savePage();
@@ -1373,9 +1381,9 @@
     function savePage() {
       if (!pageReady) return;
       try {
-        localStorage.setItem("apnColoringPageV2" + designNo,
+        localStorage.setItem("apnColoringPageV3" + designNo,
           canvas.toDataURL("image/jpeg", 0.88));
-        localStorage.setItem("apnColoringCounts", JSON.stringify(fillCounts));
+        localStorage.setItem("apnColoringCountsV3", JSON.stringify(fillCounts));
       } catch (e) { /* storage full/private: page still works this visit */ }
     }
     function loadDesign() {
@@ -1396,7 +1404,7 @@
         pageReady = true;
         /* restore saved coloring for this design, if any */
         var saved = null;
-        try { saved = localStorage.getItem("apnColoringPageV2" + designNo); } catch (e) {}
+        try { saved = localStorage.getItem("apnColoringPageV3" + designNo); } catch (e) {}
         if (saved) {
           var simg = new Image();
           simg.onload = function () {
@@ -1619,7 +1627,7 @@
     loadDesign();
     againBtn(p, "Start fresh", function () {
       fillCounts[designNo] = 0;
-      try { localStorage.removeItem("apnColoringPageV2" + designNo); } catch (e) {}
+      try { localStorage.removeItem("apnColoringPageV3" + designNo); } catch (e) {}
       loadDesign();
     });
   }
