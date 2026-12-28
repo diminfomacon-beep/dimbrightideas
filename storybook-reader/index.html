@@ -2752,7 +2752,7 @@
             </select>
           </label>
           <span class="spacer"></span>
-          <button id="keepBtn" class="btn btn-ghost" type="button" aria-pressed="false" aria-label="Keep reading the whole book" title="Keep reading the whole book">Keep reading</button>
+          <button id="keepBtn" class="btn btn-ghost" type="button" aria-pressed="true" aria-label="Keep reading the whole book" title="Keep reading the whole book">Keep reading</button>
           <button id="wordsBtn" class="btn btn-ghost" type="button" aria-expanded="false" aria-label="Words for these pages" title="Words for these pages">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>
           </button>
@@ -8648,7 +8648,7 @@
       function stopIosAudioSession() {
         if (iosSessionAudio && !iosSessionAudio.paused) iosSessionAudio.pause();
       }
-      var speakToken = 0, narrationPaused = false, narrationActive = false, keepReading = false;
+      var speakToken = 0, narrationPaused = false, narrationActive = false, keepReading = true;
       var VOICE_KEY = "storybook-voice-v1";
       var SPEED_KEY = "storybook-speed-v1";
       var narrationSpeed = 1;
