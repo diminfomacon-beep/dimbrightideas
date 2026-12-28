@@ -11424,8 +11424,14 @@
           var on = t.id === which;
           $(t.tab).setAttribute("aria-selected", String(on));
           $(t.tab).setAttribute("aria-expanded", String(on));
-          $(t.panel).hidden = !on;
         });
+        /* Several series tabs share seriesActPanel: a panel is shown
+           when ANY tab pointing at it is the open one. (Setting hidden
+           per-tab made the last series win, so only Little Hands
+           activities popped up.) */
+        var shownPanels = {};
+        CORNER_TABS.forEach(function(t){ if (t.id === which) shownPanels[t.panel] = true; });
+        CORNER_TABS.forEach(function(t){ $(t.panel).hidden = !shownPanels[t.panel]; });
       }
       CORNER_TABS.forEach(function(t){
         $(t.tab).addEventListener("click", function(){
