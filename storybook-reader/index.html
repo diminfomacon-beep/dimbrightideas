@@ -2307,7 +2307,7 @@
               <button id="uploadInfoBtn" class="info-cue" type="button" aria-label="How adding a book works" aria-expanded="false" aria-controls="uploadTip">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="0.4" fill="currentColor"/></svg>
               </button>
-              <p class="upload-tip" id="uploadTip" role="tooltip">Add any PDF and it opens like a real storybook — drag the pages to turn them, and tap &ldquo;Read to me&rdquo; to hear it read aloud. Adding a picture book with no words? Tick &ldquo;Write-your-own story&rdquo; and kids write the story on each page themselves. On a computer, you can also drag a PDF file onto this page to add it.</p>
+              <p class="upload-tip" id="uploadTip" role="tooltip">Add any PDF and it opens like a real storybook — drag the pages to turn them, and tap &ldquo;Read to me&rdquo; to hear it read aloud. A gift book from D.I.M. Bright Ideas already has its narration inside — add it the same way and Read to me plays the recorded voice. Adding a picture book with no words? Tick &ldquo;Write-your-own story&rdquo; and kids write the story on each page themselves. On a computer, you can also drag a PDF file onto this page to add it.</p>
             </div>
             <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden />
             <p class="upload-note" id="uploadNote">Books you add are saved on this device only.</p>
@@ -9460,7 +9460,20 @@
         if (builtinId === "pippa-book-2") return [1, 3];
         return [2];
       }
+      var giftAudioUrls = {};
       function recordedConfigFor(rec) {
+        /* Gift book: narration embedded in the uploaded PDF itself,
+           saved on this device with the book — never public. */
+        if (rec && rec.giftNarration && rec.giftAudio) {
+          if (!giftAudioUrls[rec.id]) {
+            giftAudioUrls[rec.id] = URL.createObjectURL(rec.giftAudio);
+          }
+          return {
+            url: giftAudioUrls[rec.id],
+            lastPage: rec.giftNarration.lastPage,
+            segments: rec.giftNarration.segments
+          };
+        }
         var cfg = (rec && RECORDED_BOOKS[rec.builtinId]) || null;
         /* A paid adult book's free preview shares the whole book's
            builtinId, but its narration is gated with the book — in
@@ -10203,6 +10216,31 @@
               addedAt: Date.now()
             };
             pendingUpload = { rec: rec, pdf: pdf, buf: buf };
+            /* A gift PDF carries dimmi-narration.mp3 + .json inside
+               it. Pull them out so Read to me plays the recorded
+               voice; a plain PDF simply has neither. */
+            if (pdf.getAttachments) {
+              pdf.getAttachments().then(function (atts) {
+                if (!atts || !pendingUpload || pendingUpload.rec !== rec) return;
+                var man = atts["dimmi-narration.json"];
+                var aud = atts["dimmi-narration.mp3"];
+                if (!man || !aud) return;
+                try {
+                  var meta = JSON.parse(new TextDecoder().decode(man.content));
+                  if (!meta || !meta.segments) return;
+                  rec.giftNarration = { segments: meta.segments, lastPage: meta.lastPage || pdf.numPages };
+                  rec.giftAudio = new Blob([aud.content], { type: "audio/mpeg" });
+                  if (meta.title) {
+                    rec.name = meta.title;
+                    $("choiceBookName").textContent = "\u201C" + rec.name + "\u201D";
+                  }
+                  if (meta.words) rec.words = meta.words;
+                  rec.writeYourOwn = false;
+                  $("choiceWriteYourOwn").checked = false;
+                  $("choiceWriteHint").hidden = true;
+                } catch (e) {}
+              }).catch(function () {});
+            }
             setLibMsg("");
             $("choiceBookName").textContent = "\u201C" + rec.name + "\u201D";
             $("choiceWriteYourOwn").checked = false;
@@ -10242,7 +10280,7 @@
         pendingUpload = null;
         $("choiceOverlay").hidden = true;
         if (!up) return;
-        up.rec.writeYourOwn = !!$("choiceWriteYourOwn").checked;
+        up.rec.writeYourOwn = up.rec.giftNarration ? false : !!$("choiceWriteYourOwn").checked;
         
         uploadSlotFree().then(function (slotFree) {
           if (slotFree === "lapsed") { setLibMsg(LAPSED_MSG); return; }
