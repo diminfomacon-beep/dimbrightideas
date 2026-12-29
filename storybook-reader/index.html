@@ -5857,10 +5857,16 @@
         if (!emailAuthReady()) return;
         var email = needEmail(); if (!email) return;
         setAccountMsg("Sending a password reset email to " + email + "\u2026");
+        var resetMsg = "If an account exists for " + email + ", you\u2019ll receive an email with a link to choose a new password. Please check your inbox and spam folder. Or use the emailed sign-in link above \u2014 no password needed.";
         authObj.sendPasswordResetEmail(email).then(function () {
-          setAccountMsg("Check your email at " + email + " for a link to choose a new password. Or use the emailed sign-in link above \u2014 no password needed.");
+          setAccountMsg(resetMsg);
         }).catch(function (e) {
-          setAccountMsg("The reset email couldn\u2019t be sent: " + friendlyAuthError(e, "emailPassword"), true);
+          var code = (e && e.code) || "";
+          if (code === "auth/user-not-found" || code === "auth/invalid-credential" || code === "auth/invalid-login-credentials") {
+            setAccountMsg(resetMsg);
+          } else {
+            setAccountMsg("The reset email couldn\u2019t be sent: " + friendlyAuthError(e, "emailPassword"), true);
+          }
         });
       });
       $("emailPasswordInput").addEventListener("keydown", function (ev) {
