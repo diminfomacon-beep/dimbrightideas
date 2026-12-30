@@ -2928,7 +2928,7 @@
                  them; showBookPopup just unhides the presenter's picture.
                  (A portrait built by script at runtime points at an
                  assets/ path that does not exist on the live page.) -->
-            <span id="bookPopupPortrait"><img data-host="mochi" data-pic="mochi" alt="" /><img data-host="leo" data-pic="leo" alt="" hidden /><img data-host="rosie" data-pic="rosie" alt="" hidden /><img data-host="finn" data-pic="finn" alt="" hidden /><img data-host="bramble" data-pic="bramble" alt="" hidden /><img data-host="wren" data-pic="wren" alt="" hidden /><img data-host="rex" data-pic="rex" alt="" hidden /><img data-host="petal" data-pic="petal" alt="" hidden /><img data-host="bobo" data-pic="bobo" alt="" hidden /><img data-host="lumi" data-pic="lumi" alt="" hidden /><img data-host="nova" data-pic="nova" alt="" hidden /><img data-host="bolt" data-pic="bolt" alt="" hidden /><img data-host="ollie" data-pic="ollie" alt="" hidden /><img data-host="ember" data-pic="ember" alt="" hidden /></span>
+            <span id="bookPopupPortrait"><img data-host="lumi" data-pic="lumi" alt="" hidden /><img data-host="finn" data-pic="finn" alt="" hidden /><img data-host="mochi" data-pic="mochi" alt="" /><img data-host="wren" data-pic="wren" alt="" hidden /><img data-host="bramble" data-pic="bramble" alt="" hidden /><img data-host="clover" data-pic="clover" alt="" hidden /><img data-host="hazel" data-pic="hazel" alt="" hidden /><img data-host="buzzy" data-pic="buzzy" alt="" hidden /></span>
             <span class="book-popup-lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M12 2.6a5.1 5.1 0 0 0-5.1 5.1v2.5h2.5V7.7a2.6 2.6 0 1 1 5.2 0v2.5h2.5V7.7A5.1 5.1 0 0 0 12 2.6Z" fill="#5B3413"/><rect x="4.4" y="9.8" width="15.2" height="11.4" rx="2.6" fill="#5B3413"/><circle cx="12" cy="14.4" r="1.9" fill="#FFC93C"/><rect x="11.05" y="15.3" width="1.9" height="3.2" rx="0.95" fill="#FFC93C"/></svg></span>
           </div>
         </div>
@@ -5314,26 +5314,47 @@
       $("buyBackBtn").addEventListener("click", closeBuyPage);
 
       
+      /* Locked-book popup hosts: ONLY the current 8 reading buddies
+         (Lumi, Finn, Mochi, Wren, Bramble, Clover, Hazel, Buzzy).
+         Retired buddies (Leo, Rosie, Rex, Petal, Bobo, Nova, Bolt,
+         Ollie, Ember) must never present a popup again. */
+      var POPUP_BUDDIES = [
+        { name: "Lumi", file: "lumi" }, { name: "Finn", file: "finn" },
+        { name: "Mochi", file: "mochi" }, { name: "Wren", file: "wren" },
+        { name: "Bramble", file: "bramble" }, { name: "Clover", file: "clover" },
+        { name: "Hazel", file: "hazel" }, { name: "Buzzy", file: "buzzy" }
+      ];
       var BOOK_HOSTS = {
-        "Miles": { name: "Leo", file: "leo" },
-        "Nia": { name: "Rosie", file: "rosie" },
+        "Miles": { name: "Buzzy", file: "buzzy" },
+        "Nia": { name: "Clover", file: "clover" },
         "Pip": { name: "Finn", file: "finn" },
         "Theo": { name: "Bramble", file: "bramble" },
         "Tilly": { name: "Wren", file: "wren" },
-        "Kai": { name: "Rex", file: "rex" },
-        "Lily": { name: "Petal", file: "petal" },
-        "Noah": { name: "Bobo", file: "bobo" },
+        "Kai": { name: "Buzzy", file: "buzzy" },
+        "Lily": { name: "Hazel", file: "hazel" },
+        "Noah": { name: "Mochi", file: "mochi" },
         "Zoe": { name: "Lumi", file: "lumi" },
-        "Eli": { name: "Nova", file: "nova" },
-        "Squirrel": { name: "Finn", file: "finn" },
-        "Puppy": { name: "Rex", file: "rex" },
-        "Frog": { name: "Wren", file: "wren" },
+        "Eli": { name: "Clover", file: "clover" },
+        "Ben": { name: "Bramble", file: "bramble" },
+        "Ella": { name: "Wren", file: "wren" },
+        "Lizzie": { name: "Hazel", file: "hazel" },
+        "Liam": { name: "Finn", file: "finn" },
+        "Jun": { name: "Lumi", file: "lumi" },
+        "Sofia": { name: "Wren", file: "wren" },
+        "Jordan": { name: "Buzzy", file: "buzzy" },
+        "Leila": { name: "Clover", file: "clover" },
+        "Micah": { name: "Mochi", file: "mochi" },
+        "Amara": { name: "Hazel", file: "hazel" },
+        "Ava": { name: "Wren", file: "wren" },
+        "Squirrel": { name: "Bramble", file: "bramble" },
+        "Puppy": { name: "Clover", file: "clover" },
+        "Frog": { name: "Hazel", file: "hazel" },
         "Elephant": { name: "Mochi", file: "mochi" },
-        "Scissors": { name: "Bolt", file: "bolt" },
-        "Crayon": { name: "Petal", file: "petal" },
-        "Owl": { name: "Ollie", file: "ollie" },
-        "Notebook": { name: "Lumi", file: "lumi" },
-        "Butterfly": { name: "Ember", file: "ember" }
+        "Scissors": { name: "Buzzy", file: "buzzy" },
+        "Crayon": { name: "Clover", file: "clover" },
+        "Owl": { name: "Lumi", file: "lumi" },
+        "Notebook": { name: "Finn", file: "finn" },
+        "Butterfly": { name: "Buzzy", file: "buzzy" }
       };
       var DEFAULT_HOST = { name: "Mochi", file: "mochi" };
       var popupBook = null; // the locked book the popup is showing
@@ -5349,6 +5370,12 @@
         var kids = appMode === "kids";
         $("bookPopupBand").style.backgroundColor = lb.color;
         var host = BOOK_HOSTS[lb.character] || DEFAULT_HOST;
+        /* Amaya (Little Discoverers) and Niko (Little Hands) carry
+           every book in their series, so rotate through all 8 buddies
+           by book number instead of showing the same host 9 times. */
+        if (lb.character === "Amaya" || lb.character === "Niko") {
+          host = POPUP_BUDDIES[(lb.n + (lb.character === "Niko" ? 3 : 0)) % POPUP_BUDDIES.length];
+        }
         
         var portraitImgs = $("bookPopupPortrait").querySelectorAll("img");
         for (var pi = 0; pi < portraitImgs.length; pi++) {
