@@ -1473,9 +1473,31 @@
 
       /* ---------- Account (sign-in) ---------- */
       .account-row {
-        margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-        flex: 1 1 260px; padding: 2px;
+        margin: 4px 0 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        flex: 1 1 100%; padding: 14px;
+        background: var(--panel); border: 2px solid #C9A24B; border-radius: 18px;
+        box-shadow: var(--shadow-soft);
       }
+      #signInTopBtn { margin-left: auto; }
+      .home-menu {
+        flex: 1 1 100%; display: flex; flex-direction: column; gap: 8px;
+        margin-top: 4px; padding: 12px;
+        background: var(--panel); border: 2px solid #C9A24B; border-radius: 18px;
+        box-shadow: var(--shadow-soft);
+      }
+      .home-menu[hidden] { display: none; }
+      .home-menu .btn { justify-content: space-between; text-align: left; }
+      .home-menu-toggle {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; flex-wrap: wrap; padding: 10px 4px 2px;
+        border-top: 2px solid var(--line);
+      }
+      .home-menu-toggle p { margin: 2px 0 0; font-weight: 700; color: var(--ink-soft); }
+      .home-menu-toggle p[hidden] { display: none; }
+      body.kids-hidden-adult #viewKidsShelfBtn,
+      body.kids-hidden-adult #kidsShelfBlock,
+      body.kids-hidden-adult #profileManager,
+      body.kids-hidden-adult #kidsFeelingsCard { display: none !important; }
       .account-row[hidden] { display: none; }
       #signOutBtn {
         background: #fff; border: 2px solid #e3d3ae; color: #6b5136;
@@ -2027,7 +2049,7 @@
       <!-- ================= Library ================= -->
       <section id="libraryView">
         <div class="mode-row">
-          <button id="shelfHomeBtn" class="home-btn" type="button" aria-label="Back to the top of the bookshelf" title="Back to the top of the bookshelf">
+          <button id="shelfHomeBtn" class="home-btn" type="button" aria-label="Home menu" title="Home" aria-haspopup="true" aria-expanded="false" aria-controls="homeMenu">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M9.8 20v-5.2h4.4V20"/></svg>
           </button>
           <span class="mode-label" id="modeLabel">Adult mode</span>
@@ -2035,8 +2057,9 @@
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
             Grown-Ups
           </button>
-        <div class="account-row" id="accountRow">
-          <p class="account-status" id="accountStatus">You&rsquo;re reading as a guest. Try one of our free books, or sign in and subscribe to access all the books.</p>
+          <button id="signInTopBtn" class="btn btn-ghost btn-small" type="button" aria-expanded="false" aria-controls="accountRow">Sign in</button>
+        <div class="account-row" id="accountRow" hidden>
+          <p class="account-status" id="accountStatus">Reading as a guest.</p>
           <button id="signInBtn" class="btn btn-signin" type="button">
             <span class="g-chip" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.58v2.97h3.87c2.27-2.09 3.57-5.17 3.57-8.74z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-2.97c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.07A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.31A7.2 7.2 0 0 1 4.89 12c0-.8.14-1.58.38-2.31V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.07z"/><path fill="#EA4335" d="M12 4.73c1.76 0 3.35.61 4.6 1.8l3.44-3.44A11.98 11.98 0 0 0 12 0 11.99 11.99 0 0 0 1.29 6.62l3.98 3.07C6.22 6.84 8.87 4.73 12 4.73z"/></svg></span>
             Sign in with Google
@@ -2061,8 +2084,21 @@
           <button id="signOutBtn" class="btn btn-ghost btn-small" type="button" hidden>Sign out</button>
           <button id="subscribeBtn" class="btn btn-primary btn-small" type="button" hidden>Subscribe</button>
         </div>
-        <p id="accountMsg" class="account-msg" role="status"></p>
-          <button id="kidsModeBtn" class="btn btn-ghost btn-small" type="button" hidden>Switch to Kids mode</button>
+        <p id="accountMsg" class="account-msg" role="status" hidden></p>
+          <div class="home-menu" id="homeMenu" role="menu" aria-label="Home menu" hidden>
+            <button id="kidsModeBtn" class="btn btn-ghost" type="button" role="menuitem">Switch to Kids Mode <span aria-hidden="true">&rsaquo;</span></button>
+            <button id="accountSettingsBtn" class="btn btn-ghost" type="button" role="menuitem">My account &amp; settings <span aria-hidden="true">&rsaquo;</span></button>
+            <div class="home-menu-toggle">
+              <div>
+                <strong>Kids on the adult home screen</strong>
+                <p id="kidsOnAdultDesc">Kids features visible on this page.</p>
+              </div>
+              <button id="kidsOnAdultToggle" class="mode-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Kids on the adult home screen">
+                <span class="mode-switch-track" aria-hidden="true"><span class="mode-switch-knob"></span></span>
+                <span id="kidsOnAdultState">On</span>
+              </button>
+            </div>
+          </div>
         </div>
         <h1 style="margin:0 0 6px;text-align:center;font-family:Georgia,serif;font-size:clamp(1.5rem,6vw,2.3rem);letter-spacing:.04em;color:#1f4d3a;text-shadow:0 1px 0 rgba(201,162,39,.55)">DimmiVU Story Nook</h1>
         <div class="hero-card">
@@ -5664,11 +5700,13 @@
           $("emailLoginPanel").hidden = true;
           $("signOutBtn").hidden = false;
         } else {
-          status.textContent = "You\u2019re reading as a guest. Try one of our free books, or sign in and subscribe to access all the books.";
+          status.textContent = "Reading as a guest.";
           $("signInBtn").hidden = false;
           $("emailSignInBtn").hidden = false;
           $("signOutBtn").hidden = true;
         }
+        var topBtn = $("signInTopBtn");
+        if (topBtn) topBtn.textContent = authUser ? "Account" : "Sign in";
         updateSubscribeBtn();
       }
       function initAuth() {
@@ -10431,6 +10469,12 @@
          reader; on the shelf itself, home means back to the top. */
       $("homeBtn").addEventListener("click", function () { $("backBtn").click(); });
       $("shelfHomeBtn").addEventListener("click", function () {
+        if (typeof appMode !== "undefined" && appMode === "adult") {
+          var menu = $("homeMenu");
+          menu.hidden = !menu.hidden;
+          this.setAttribute("aria-expanded", menu.hidden ? "false" : "true");
+          return;
+        }
         window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
       });
       $("soundBtn").addEventListener("click", function () {
@@ -11280,7 +11324,7 @@
         var kfc=$("kidsFeelingsCard"), kfl=$("kidsFeelingsList");
         if(kfc&&kfl){
           var adult=typeof appMode==="undefined"||appMode!=="kids";
-          kfc.hidden=!adult;
+          kfc.hidden=!adult||(typeof kidsOnAdultHome!=="undefined"&&!kidsOnAdultHome);
           if(adult){
             kfl.innerHTML="";
             profileState.profiles.forEach(function(pr){
@@ -13737,6 +13781,22 @@
       var ADULT_EMPTY = "No books of your own yet — tap \u201CAdd a book (PDF)\u201D below and it will be stacked here on the shelf, ready to read.";
       function storedPin() { try { return localStorage.getItem(PIN_KEY) || ""; } catch (e) { return ""; } }
       
+      var accountPanelOpen = false;
+      var kidsOnAdultHome = true;
+      try { kidsOnAdultHome = localStorage.getItem("storybook-kids-on-adult-home") !== "0"; } catch (e) {}
+      function applyKidsOnAdultToggle() {
+        var adult = typeof appMode === "undefined" || appMode === "adult";
+        document.body.classList.toggle("kids-hidden-adult", adult && !kidsOnAdultHome);
+        var t = $("kidsOnAdultToggle");
+        if (t) {
+          t.classList.toggle("is-on", kidsOnAdultHome);
+          t.setAttribute("aria-checked", kidsOnAdultHome ? "true" : "false");
+        }
+        var st = $("kidsOnAdultState");
+        if (st) st.textContent = kidsOnAdultHome ? "On" : "Off";
+        var desc = $("kidsOnAdultDesc");
+        if (desc) desc.hidden = !kidsOnAdultHome;
+      }
       var kidsShelfOpen = false;
       var adultShelfOpen = false;
       var myShelfOpen = false;
@@ -13912,8 +13972,16 @@
       });
       function applyMode() {
         var adult = appMode === "adult";
-        $("accountRow").hidden = !adult;
-        $("accountMsg").hidden = !adult;
+        if (!adult) accountPanelOpen = false;
+        $("accountRow").hidden = !adult || !accountPanelOpen;
+        $("accountMsg").hidden = !adult || !accountPanelOpen;
+        $("signInTopBtn").hidden = !adult;
+        $("signInTopBtn").setAttribute("aria-expanded", accountPanelOpen ? "true" : "false");
+        if (!adult) {
+          $("homeMenu").hidden = true;
+          $("shelfHomeBtn").setAttribute("aria-expanded", "false");
+        }
+        applyKidsOnAdultToggle();
         /* The hero card wears a big KIDS pill under its golden accent
            line in Kids mode only — Adult mode's card stays as it was. */
         $("heroPlate").textContent = adult ? "Welcome" : activeProfile().name;
@@ -14018,7 +14086,45 @@
       $("grownUpsBtn").addEventListener("click", function () {
         openPinDialog(storedPin() ? "enter" : "setup");
       });
+      $("signInTopBtn").addEventListener("click", function () {
+        accountPanelOpen = !accountPanelOpen;
+        $("accountRow").hidden = !accountPanelOpen;
+        $("accountMsg").hidden = !accountPanelOpen;
+        this.setAttribute("aria-expanded", accountPanelOpen ? "true" : "false");
+      });
+      $("accountSettingsBtn").addEventListener("click", function () {
+        $("homeMenu").hidden = true;
+        $("shelfHomeBtn").setAttribute("aria-expanded", "false");
+        accountPanelOpen = true;
+        $("accountRow").hidden = false;
+        $("accountMsg").hidden = false;
+        $("signInTopBtn").setAttribute("aria-expanded", "true");
+        window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+      });
+      $("kidsOnAdultToggle").addEventListener("click", function () {
+        kidsOnAdultHome = !kidsOnAdultHome;
+        try { localStorage.setItem("storybook-kids-on-adult-home", kidsOnAdultHome ? "1" : "0"); } catch (e) {}
+        if (!kidsOnAdultHome) kidsShelfOpen = false;
+        applyKidsOnAdultToggle();
+        updateShelfToggles();
+        if (typeof renderFeelings === "function") renderFeelings();
+      });
+      document.addEventListener("click", function (e) {
+        var menu = $("homeMenu");
+        if (!menu.hidden && !menu.contains(e.target) && !$("shelfHomeBtn").contains(e.target)) {
+          menu.hidden = true;
+          $("shelfHomeBtn").setAttribute("aria-expanded", "false");
+        }
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !$("homeMenu").hidden) {
+          $("homeMenu").hidden = true;
+          $("shelfHomeBtn").setAttribute("aria-expanded", "false");
+        }
+      });
       $("kidsModeBtn").addEventListener("click", function () {
+        $("homeMenu").hidden = true;
+        $("shelfHomeBtn").setAttribute("aria-expanded", "false");
         setLeftInKidsMode(true);
         appMode = "kids";
         applyMode();
