@@ -1118,6 +1118,11 @@
       /* Play Nook tabs: Memory match | Word search | Word scramble | Riddles */
       .corner-tabs { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px; }
       .nook-sub { font-family:"Baloo 2",sans-serif; font-size:1.15rem; margin:14px 0 10px; }
+      /* One game/activity at a time: the menu cards hide and only the
+         tapped game shows, with this back bar on top of it. */
+      .play-nook-backbar { display:flex; align-items:center; gap:12px; margin:6px 0 14px; }
+      .play-nook-backbar[hidden] { display:none; }
+      .play-nook-backtitle { font-family:"Baloo 2",sans-serif; font-size:1.15rem; font-weight:800; }
       .corner-tab { min-height:96px; padding:12px; border-radius:18px; border:3px solid rgba(255,255,255,.7); color:#fff; font-weight:800; font-size:1rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; box-shadow:0 6px 14px rgba(0,0,0,.18); overflow:hidden; }
       #tabMemory{background:linear-gradient(135deg,#7c3aed,#ec4899)} #tabSearch{background:linear-gradient(135deg,#0ea5e9,#22c55e)} #tabScramble{background:linear-gradient(135deg,#f97316,#eab308)} #tabRiddles{background:linear-gradient(135deg,#14b8a6,#6366f1)}
       #tabActivities,#tabLLT,.act-series-tab{padding:0;justify-content:flex-end;background:linear-gradient(135deg,#14532d,#22c55e)} #tabLLT{background:linear-gradient(135deg,#7c2d12,#f97316)} #tabAct-little-hearts{background:linear-gradient(135deg,#be123c,#fb7185)} #tabAct-little-steps{background:linear-gradient(135deg,#0f766e,#2dd4bf)} #tabAct-curious{background:linear-gradient(135deg,#1d4ed8,#38bdf8)} #tabAct-my-voice{background:linear-gradient(135deg,#6d28d9,#c084fc)} #tabAct-little-discoverers{background:linear-gradient(135deg,#b45309,#fbbf24)} #tabAct-little-hands{background:linear-gradient(135deg,#15803d,#a3e635)}
@@ -2477,6 +2482,7 @@
           <div class="kids-shelf-banner play-nook-banner"><h2 id="riddlesTitle" style="margin:0;font:inherit">Kids Play Nook</h2></div>
           <div id="adultPlayNook" hidden></div>
           <div id="playNookGames">
+          <div id="playNookMenu">
           <h3 class="nook-sub">Games and Puzzles</h3>
           <div class="corner-tabs" role="tablist" aria-label="Games and Puzzles">
             <button id="tabMemory" class="corner-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="memoryPanel">
@@ -2522,6 +2528,14 @@
             <button id="tabAct-little-hands" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel">
 <img src="series-characters/little-hands-scene.svg" alt=""><span>Little Hands, Big Ideas activities</span>
             </button>
+          </div>
+          </div>
+          <div class="play-nook-backbar" id="playNookBackBar" hidden>
+            <button id="playNookBackBtn" class="btn btn-ghost btn-small" type="button">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              Back
+            </button>
+            <span class="play-nook-backtitle" id="playNookBackTitle"></span>
           </div>
           <div id="memoryPanel" role="tabpanel" aria-labelledby="tabMemory" hidden>
             <div class="memory-grid" id="memoryGrid"></div>
@@ -11528,7 +11542,24 @@
         var shownPanels = {};
         CORNER_TABS.forEach(function(t){ if (t.id === which) shownPanels[t.panel] = true; });
         CORNER_TABS.forEach(function(t){ $(t.panel).hidden = !shownPanels[t.panel]; });
+        /* Isolation (Dana Dec 29): tapping a game/activity makes the
+           whole menu go away and loads just that one right here at
+           the top of the Play Nook — no hunting at the extreme
+           bottom. Back brings the menu cards back. */
+        $("playNookMenu").hidden = !!which;
+        $("playNookBackBar").hidden = !which;
+        if (which) {
+          var openTab = CORNER_TABS.filter(function(t){ return t.id === which; })[0];
+          $("playNookBackTitle").textContent = openTab ? $(openTab.tab).textContent.replace(/\s+/g, " ").trim() : "";
+          var card = $("riddlesCard");
+          if (card && card.scrollIntoView) card.scrollIntoView({ block: "start" });
+        }
       }
+      $("playNookBackBtn").addEventListener("click", function(){
+        showCornerTab(null);
+        var card = $("riddlesCard");
+        if (card && card.scrollIntoView) card.scrollIntoView({ block: "start" });
+      });
       CORNER_TABS.forEach(function(t){
         $(t.tab).addEventListener("click", function(){
           /* Play Nook cards collapse: tap again and the panel
