@@ -114,6 +114,9 @@
     ".apn-packrow button{border:2px solid var(--teal2);background:#fff;color:var(--teal);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}",
     ".apn-packrow button.sel{background:var(--teal);color:#fff}",
     ".apn-packrow button:disabled{opacity:.55;cursor:not-allowed}",
+    ".apn-pickerrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 8px}",
+    ".apn-pickerrow select{border:2px solid var(--teal2);background:#fff;color:var(--teal);border-radius:999px;padding:8px 12px;font-weight:800;font-size:.95rem;cursor:pointer;max-width:100%}",
+    ".apn-locknote{text-align:center;font-weight:700;color:#6B6252;font-size:.88rem;margin:0 0 13px;line-height:1.4}",
     ".apn-color-box{max-width:460px;margin:0 auto}",
     ".apn-color-canvas{display:block;width:100%;height:auto;background:#fff;border:2px solid #E3D7BE;border-radius:14px;box-shadow:0 8px 20px rgba(46,42,38,.18);touch-action:manipulation;cursor:pointer}",
     ".apn-fs{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;background:#FAF5EA}",
@@ -127,7 +130,7 @@
     ".apn-fs-foot{padding:12px 14px 8px;background:#FAF5EA;border-top:2px solid #E3D7BE}",
     ".apn-fs-foot .apn-palette{margin-bottom:6px}",
     ".apn-fs-hint{text-align:center;margin:0 0 4px;font-weight:700;color:#6B6252;font-size:.88rem}",
-    "@media(prefers-color-scheme:dark){.apn{--cream:#26221C;--char:#F0E7D3}.apn-panel{background:#211D17}.apn-cell,.apn-opt,.apn-conn button,.apn-pad button{background:#2C2720;color:#F0E7D3}.apn-cat-head{background:linear-gradient(90deg,#332B1E,#22332F);color:#F0E7D3}.apn-how{color:#CBBFA4}.apn-sudoku{background:#211D17}.apn-sudoku .apn-cell{background:#2C2720}.apn-sudoku .apn-cell.alt{background:#26332F}.apn-sudoku .apn-cell.given{background:#3A3220;color:#F2D492}.apn-sudoku .apn-cell.alt.given{background:#443A24}.apn-sudoku-pad button{background:#2C2720}.apn-sudoku .apn-cell.wrong{background:#5A2620;color:#FFB3A7}.apn-sudoku .apn-cell.wrong.sel{background:#6E2E26;box-shadow:inset 0 0 0 3px #FF8A7A}.apn-rewards{background:linear-gradient(160deg,#33253D,#2A1F33)}.apn-rewards p{color:#E4D6EA}.apn-rewards .apn-reward small{color:#C9B4D2}.apn-rewards .apn-reward{border-top-color:#4E3A5C}.apn-rewards .apn-progress{background:#4E3A5C}}"
+    "@media(prefers-color-scheme:dark){.apn{--cream:#26221C;--char:#F0E7D3}.apn-panel{background:#211D17}.apn-cell,.apn-opt,.apn-conn button,.apn-pad button{background:#2C2720;color:#F0E7D3}.apn-cat-head{background:linear-gradient(90deg,#332B1E,#22332F);color:#F0E7D3}.apn-how{color:#CBBFA4}.apn-sudoku{background:#211D17}.apn-sudoku .apn-cell{background:#2C2720}.apn-sudoku .apn-cell.alt{background:#26332F}.apn-sudoku .apn-cell.given{background:#3A3220;color:#F2D492}.apn-sudoku .apn-cell.alt.given{background:#443A24}.apn-sudoku-pad button{background:#2C2720}.apn-sudoku .apn-cell.wrong{background:#5A2620;color:#FFB3A7}.apn-sudoku .apn-cell.wrong.sel{background:#6E2E26;box-shadow:inset 0 0 0 3px #FF8A7A}.apn-rewards{background:linear-gradient(160deg,#33253D,#2A1F33)}.apn-rewards p{color:#E4D6EA}.apn-rewards .apn-reward small{color:#C9B4D2}.apn-rewards .apn-reward{border-top-color:#4E3A5C}.apn-rewards .apn-progress{background:#4E3A5C}.apn-pickerrow select{background:#2C2720;color:#F0E7D3}.apn-locknote{color:#CBBFA4}}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -1296,7 +1299,8 @@
     var unlocked = 0;
     try { unlocked = Math.min(29, Math.max(0, parseInt(localStorage.getItem("apnDetectiveProgressV1") || "0", 10) || 0)); } catch (e) {}
     var sittingIdx = unlocked, round = 0, score = 0, timer = null;
-    var picker = el("div", "apn-packrow"); p.appendChild(picker);
+    var picker = el("div", "apn-pickerrow"); p.appendChild(picker);
+    p.appendChild(el("p", "apn-locknote", "🔒 Finish a sitting to unlock the next one. Signing in doesn't unlock them — your progress is saved on this device."));
     var wrap = el("div"); p.appendChild(wrap);
     var st = status(p);
     function saveProgress() {
@@ -1307,26 +1311,34 @@
     }
     function drawPicker() {
       picker.innerHTML = "";
+      var curRound = Math.floor(sittingIdx / 10);
+      var roundSel = el("select");
+      roundSel.setAttribute("aria-label", "Choose a round");
       DETECTIVE_ROUNDS.forEach(function (name, r) {
-        var first = r * 10;
-        var b = el("button", Math.floor(sittingIdx / 10) === r ? "sel" : "",
-          name + (unlocked < first ? " 🔒" : ""));
-        b.type = "button"; b.disabled = unlocked < first;
-        b.addEventListener("click", function () {
-          startSitting(first);
-        });
-        picker.appendChild(b);
+        var o = el("option", null, name + (unlocked < r * 10 ? " 🔒" : ""));
+        o.value = String(r);
+        o.disabled = unlocked < r * 10;
+        if (r === curRound) o.selected = true;
+        roundSel.appendChild(o);
       });
-      for (var s = 0; s < 10; s++) {
-        (function (idx) {
-          var b = el("button", idx === sittingIdx ? "sel" : "",
-            "Sitting " + (idx % 10 + 1) + (idx > unlocked ? " 🔒" : ""));
-          b.type = "button"; b.disabled = idx > unlocked;
-          if (Math.floor(idx / 10) !== Math.floor(sittingIdx / 10)) b.style.display = "none";
-          b.addEventListener("click", function () { startSitting(idx); });
-          picker.appendChild(b);
-        })(Math.floor(sittingIdx / 10) * 10 + s);
+      roundSel.addEventListener("change", function () {
+        startSitting(parseInt(roundSel.value, 10) * 10);
+      });
+      picker.appendChild(roundSel);
+      var sitSel = el("select");
+      sitSel.setAttribute("aria-label", "Choose a sitting");
+      for (var i = 0; i < 10; i++) {
+        var idx = curRound * 10 + i;
+        var so = el("option", null, "Sitting " + (i + 1) + (idx > unlocked ? " 🔒" : ""));
+        so.value = String(idx);
+        so.disabled = idx > unlocked;
+        if (idx === sittingIdx) so.selected = true;
+        sitSel.appendChild(so);
       }
+      sitSel.addEventListener("change", function () {
+        startSitting(parseInt(sitSel.value, 10));
+      });
+      picker.appendChild(sitSel);
     }
     function startSitting(idx) {
       if (timer) { clearTimeout(timer); timer = null; }
