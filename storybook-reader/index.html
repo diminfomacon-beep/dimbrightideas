@@ -301,6 +301,48 @@
       .shelf-card-title { display: block; font-family: Georgia, "Times New Roman", serif; font-weight: 700;
         font-size: clamp(1rem, 3.4vw, 1.3rem); line-height: 1.2; }
       .shelf-card-sub { display: block; margin-top: 4px; font-weight: 800; font-size: .85rem; }
+      /* Kids on the adult page: one rustic collapsible plaque below
+         Adult Play Nook, matching the Once Upon a Bookshelf banner. */
+      .kids-adult-section { margin-top: 22px; }
+      .kids-adult-section[hidden] { display: none; }
+      .kids-adult-plaque {
+        width: 100%; cursor: pointer; text-align: center;
+        padding: 14px 18px 12px; border-radius: 18px;
+        background: linear-gradient(180deg,#fff8e6,#f7e8c3);
+        border: 3px double #c9a227; color: #17483b;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.55rem; font-weight: 700; letter-spacing: .02em;
+        box-shadow: 0 4px 14px rgba(95,58,30,.14), inset 0 0 0 2px #fdf6df, inset 0 0 0 4px rgba(217,188,102,.65);
+      }
+      .kids-adult-plaque .orn { color: #b8860b; font-size: 1rem; vertical-align: 3px; }
+      .kids-adult-plaque .chev {
+        display: block; margin-top: 2px; color: #a67c1a;
+        font-family: "Nunito", sans-serif; font-size: .78rem; font-weight: 800; letter-spacing: .14em;
+      }
+      .kids-adult-body {
+        margin-top: 10px; padding: 16px 14px 18px; border-radius: 18px;
+        border: 2px solid #d9bc66;
+        background: linear-gradient(180deg, color-mix(in srgb, #f7ecc4 45%, var(--panel)), var(--panel));
+        box-shadow: var(--shadow-soft);
+      }
+      .kids-adult-body[hidden] { display: none; }
+      .kids-adult-body #profileManager {
+        margin-top: 0; padding: 0; background: transparent; border: 0; box-shadow: none;
+      }
+      .kids-adult-body .profile-manager-head { display: none; }
+      .kids-adult-body .profile-manager-body { margin-top: 0; }
+      .profile-feeling {
+        margin: 12px 0 0; padding-top: 10px;
+        border-top: 1px solid #e8d9a8;
+        font-weight: 800; color: #1e5631; line-height: 1.45;
+      }
+      @media (prefers-color-scheme: dark) { .profile-feeling { color: #9fd8b4; border-top-color: #7a6530; } }
+      .shelf-card--kids {
+        width: calc((100% - 24px) / 3); min-width: 112px; max-width: 300px;
+        margin: 18px auto 0;
+      }
+      .shelf-card--kids .shelf-card-foot { background: linear-gradient(180deg,#2e8b57,#1e5631); }
+      .kids-mode-bottom-btn { width: 100%; min-height: 56px; margin-top: 18px; font-size: 1.05rem; }
       
       .series-list { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
       .series-banner {
@@ -1505,9 +1547,7 @@
       }
       .home-menu-toggle p { margin: 2px 0 0; font-weight: 700; color: var(--ink-soft); }
       .home-menu-toggle p[hidden] { display: none; }
-      body.kids-hidden-adult #kidsShelfBlock,
-      body.kids-hidden-adult #profileManager,
-      body.kids-hidden-adult #kidsFeelingsCard { display: none !important; }
+      body.kids-hidden-adult #kidsAdultSection { display: none !important; }
       .account-row[hidden] { display: none; }
       #signOutBtn {
         background: #fff; border: 2px solid #e3d3ae; color: #6b5136;
@@ -2408,39 +2448,6 @@
           </div>
         </div>
         </div>
-        <div class="section-card" id="profileManager" aria-labelledby="profileManagerTitle" hidden>
-          <div class="profile-manager-head">
-            <h2 id="profileManagerTitle">Kid Profiles</h2>
-            <button id="profileManagerToggle" class="profile-manager-toggle" type="button" aria-expanded="false" aria-controls="profileManagerBody">
-              <span id="profileManagerToggleLabel">Show Kid Profiles</span>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-          </div>
-          <div class="profile-manager-body" id="profileManagerBody" hidden>
-          <div class="device-setup" id="deviceSetup"></div>
-          <div class="profile-list" id="profileList"></div>
-          <p class="dialog-msg" id="profileMsg" role="status"></p>
-          <button class="btn btn-primary btn-small profile-add-toggle" id="profileAddToggle" type="button" aria-expanded="false" aria-controls="profileForm">Add Kid&rsquo;s Profile</button>
-          <form class="profile-form" id="profileForm" hidden>
-            <h3 id="profileFormTitle">Add Kid&rsquo;s Profile</h3>
-            <p class="profile-cap-note" id="profileCapNote" hidden>You have 6 profiles &mdash; that&rsquo;s the most one family account can hold. Remove one to add another.</p>
-            <div class="form-field">
-              <label for="profileName">Child&rsquo;s name</label>
-              <input id="profileName" type="text" maxlength="24" autocomplete="off" placeholder="e.g. Maya" />
-            </div>
-            <p class="profile-pick-label">Reading buddy <span>Shown as their picture, and floats along in their books</span></p>
-            <div class="profile-buddy-row" id="profileBuddyRow" role="group" aria-label="Choose a reading buddy"></div>
-            <p class="profile-pick-label">Profile color <span>The Kids page wears this color while they read</span></p>
-            <div class="profile-color-row" style="margin-top:0">
-              <span id="profileColorRow" role="group" aria-label="Choose a profile color" style="display:contents"></span>
-            </div>
-            <div class="dialog-actions">
-              <button class="btn btn-primary" id="profileSaveBtn" type="submit">Add Profile</button>
-              <button class="btn btn-ghost" id="profileCancelBtn" type="button">Cancel</button>
-            </div>
-          </form>
-          </div>
-        </div>
         </div>
 
         <div class="section-card" id="progressCard" aria-labelledby="progressTitle">
@@ -2462,11 +2469,6 @@
           </div>
           <div class="feelings-grid" id="feelingsGrid" role="group" aria-label="Choose how you feel today"></div>
           <p class="feeling-note" id="feelingNote" role="status"></p>
-        </div>
-
-        <div class="section-card" id="kidsFeelingsCard" hidden>
-          <h2>How the kids are feeling</h2>
-          <div id="kidsFeelingsList"></div>
         </div>
 
         <div class="section-card" id="riddlesCard" aria-labelledby="riddlesTitle">
@@ -2600,6 +2602,56 @@
           </div>
           <div id="seriesActPanel" role="tabpanel" hidden></div>
           </div>
+        </div>
+
+        <!-- Kids on the adult page: everything together at the bottom,
+           below Adult Play Nook, only when the Home-menu toggle is on. -->
+        <div class="kids-adult-section" id="kidsAdultSection" hidden>
+        <button class="kids-adult-plaque" id="kidsAdultToggle" type="button" aria-expanded="false" aria-controls="kidsAdultBody">
+          <span class="orn" aria-hidden="true">&#10087;</span> Kids <span class="orn" aria-hidden="true">&#10087;</span>
+          <span class="chev" id="kidsAdultChev">TAP TO OPEN &#9662;</span>
+        </button>
+        <div class="kids-adult-body" id="kidsAdultBody" hidden>
+        <div class="section-card" id="profileManager" aria-labelledby="profileManagerTitle" hidden>
+          <div class="profile-manager-head">
+            <h2 id="profileManagerTitle">Kid Profiles</h2>
+            <button id="profileManagerToggle" class="profile-manager-toggle" type="button" aria-expanded="false" aria-controls="profileManagerBody">
+              <span id="profileManagerToggleLabel">Show Kid Profiles</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="profile-manager-body" id="profileManagerBody" hidden>
+          <div class="device-setup" id="deviceSetup"></div>
+          <div class="profile-list" id="profileList"></div>
+          <p class="dialog-msg" id="profileMsg" role="status"></p>
+          <button class="btn btn-primary btn-small profile-add-toggle" id="profileAddToggle" type="button" aria-expanded="false" aria-controls="profileForm">Add Kid&rsquo;s Profile</button>
+          <form class="profile-form" id="profileForm" hidden>
+            <h3 id="profileFormTitle">Add Kid&rsquo;s Profile</h3>
+            <p class="profile-cap-note" id="profileCapNote" hidden>You have 6 profiles &mdash; that&rsquo;s the most one family account can hold. Remove one to add another.</p>
+            <div class="form-field">
+              <label for="profileName">Child&rsquo;s name</label>
+              <input id="profileName" type="text" maxlength="24" autocomplete="off" placeholder="e.g. Maya" />
+            </div>
+            <p class="profile-pick-label">Reading buddy <span>Shown as their picture, and floats along in their books</span></p>
+            <div class="profile-buddy-row" id="profileBuddyRow" role="group" aria-label="Choose a reading buddy"></div>
+            <p class="profile-pick-label">Profile color <span>The Kids page wears this color while they read</span></p>
+            <div class="profile-color-row" style="margin-top:0">
+              <span id="profileColorRow" role="group" aria-label="Choose a profile color" style="display:contents"></span>
+            </div>
+            <div class="dialog-actions">
+              <button class="btn btn-primary" id="profileSaveBtn" type="submit">Add Profile</button>
+              <button class="btn btn-ghost" id="profileCancelBtn" type="button">Cancel</button>
+            </div>
+          </form>
+          </div>
+        </div>
+          <button id="kidsBookshelfCard" class="shelf-card shelf-card--kids" type="button" aria-expanded="false" aria-controls="kidsShelfBlock">
+            <span class="shelf-card-books"><img src="books-stack.svg" alt="" /></span>
+            <span class="shelf-card-foot"><span class="shelf-card-title">Kids Bookshelf</span><span class="shelf-card-sub">Tap to see the kids&rsquo; books</span></span>
+          </button>
+          <div id="kidsAdultShelfSlot"></div>
+          <button id="kidsModeBtnBottom" class="btn btn-primary kids-mode-bottom-btn" type="button">Switch to Kids Mode <span aria-hidden="true">&rsaquo;</span></button>
+        </div>
         </div>
 
         <footer class="site-credit">
@@ -4379,6 +4431,14 @@
             panel.appendChild(badgeList);
           }
           row.appendChild(panel);
+          var feelingLine = document.createElement("p");
+          feelingLine.className = "profile-feeling";
+          var nowD = new Date();
+          var todayKey = nowD.getFullYear() + "-" + String(nowD.getMonth() + 1).padStart(2, "0") + "-" + String(nowD.getDate()).padStart(2, "0");
+          feelingLine.textContent = (p.feeling && p.feeling.date === todayKey)
+            ? p.name + " is feeling " + p.feeling.label.toLowerCase() + " today."
+            : p.name + " hasn't picked a feeling today.";
+          row.appendChild(feelingLine);
           list.appendChild(row);
         });
         updateProfileCap();
@@ -11330,20 +11390,7 @@
           grid.appendChild(b);
         });
         if(saved && saved.date===today){ var adultFeel=typeof appMode==="undefined"||appMode!=="kids"; $("feelingNote").textContent="Today you picked: "+saved.label+"."+(adultFeel?"":" You can tap a different face any time to change it."); }
-        var kfc=$("kidsFeelingsCard"), kfl=$("kidsFeelingsList");
-        if(kfc&&kfl){
-          var adult=typeof appMode==="undefined"||appMode!=="kids";
-          kfc.hidden=!adult||(typeof kidsOnAdultHome!=="undefined"&&!kidsOnAdultHome);
-          if(adult){
-            kfl.innerHTML="";
-            profileState.profiles.forEach(function(pr){
-              var row=document.createElement("p"); row.className="feeling-note";
-              var f=pr.feeling&&pr.feeling.date===today?pr.feeling:null;
-              row.textContent=f?pr.name+" is feeling "+f.label.toLowerCase()+" today.":pr.name+" hasn't picked a feeling today.";
-              kfl.appendChild(row);
-            });
-          }
-        }
+        if (typeof renderProfileManager === "function") renderProfileManager();
       }
       // Riddles
       var RIDDLES=[
@@ -13807,12 +13854,34 @@
         if (desc) desc.hidden = !kidsOnAdultHome;
       }
       var kidsShelfOpen = false;
+      var kidsAdultOpen = false;
       var adultShelfOpen = false;
       var myShelfOpen = false;
       function updateShelfToggles() {
         var adult = appMode === "adult";
-        $("kidsShelfBlock").hidden = adult && !kidsShelfOpen;
-        $("profileManager").hidden = !adult || !kidsShelfOpen;
+        /* The kids bookshelf itself lives in the Kids section at the
+           bottom of the adult page, and back in its usual spot in
+           Kids mode. Moving the one block keeps every book, series
+           panel and tap handler exactly as it was. */
+        var kidsShelf = $("kidsShelfBlock");
+        if (adult) {
+          var slot = $("kidsAdultShelfSlot");
+          if (kidsShelf.parentNode !== slot) slot.appendChild(kidsShelf);
+        } else {
+          var wrap = $("shelvesWrap");
+          if (kidsShelf.parentNode !== wrap) wrap.insertBefore(kidsShelf, $("ownShelfBlock"));
+        }
+        kidsShelf.hidden = adult && !kidsShelfOpen;
+        $("kidsAdultSection").hidden = !adult || !kidsOnAdultHome;
+        $("kidsAdultBody").hidden = !kidsAdultOpen;
+        $("kidsAdultToggle").setAttribute("aria-expanded", kidsAdultOpen ? "true" : "false");
+        $("kidsAdultChev").innerHTML = kidsAdultOpen ? "TAP TO CLOSE &#9652;" : "TAP TO OPEN &#9662;";
+        $("kidsBookshelfCard").setAttribute("aria-expanded", kidsShelfOpen ? "true" : "false");
+        $("profileManager").hidden = !adult || !kidsOnAdultHome;
+        profileManagerOpen = true;
+        $("profileManagerBody").hidden = false;
+        $("profileManagerToggle").setAttribute("aria-expanded", "true");
+        $("profileManagerToggleLabel").textContent = "Hide Kid Profiles";
         $("adultShelfBlock").hidden = !adult || !adultShelfOpen;
         if (adult) $("ownShelfBlock").hidden = !myShelfOpen;
         $("viewMyShelfBtn").setAttribute("aria-expanded", myShelfOpen ? "true" : "false");
@@ -13836,6 +13905,15 @@
         myShelfOpen = !myShelfOpen;
         updateShelfToggles();
         if (myShelfOpen) scrollShelfIntoView($("ownShelfBlock"));
+      });
+      $("kidsAdultToggle").addEventListener("click", function () {
+        kidsAdultOpen = !kidsAdultOpen;
+        updateShelfToggles();
+      });
+      $("kidsBookshelfCard").addEventListener("click", function () {
+        kidsShelfOpen = !kidsShelfOpen;
+        updateShelfToggles();
+        if (kidsShelfOpen) scrollShelfIntoView($("kidsShelfBlock"));
       });
       
       var openSeriesId = null;
@@ -14106,7 +14184,7 @@
       $("kidsOnAdultToggle").addEventListener("click", function () {
         kidsOnAdultHome = !kidsOnAdultHome;
         try { localStorage.setItem("storybook-kids-on-adult-home", kidsOnAdultHome ? "1" : "0"); } catch (e) {}
-        if (!kidsOnAdultHome) kidsShelfOpen = false;
+        if (!kidsOnAdultHome) { kidsShelfOpen = false; kidsAdultOpen = false; }
         applyKidsOnAdultToggle();
         updateShelfToggles();
         if (typeof renderFeelings === "function") renderFeelings();
@@ -14124,14 +14202,16 @@
           $("shelfHomeBtn").setAttribute("aria-expanded", "false");
         }
       });
-      $("kidsModeBtn").addEventListener("click", function () {
+      function enterKidsMode() {
         $("homeMenu").hidden = true;
         $("shelfHomeBtn").setAttribute("aria-expanded", "false");
         setLeftInKidsMode(true);
         appMode = "kids";
         applyMode();
         loadLibrary();
-      });
+      }
+      $("kidsModeBtn").addEventListener("click", enterKidsMode);
+      $("kidsModeBtnBottom").addEventListener("click", enterKidsMode);
       
       $("pinCancel").addEventListener("click", closePinDialog);
       $("pinOverlay").addEventListener("click", function (e) {
