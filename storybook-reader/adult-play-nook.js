@@ -114,6 +114,9 @@
     ".apn-packrow button{border:2px solid var(--teal2);background:#fff;color:var(--teal);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}",
     ".apn-packrow button.sel{background:var(--teal);color:#fff}",
     ".apn-packrow button:disabled{opacity:.55;cursor:not-allowed}",
+    ".apn-color-picker{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:0 0 13px}",
+    ".apn-color-picker label{font-weight:850;color:var(--teal)}",
+    ".apn-color-picker select{width:min(100%,300px);border:2px solid var(--teal2);background:#fff;color:var(--teal);border-radius:999px;padding:9px 38px 9px 15px;font:inherit;font-weight:800;cursor:pointer}",
     ".apn-color-box{max-width:460px;margin:0 auto}",
     ".apn-color-canvas{display:block;width:100%;height:auto;background:#fff;border:2px solid #E3D7BE;border-radius:14px;box-shadow:0 8px 20px rgba(46,42,38,.18);touch-action:manipulation;cursor:pointer}",
     ".apn-fs{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;background:#FAF5EA}",
@@ -1418,24 +1421,32 @@
     }
     makePalette(wrap);
 
-    var packRow = el("div", "apn-packrow");
+    var pickerRow = el("div", "apn-color-picker");
+    var pickerLabel = el("label", "", "Coloring page");
+    pickerLabel.htmlFor = "apn-coloring-page";
+    var pagePicker = document.createElement("select");
+    pagePicker.id = "apn-coloring-page";
+    pagePicker.setAttribute("aria-label", "Choose a coloring page");
     [1, 2, 3, 4, 7, 8, 5, 6].forEach(function (n) {
       var locked = DESIGNS[n].lock && !unlocked(DESIGNS[n].lock);
-      var b = el("button", n === designNo ? "sel" : "",
-        DESIGNS[n].name + (locked ? " · " + DESIGNS[n].lock + " pts" : ""));
-      b.type = "button";
-      b.disabled = !!locked;
-      b.addEventListener("click", function () {
-        if (designNo === n) return;
-        savePage();
-        designNo = n;
-        packRow.querySelectorAll("button").forEach(function (x) { x.classList.remove("sel"); });
-        b.classList.add("sel");
-        loadDesign();
-      });
-      packRow.appendChild(b);
+      var option = document.createElement("option");
+      option.value = String(n);
+      option.textContent = DESIGNS[n].name +
+        (locked ? " · " + DESIGNS[n].lock + " pts" : "");
+      option.disabled = !!locked;
+      option.selected = n === designNo;
+      pagePicker.appendChild(option);
     });
-    wrap.appendChild(packRow);
+    pagePicker.addEventListener("change", function () {
+      var n = Number(pagePicker.value);
+      if (!DESIGNS[n] || designNo === n) return;
+      savePage();
+      designNo = n;
+      loadDesign();
+    });
+    pickerRow.appendChild(pickerLabel);
+    pickerRow.appendChild(pagePicker);
+    wrap.appendChild(pickerRow);
 
     var fsBtnRow = el("div", "apn-actions");
     var fsBtn = el("button", "apn-btn gold", "⛶ Full screen");
