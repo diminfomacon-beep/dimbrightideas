@@ -2113,10 +2113,6 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M9.8 20v-5.2h4.4V20"/></svg>
           </button>
           <span class="mode-label" id="modeLabel">Adult mode</span>
-          <button id="grownUpsBtn" class="btn btn-ghost btn-small" type="button">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-            Grown-Ups
-          </button>
           <button id="signInTopBtn" class="btn btn-ghost btn-small" type="button" aria-expanded="false" aria-controls="accountRow">Sign in</button>
         <div class="account-row" id="accountRow" hidden>
           <p class="account-status" id="accountStatus">Reading as a guest.</p>
@@ -2147,8 +2143,9 @@
         <p id="accountMsg" class="account-msg" role="status" hidden></p>
           <div class="home-menu" id="homeMenu" role="menu" aria-label="Home menu" hidden>
             <button id="kidsModeBtn" class="btn btn-ghost" type="button" role="menuitem">Switch to Kids Mode <span aria-hidden="true">&rsaquo;</span></button>
+            <button id="grownUpModeBtn" class="btn btn-ghost" type="button" role="menuitem" hidden>Switch to Grown-Up Mode <span aria-hidden="true">&rsaquo;</span></button>
             <button id="accountSettingsBtn" class="btn btn-ghost" type="button" role="menuitem">My account &amp; settings <span aria-hidden="true">&rsaquo;</span></button>
-            <div class="home-menu-toggle">
+            <div class="home-menu-toggle" id="kidsOnAdultRow">
               <div>
                 <strong>Kids on the adult home screen</strong>
                 <p id="kidsOnAdultDesc">Kids features visible on this page.</p>
@@ -10557,13 +10554,9 @@
          reader; on the shelf itself, home means back to the top. */
       $("homeBtn").addEventListener("click", function () { $("backBtn").click(); });
       $("shelfHomeBtn").addEventListener("click", function () {
-        if (typeof appMode !== "undefined" && appMode === "adult") {
-          var menu = $("homeMenu");
-          menu.hidden = !menu.hidden;
-          this.setAttribute("aria-expanded", menu.hidden ? "false" : "true");
-          return;
-        }
-        window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+        var menu = $("homeMenu");
+        menu.hidden = !menu.hidden;
+        this.setAttribute("aria-expanded", menu.hidden ? "false" : "true");
       });
       $("soundBtn").addEventListener("click", function () {
         soundOn = !soundOn;
@@ -14092,10 +14085,8 @@
         $("accountMsg").hidden = !adult || !accountPanelOpen;
         $("signInTopBtn").hidden = !adult;
         $("signInTopBtn").setAttribute("aria-expanded", accountPanelOpen ? "true" : "false");
-        if (!adult) {
-          $("homeMenu").hidden = true;
-          $("shelfHomeBtn").setAttribute("aria-expanded", "false");
-        }
+        $("homeMenu").hidden = true;
+        $("shelfHomeBtn").setAttribute("aria-expanded", "false");
         applyKidsOnAdultToggle();
         /* The hero card wears a big KIDS pill under its golden accent
            line in Kids mode only — Adult mode's card stays as it was. */
@@ -14137,11 +14128,14 @@
         $("uploadInfoBtn").hidden = !adult;
         $("uploadNote").hidden = !adult;
         
-        $("grownUpsBtn").hidden = adult;
-        /* The Kids mode switch lives in Adult mode only, and so does
-           "Switch to Kids mode" — it's always offered there, whatever
-           the opening preference is set to. */
+        /* Home menu: Adult mode gets Switch to Kids Mode, account &
+           settings, and the kids-on-home-screen toggle. Kids mode
+           gets ONLY Switch to Grown-Up Mode (which asks for the
+           grown-up code) — no account or settings there. */
         $("kidsModeBtn").hidden = !adult;
+        $("accountSettingsBtn").hidden = !adult;
+        $("kidsOnAdultRow").hidden = !adult;
+        $("grownUpModeBtn").hidden = adult;
         $("modeLabel").textContent = adult ? "Adult mode" : "Kids mode";
         
         $("riddlesTitle").textContent = adult ? "Adult Play Nook" : "Kids Play Nook";
@@ -14199,7 +14193,9 @@
         setTimeout(function () { $("pinInput").focus(); }, 30);
       }
       function closePinDialog() { $("pinOverlay").hidden = true; }
-      $("grownUpsBtn").addEventListener("click", function () {
+      $("grownUpModeBtn").addEventListener("click", function () {
+        $("homeMenu").hidden = true;
+        $("shelfHomeBtn").setAttribute("aria-expanded", "false");
         openPinDialog(storedPin() ? "enter" : "setup");
       });
       $("signInTopBtn").addEventListener("click", function () {
