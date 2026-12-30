@@ -369,11 +369,12 @@
         content: ""; position: absolute; inset: 0;
         background-image: var(--scene-img, none);
         background-size: cover; background-position: center;
+        filter: blur(14px) saturate(1.15); transform: scale(1.2);
         opacity: 0; transition: opacity 0.3s ease;
       }
       .series-scene-img {
         position: absolute; inset: 0; width: 100%; height: 100%;
-        object-fit: cover; object-position: center;
+        object-fit: contain; object-position: center;
         border-radius: 18px 0 0 18px; opacity: 0;
         transition: opacity 0.3s ease;
       }
@@ -1126,7 +1127,9 @@
       .corner-tab { min-height:96px; padding:12px; border-radius:18px; border:3px solid rgba(255,255,255,.7); color:#fff; font-weight:800; font-size:1rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; box-shadow:0 6px 14px rgba(0,0,0,.18); overflow:hidden; }
       #tabMemory{background:linear-gradient(135deg,#7c3aed,#ec4899)} #tabSearch{background:linear-gradient(135deg,#0ea5e9,#22c55e)} #tabScramble{background:linear-gradient(135deg,#f97316,#eab308)} #tabRiddles{background:linear-gradient(135deg,#14b8a6,#6366f1)}
       #tabActivities,#tabLLT,.act-series-tab{padding:0;justify-content:flex-end;background:linear-gradient(135deg,#14532d,#22c55e)} #tabLLT{background:linear-gradient(135deg,#7c2d12,#f97316)} #tabAct-little-hearts{background:linear-gradient(135deg,#be123c,#fb7185)} #tabAct-little-steps{background:linear-gradient(135deg,#0f766e,#2dd4bf)} #tabAct-curious{background:linear-gradient(135deg,#1d4ed8,#38bdf8)} #tabAct-my-voice{background:linear-gradient(135deg,#6d28d9,#c084fc)} #tabAct-little-discoverers{background:linear-gradient(135deg,#b45309,#fbbf24)} #tabAct-little-hands{background:linear-gradient(135deg,#15803d,#a3e635)}
-      .corner-tab img{width:100%;height:72px;object-fit:cover;display:block} .corner-tab span{padding:8px}
+      .corner-tab{position:relative}
+      .corner-tab:has(>img)::before{content:"";position:absolute;top:0;left:0;right:0;height:92px;background-image:var(--act-img,none);background-size:cover;background-position:center;filter:blur(12px) saturate(1.15);transform:scale(1.25)}
+      .corner-tab img{width:100%;height:92px;object-fit:contain;display:block;position:relative;z-index:1} .corner-tab span{padding:8px;position:relative;z-index:1}
       .corner-tab svg { width:34px; height:34px; }
       .corner-tab[aria-selected="true"] {
         border-color:#FFD968; box-shadow:0 0 0 3px #FFD968,0 8px 18px rgba(0,0,0,.25);
@@ -1334,9 +1337,9 @@
       @keyframes huntHintPulse { 0%,100%{ transform:translate(-50%,-50%) scale(1); } 50%{ transform:translate(-50%,-50%) scale(1.3); } }
       @media (prefers-reduced-motion: reduce){ .hunt-marker.is-hint{ animation:none; } }
       /* Book pictures inside the remade activities */
-      .play-face-big img { width:100%; height:100%; object-fit:cover; border-radius:22px; display:block; }
-      .feeling-btn img { width:56px; height:56px; object-fit:cover; border-radius:12px; display:block; }
-      .play-pic { width:min(300px, 82%); aspect-ratio:1/1; object-fit:cover; border-radius:18px; margin:0 auto 12px; display:block; box-shadow:var(--shadow-soft); }
+      .play-face-big img { width:100%; height:100%; object-fit:contain; background:#FBF3E4; border-radius:22px; display:block; }
+      .feeling-btn img { width:56px; height:56px; object-fit:contain; background:#FBF3E4; border-radius:12px; display:block; }
+      .play-pic { width:min(300px, 82%); aspect-ratio:1/1; object-fit:contain; background:#FBF3E4; border-radius:18px; margin:0 auto 12px; display:block; box-shadow:var(--shadow-soft); }
       .hunt-list { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; max-width:560px; margin-left:auto; margin-right:auto; }
       .hunt-chip {
         border:2px solid var(--line); background:var(--panel); border-radius:999px;
@@ -1349,12 +1352,12 @@
       
       .llt-books { display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:14px; margin-top:14px; }
       .llt-book { position:relative; padding:0; border:0; background:none; cursor:pointer; text-align:center; color:var(--ink); }
-      .llt-book img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:16px; display:block; box-shadow:var(--shadow-soft); }
+      .llt-book img { width:100%; aspect-ratio:1/1; object-fit:contain; background:#FBF3E4; border-radius:16px; display:block; box-shadow:var(--shadow-soft); }
       .llt-book .spine-num { position:absolute; top:8px; left:8px; width:36px; height:22px; margin:0; font-size:1.05rem; }
       .llt-book-name { display:block; font-family:"Baloo 2",sans-serif; font-weight:700; font-size:0.98rem; line-height:1.2; margin-top:7px; }
       .llt-cards { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; max-width:560px; margin:0 auto; }
       .llt-card { padding:8px; border:3px solid var(--line); border-radius:20px; background:var(--bg); cursor:pointer; color:var(--ink); font-weight:800; font-size:1.05rem; line-height:1.2; }
-      .llt-card img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:14px; display:block; }
+      .llt-card img { width:100%; aspect-ratio:1/1; object-fit:contain; background:#FBF3E4; border-radius:14px; display:block; }
       .llt-card span { display:block; padding:8px 2px 4px; }
       .llt-card.is-right { border-color:#57A773; box-shadow:0 0 0 3px #BFE3C8; }
       .llt-card.is-sel { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
@@ -1364,7 +1367,7 @@
       .llt-ring.is-sel { border-color:var(--accent); border-style:dashed; color:transparent; text-shadow:none; }
       .llt-row { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; max-width:560px; margin:0 auto 14px; }
       .llt-trace canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:pointer; }
-      .play-done-cover { width:118px; aspect-ratio:1/1; object-fit:cover; border-radius:16px; display:block; margin:0 auto 10px; box-shadow:var(--shadow-soft); }
+      .play-done-cover { width:118px; aspect-ratio:1/1; object-fit:contain; background:#FBF3E4; border-radius:16px; display:block; margin:0 auto 10px; box-shadow:var(--shadow-soft); }
       .play-done-badge { font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.08rem; line-height:1.35; margin:0 auto 14px; max-width:480px; }
       @keyframes lltWiggle { 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
       .llt-wiggle { animation:lltWiggle 0.35s ease-in-out 2; }
@@ -2345,7 +2348,7 @@
           </div>
           <div class="series-block">
             <button class="series-banner" type="button" data-series="little-hands" aria-expanded="false" aria-controls="seriesPanel-little-hands" style="--series-color: #2E8C6B">
-              <span class="series-scene" aria-hidden="true"><span class="series-chars"><img data-pic="lumi" alt="" /><img data-pic="finn" alt="" /><img data-pic="mochi" alt="" /></span><img class="series-scene-img" data-scene-src="https://dimbrightideas.com/storybook-reader/series-characters/little-hands-scene.svg" alt="" decoding="async" /></span>
+              <span class="series-scene" aria-hidden="true"><span class="series-chars"><img data-pic="lumi" alt="" /><img data-pic="finn" alt="" /><img data-pic="mochi" alt="" /></span><img class="series-scene-img" data-scene-src="https://dimbrightideas.com/storybook-reader/series-characters/little-hands-scene.svg?v=dec29" alt="" decoding="async" /></span>
               <span class="series-banner-text">
                 <span class="series-banner-name"><strong>Little Hands, Big Ideas</strong><span class="stack-age">Ages 2&ndash;4</span></span>
                 <span class="series-banner-sub">Building, matching, patterns, puzzles, sorting, and figuring things out &middot; 10 books</span>
@@ -2504,29 +2507,29 @@
           </div>
           <h3 class="nook-sub">Book Activities</h3>
           <div class="corner-tabs" role="tablist" aria-label="Book Activities">
-            <button id="tabActivities" class="corner-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="activitiesPanel">
+            <button id="tabActivities" class="corner-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="activitiesPanel" style="--act-img:url('series-characters/brightwood-scene.svg')">
 <img src="series-characters/brightwood-scene.svg" alt=""><span>The Brightwood Explorers activities</span>
             </button>
-            <button id="tabLLT" class="corner-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="lltPanel">
+            <button id="tabLLT" class="corner-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="lltPanel" style="--act-img:url('series-characters/little-learning-tools-scene.svg')">
 <img src="series-characters/little-learning-tools-scene.svg" alt=""><span>Little Learning Tools activities</span>
             </button>
-            <button id="tabAct-little-hearts" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel">
+            <button id="tabAct-little-hearts" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel" style="--act-img:url('series-characters/little-hearts-scene.svg')">
 <img src="series-characters/little-hearts-scene.svg" alt=""><span>Little Hearts activities</span>
             </button>
-            <button id="tabAct-little-steps" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel">
+            <button id="tabAct-little-steps" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel" style="--act-img:url('series-characters/little-steps-scene.svg')">
 <img src="series-characters/little-steps-scene.svg" alt=""><span>Little Steps activities</span>
             </button>
-            <button id="tabAct-curious" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel">
+            <button id="tabAct-curious" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel" style="--act-img:url('series-characters/curious-scene.svg')">
 <img src="series-characters/curious-scene.svg" alt=""><span>Curious Little Minds activities</span>
             </button>
-            <button id="tabAct-my-voice" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel">
+            <button id="tabAct-my-voice" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel" style="--act-img:url('series-characters/my-voice-my-world-scene.svg')">
 <img src="series-characters/my-voice-my-world-scene.svg" alt=""><span>My Voice, My World activities</span>
             </button>
-            <button id="tabAct-little-discoverers" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel">
+            <button id="tabAct-little-discoverers" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel" style="--act-img:url('series-characters/little-discoverers-scene.svg')">
 <img src="series-characters/little-discoverers-scene.svg" alt=""><span>Little Discoverers activities</span>
             </button>
-            <button id="tabAct-little-hands" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel">
-<img src="series-characters/little-hands-scene.svg" alt=""><span>Little Hands, Big Ideas activities</span>
+            <button id="tabAct-little-hands" class="corner-tab act-series-tab" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="seriesActPanel" style="--act-img:url('series-characters/little-hands-scene.svg?v=dec29')">
+<img src="series-characters/little-hands-scene.svg?v=dec29" alt=""><span>Little Hands, Big Ideas activities</span>
             </button>
           </div>
           </div>
@@ -8008,7 +8011,7 @@
         var id = rec && rec.builtinId;
         if (!id) return null;
         if (id.indexOf("littlediscoverers-") === 0) return { series: "Little Discoverers", img: "series-characters/little-discoverers-scene.svg", cropBottom: 0 };
-        if (id.indexOf("littlehands-") === 0) return { series: "Little Hands, Big Ideas", img: "series-characters/little-hands-scene.svg", cropBottom: 0.18 };
+        if (id.indexOf("littlehands-") === 0) return { series: "Little Hands, Big Ideas", img: "series-characters/little-hands-scene.svg?v=dec29", cropBottom: 0 };
         return null;
       }
       function startReading(rec, pdf) {
