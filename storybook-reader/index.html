@@ -282,18 +282,21 @@
       .shelf-toggle-btn svg { transition: transform 0.2s ease; flex: none; }
       .shelf-toggle-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
       @media (prefers-reduced-motion: reduce) { .shelf-toggle-btn svg { transition: none; } .shelf-toggle-btn:active { transform: none; } }
-      .shelf-cards { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin: 20px 2px 0; }
-      .shelves.is-adult .shelf-cards { order: 1; }
+      .shelf-cards { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin: 14px 2px 0; }
+      .shelf-cards[hidden] { display: none; }
       .shelf-card { padding: 0; overflow: hidden; cursor: pointer; border-radius: 18px; background: #FBF3DF;
         border: 2px solid #C9A24B; box-shadow: inset 0 0 0 3px #FBF3DF, inset 0 0 0 5px rgba(201,162,75,.55), var(--shadow-soft);
         display: flex; flex-direction: column; font: inherit; }
       .shelf-card[aria-expanded="true"] { outline: 3px solid #E3B341; outline-offset: 2px; }
-      .shelf-card-books { display: block; padding: 14px 10px 8px; }
-      .shelf-card-books img { width: 100%; max-width: 190px; height: auto; display: block; margin: 0 auto; }
-      .shelf-card--kids .shelf-card-books img { transform: scaleX(-1); }
-      .shelf-card-foot { margin-top: auto; padding: 12px 6px 14px; color: #FFF8E7; text-align: center; }
+      .shelf-card-books { display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+        height: clamp(82px, 19vw, 132px); padding: 14px 10px 8px; }
+      .shelf-card-books img { width: 100%; max-width: 190px; max-height: 100%; height: auto; object-fit: contain; display: block; margin: 0 auto; }
+      .shelf-card--featured .shelf-card-books img { width: auto; height: 100%; aspect-ratio: 4/5; object-fit: cover;
+        border-radius: 3px 6px 6px 3px; box-shadow: 0 6px 14px rgba(60,40,20,.3); background: #EEE; }
+      .shelf-card-foot { margin-top: auto; min-height: 76px; box-sizing: border-box; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; padding: 12px 6px 14px; color: #FFF8E7; text-align: center; }
+      .shelf-card--featured .shelf-card-foot { background: linear-gradient(180deg,#0E7C7B,#095E5D); }
       .shelf-card--adult .shelf-card-foot { background: linear-gradient(180deg,#6B4226,#4A2C17); }
-      .shelf-card--kids .shelf-card-foot { background: linear-gradient(180deg,#0E7C7B,#095E5D); }
       .shelf-card--my .shelf-card-foot { background: linear-gradient(180deg,#7B3FA0,#5B2A7A); }
       .shelf-card-title { display: block; font-family: Georgia, "Times New Roman", serif; font-weight: 700;
         font-size: clamp(1rem, 3.4vw, 1.3rem); line-height: 1.2; }
@@ -1494,7 +1497,6 @@
       }
       .home-menu-toggle p { margin: 2px 0 0; font-weight: 700; color: var(--ink-soft); }
       .home-menu-toggle p[hidden] { display: none; }
-      body.kids-hidden-adult #viewKidsShelfBtn,
       body.kids-hidden-adult #kidsShelfBlock,
       body.kids-hidden-adult #profileManager,
       body.kids-hidden-adult #kidsFeelingsCard { display: none !important; }
@@ -2105,6 +2107,20 @@
           <img class="hero-banner" src="banner.svg" alt="DimmiVU Story Nook — Once Upon a Bookshelf" />
           <div class="hero-plate" id="heroPlate">Welcome</div>
         </div>
+        <div class="shelf-cards" id="shelfCards" hidden>
+          <button id="featuredBookBtn" class="shelf-card shelf-card--featured" type="button" data-adult-open="woman-rediscovered" aria-label="Featured Book: Open A Woman Rediscovered — free, read and listen">
+            <span class="shelf-card-books"><img data-adult-cover="woman-rediscovered" alt="Cover of A Woman Rediscovered" /></span>
+            <span class="shelf-card-foot"><span class="shelf-card-title">Featured Book</span></span>
+          </button>
+          <button id="viewAdultShelfBtn" class="shelf-card shelf-card--adult" type="button" aria-expanded="false" aria-controls="adultShelfBlock">
+            <span class="shelf-card-books"><img src="books-stack.svg" alt="" /></span>
+            <span class="shelf-card-foot"><span class="shelf-card-title" id="viewAdultShelfLabel">Adult Bookshelf</span></span>
+          </button>
+          <button id="viewMyShelfBtn" class="shelf-card shelf-card--my" type="button" aria-expanded="false" aria-controls="ownShelfBlock">
+            <span class="shelf-card-books"><img src="books-stack.svg" alt="" /></span>
+            <span class="shelf-card-foot"><span class="shelf-card-title">Personal Bookshelf</span><span class="shelf-card-sub">Add a book (PDF)</span></span>
+          </button>
+        </div>
         <p id="libMsg" class="lib-msg" role="status"></p>
         <div class="daily-thought" id="dailyThoughtCard">
           <span class="daily-thought-star" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.5L12 17.4l-5.9 3.2 1.3-6.5L2.5 9.5l6.6-.8z"/></svg></span>
@@ -2115,7 +2131,6 @@
             <p class="daily-thought-date" id="dailyThoughtDate"></p>
           </div>
         </div>
-        <div class="featured-shelf" id="adultSampleTeaser" hidden><div class="featured-row"><button type="button" class="featured-book" data-adult-open="woman-rediscovered" aria-label="Open A Woman Rediscovered — free, read and listen"><img data-adult-cover="woman-rediscovered" alt="Cover of A Woman Rediscovered" /><span>A Woman Rediscovered · Free</span></button><button type="button" class="featured-book" data-adult-open="woman-in-the-mirror" aria-label="Open The Woman in the Mirror — free preview"><img data-adult-cover="woman-in-the-mirror" alt="Cover of The Woman in the Mirror" /><span>The Woman in the Mirror</span></button><button type="button" class="featured-book" data-adult-open="when-she-finally-chose-herself" aria-label="Open When She Finally Chose Herself — free preview"><img data-adult-cover="when-she-finally-chose-herself" alt="Cover of When She Finally Chose Herself" /><span>When She Finally Chose Herself</span></button><button type="button" class="featured-book" data-adult-open="not-too-late-to-begin" aria-label="Open Not Too Late to Begin — free preview"><img data-adult-cover="not-too-late-to-begin" alt="Cover of Not Too Late to Begin" /><span>Not Too Late to Begin</span></button><button type="button" class="featured-book" data-adult-open="things-she-never-said" aria-label="Open The Things She Never Said — free preview"><img data-adult-cover="things-she-never-said" alt="Cover of The Things She Never Said" /><span>The Things She Never Said</span></button><button type="button" class="featured-book" data-adult-open="becoming-her-own-home" aria-label="Open Becoming Her Own Home — free preview"><img data-adult-cover="becoming-her-own-home" alt="Cover of Becoming Her Own Home" /><span>Becoming Her Own Home</span></button><button type="button" class="featured-book" data-adult-open="mother-i-thought-i-would-be" aria-label="Open The Mother I Thought I Would Be — free preview"><img data-adult-cover="mother-i-thought-i-would-be" alt="Cover of The Mother I Thought I Would Be" /><span>The Mother I Thought I Would Be</span></button><button type="button" class="featured-book" data-adult-open="even-mothers-need-a-moment" aria-label="Open Even Mothers Need a Moment — free preview"><img data-adult-cover="even-mothers-need-a-moment" alt="Cover of Even Mothers Need a Moment" /><span>Even Mothers Need a Moment</span></button><button type="button" class="featured-book" data-adult-open="days-i-get-it-wrong" aria-label="Open The Days I Get It Wrong — free preview"><img data-adult-cover="days-i-get-it-wrong" alt="Cover of The Days I Get It Wrong" /><span>The Days I Get It Wrong</span></button><button type="button" class="featured-book" data-adult-open="my-child-is-not-your-child" aria-label="Open My Child Is Not Your Child — free preview"><img data-adult-cover="my-child-is-not-your-child" alt="Cover of My Child Is Not Your Child" /><span>My Child Is Not Your Child</span></button><button type="button" class="featured-book" data-adult-open="guilt-that-follows-me" aria-label="Open The Guilt That Follows Me — free preview"><img data-adult-cover="guilt-that-follows-me" alt="Cover of The Guilt That Follows Me" /><span>The Guilt That Follows Me</span></button><button type="button" class="featured-book" data-adult-open="we-are-growing-together" aria-label="Open We Are Growing Together — free preview"><img data-adult-cover="we-are-growing-together" alt="Cover of We Are Growing Together" /><span>We Are Growing Together</span></button><button type="button" class="featured-book" data-adult-open="52-weeks-of-leadership-wisdom" aria-label="Open 52 Weeks of Leadership Wisdom — free preview"><img data-adult-cover="52-weeks-of-leadership-wisdom" alt="Cover of 52 Weeks of Leadership Wisdom" /><span>52 Weeks of Leadership Wisdom</span></button><button type="button" class="featured-book" data-adult-open="the-power-of-your-voice" aria-label="Open The Power of Your Voice — free preview"><img data-adult-cover="the-power-of-your-voice" alt="Cover of The Power of Your Voice" /><span>The Power of Your Voice</span></button></div><div class="featured-plank"></div><p class="featured-note">Tap a book · First one free · Others $4.99 or included with subscription</p></div>
         <div class="print-preorder-bar" id="printPreorderBar" hidden>
           <button id="printOrderBtn" class="btn btn-primary" type="button">Pre-order printed copy</button>
         </div>
@@ -2384,20 +2399,6 @@
             <article class="adult-book"><button type="button" class="adult-book-main" data-adult-open="the-power-of-your-voice" aria-label="Open The Power of Your Voice — free preview"><span class="adult-cover"><img data-adult-cover="the-power-of-your-voice" alt="Cover of The Power of Your Voice" /></span><span class="adult-book-info"><span class="adult-book-title">The Power of Your Voice</span><span class="adult-book-author">by Dana Lindo</span><span class="adult-book-meta">56 pages &middot; Weekly reflections</span><span class="adult-book-summary">Your voice matters — even when speaking makes you nervous. Week by week, build confidence and express yourself with greater ease; you do not have to be the loudest person in the room to be heard.</span><span class="adult-book-price">Free preview &middot; Included with a subscription &middot; $4.99 to read &amp; listen</span><span class="adult-book-state" data-adult-state="the-power-of-your-voice">Read the free preview</span></span></button></article>
           </div>
         </div>
-        </div>
-        <div class="shelf-cards" id="shelfCards" hidden>
-          <button id="viewAdultShelfBtn" class="shelf-card shelf-card--adult" type="button" aria-expanded="false" aria-controls="adultShelfBlock">
-            <span class="shelf-card-books"><img src="books-stack.svg" alt="" /></span>
-            <span class="shelf-card-foot"><span class="shelf-card-title" id="viewAdultShelfLabel">Adult Bookshelf</span><span class="shelf-card-sub">For you</span></span>
-          </button>
-          <button id="viewKidsShelfBtn" class="shelf-card shelf-card--kids" type="button" aria-expanded="false" aria-controls="kidsShelfBlock">
-            <span class="shelf-card-books"><img src="books-stack.svg" alt="" /></span>
-            <span class="shelf-card-foot"><span class="shelf-card-title" id="viewKidsShelfLabel">Kids Bookshelf</span><span class="shelf-card-sub" id="kidsShelfSub">For kids</span></span>
-          </button>
-          <button id="viewMyShelfBtn" class="shelf-card shelf-card--my" type="button" aria-expanded="false" aria-controls="ownShelfBlock">
-            <span class="shelf-card-books"><img src="books-stack.svg" alt="" /></span>
-            <span class="shelf-card-foot"><span class="shelf-card-title">My Bookshelf</span><span class="shelf-card-sub">Add a book (PDF)</span></span>
-          </button>
         </div>
         <div class="section-card" id="profileManager" aria-labelledby="profileManagerTitle" hidden>
           <div class="profile-manager-head">
@@ -13804,16 +13805,13 @@
         var adult = appMode === "adult";
         $("kidsShelfBlock").hidden = adult && !kidsShelfOpen;
         $("profileManager").hidden = !adult || !kidsShelfOpen;
-        $("viewKidsShelfBtn").setAttribute("aria-expanded", kidsShelfOpen ? "true" : "false");
-        $("viewKidsShelfLabel").textContent = "Kids Bookshelf";
-        var ksub = $("kidsShelfSub"); if (ksub && typeof profiles !== "undefined" && profiles.length) ksub.textContent = profiles.map(function(p){return p.name;}).join(" \u00b7 ");
         $("adultShelfBlock").hidden = !adult || !adultShelfOpen;
         if (adult) $("ownShelfBlock").hidden = !myShelfOpen;
         $("viewMyShelfBtn").setAttribute("aria-expanded", myShelfOpen ? "true" : "false");
         $("viewAdultShelfBtn").setAttribute("aria-expanded", adultShelfOpen ? "true" : "false");
         $("viewAdultShelfLabel").textContent = "Adult Bookshelf";
         if (!$("kidsShelfBlock").hidden) loadSeriesScenes();
-        if (adult) loadWomanCover(); /* featured shelf covers too, not only expanded bookshelf */
+        if (adult) loadWomanCover(); /* featured card cover too, not only expanded bookshelf */
       }
       function scrollShelfIntoView(block) {
         if (block && block.scrollIntoView) {
@@ -13821,11 +13819,6 @@
           block.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
         }
       }
-      $("viewKidsShelfBtn").addEventListener("click", function () {
-        kidsShelfOpen = !kidsShelfOpen;
-        updateShelfToggles();
-        if (kidsShelfOpen) scrollShelfIntoView($("kidsShelfBlock"));
-      });
       $("viewAdultShelfBtn").addEventListener("click", function () {
         adultShelfOpen = !adultShelfOpen;
         updateShelfToggles();
@@ -14011,7 +14004,6 @@
         $("shelfCards").hidden = !adult;
         $("dailyThoughtCard").hidden = !adult;
         
-        $("adultSampleTeaser").hidden = !adult;
         $("printPreorderBar").hidden = !adult;
         if (!adult) setLibMsg("");
         renderDailyThought();
