@@ -1550,6 +1550,8 @@
       }
       .home-menu[hidden] { display: none; }
       .home-menu .btn { justify-content: space-between; text-align: left; }
+      .home-menu .profile-switcher { margin-top: 0; }
+      .home-menu .profile-switcher[hidden] { display: none; }
       .home-menu-toggle {
         display: flex; align-items: center; justify-content: space-between;
         gap: 12px; flex-wrap: wrap; padding: 10px 4px 2px;
@@ -2143,6 +2145,16 @@
         <p id="accountMsg" class="account-msg" role="status" hidden></p>
           <div class="home-menu" id="homeMenu" role="menu" aria-label="Home menu" hidden>
             <button id="kidsModeBtn" class="btn btn-ghost" type="button" role="menuitem">Switch to Kids Mode <span aria-hidden="true">&rsaquo;</span></button>
+            <div class="profile-switcher" id="profileSwitcher" hidden>
+              <h2 id="profileSwitcherTitle">Who is reading today?</h2>
+              <p class="profile-now" id="profileNowLine" hidden></p>
+              <div class="profile-chips" id="profileChips" role="group" aria-label="Choose who is reading"></div>
+              <div class="profile-color-row">
+                <button type="button" id="kidColorPill" aria-expanded="false" style="border-radius:999px;padding:5px 14px;border:2px solid #c9a227;background:#fff8e6;color:#3a2a12;font:inherit;font-size:0.9rem;font-weight:700;cursor:pointer">Pick your color</button>
+                <span id="kidColorRow" role="group" aria-label="Pick your color" hidden style="display:none;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px"></span>
+              </div>
+              <script>document.getElementById("kidColorPill").addEventListener("click",function(){var r=document.getElementById("kidColorRow");var open=r.hidden;r.hidden=!open;r.style.display=open?"flex":"none";this.setAttribute("aria-expanded",open?"true":"false");});</script>
+            </div>
             <button id="grownUpModeBtn" class="btn btn-ghost" type="button" role="menuitem" hidden>Switch to Grown-Up Mode <span aria-hidden="true">&rsaquo;</span></button>
             <button id="accountSettingsBtn" class="btn btn-ghost" type="button" role="menuitem">My account &amp; settings <span aria-hidden="true">&rsaquo;</span></button>
             <div class="home-menu-toggle" id="kidsOnAdultRow">
@@ -2188,16 +2200,6 @@
             <p class="daily-thought-text" id="dailyThoughtText"></p>
             <p class="daily-thought-date" id="dailyThoughtDate"></p>
           </div>
-        </div>
-        <div class="profile-switcher" id="profileSwitcher" hidden>
-          <h2 id="profileSwitcherTitle">Who is reading today?</h2>
-          <p class="profile-now" id="profileNowLine" hidden></p>
-          <div class="profile-chips" id="profileChips" role="group" aria-label="Choose who is reading"></div>
-          <div class="profile-color-row">
-            <button type="button" id="kidColorPill" aria-expanded="false" style="border-radius:999px;padding:5px 14px;border:2px solid #c9a227;background:#fff8e6;color:#3a2a12;font:inherit;font-size:0.9rem;font-weight:700;cursor:pointer">Pick your color</button>
-            <span id="kidColorRow" role="group" aria-label="Pick your color" hidden style="display:none;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px"></span>
-          </div>
-          <script>document.getElementById("kidColorPill").addEventListener("click",function(){var r=document.getElementById("kidColorRow");var open=r.hidden;r.hidden=!open;r.style.display=open?"flex":"none";this.setAttribute("aria-expanded",open?"true":"false");});</script>
         </div>
         <div class="buddy-picker" id="buddyPicker">
           <p>Pick a reading buddy, tap them for a cheer while you read.</p>
@@ -4123,7 +4125,7 @@
           chip.appendChild(name);
           chip.appendChild(starLine);
           chip.appendChild(now);
-          chip.addEventListener("click", function () { setActiveProfile(p.id); });
+          chip.addEventListener("click", function () { setActiveProfile(p.id); $("homeMenu").hidden = true; $("shelfHomeBtn").setAttribute("aria-expanded", "false"); });
           chips.appendChild(chip);
         });
         var row = $("kidColorRow");
@@ -14130,8 +14132,10 @@
         
         /* Home menu: Adult mode gets Switch to Kids Mode, account &
            settings, and the kids-on-home-screen toggle. Kids mode
-           gets ONLY Switch to Grown-Up Mode (which asks for the
-           grown-up code) — no account or settings there. */
+           gets the reader profiles (Who is reading today?) plus
+           Switch to Grown-Up Mode (which asks for the grown-up
+           code) — no account or settings there. The Pick a Buddy
+           picker stays at the top of the Kids page. */
         $("kidsModeBtn").hidden = !adult;
         $("accountSettingsBtn").hidden = !adult;
         $("kidsOnAdultRow").hidden = !adult;
