@@ -11468,21 +11468,88 @@
         if(saved && saved.date===today){ var adultFeel=typeof appMode==="undefined"||appMode!=="kids"; $("feelingNote").textContent="Today you picked: "+saved.label+"."+(adultFeel?"":" You can tap a different face any time to change it."); }
         if (typeof renderProfileManager === "function") renderProfileManager();
       }
-      // Riddles
+      // Riddles — long list (Dana Dec 29): each time a kid opens
+      // Riddles, a fresh random mix of 4 shows, never the same
+      // four twice in a row, so it is not the same every visit.
       var RIDDLES=[
-        {q:"I have pages but I'm not a tree. You open me up — what could I be?", a:"A book!"},
+        {q:"I have pages but I'm not a tree. You open me up \u2014 what could I be?", a:"A book!"},
         {q:"What has to be broken before you can use it?", a:"An egg."},
         {q:"I'm tall when I'm young and short when I'm old. What am I?", a:"A candle."},
         {q:"What gets wetter the more it dries?", a:"A towel."},
         {q:"What has hands but cannot clap?", a:"A clock."},
         {q:"What can you catch, but never throw?", a:"A cold."},
-        {q:"What has a face and two hands, but no arms or legs?", a:"A clock."},
         {q:"The more of me you take, the more you leave behind. What am I?", a:"Footsteps."},
-        {q:"What runs but never walks, has a mouth but never talks?", a:"A river."}
+        {q:"What runs but never walks, has a mouth but never talks?", a:"A river."},
+        {q:"What has a neck but no head?", a:"A bottle."},
+        {q:"What has many teeth but cannot bite?", a:"A comb."},
+        {q:"What has one eye but cannot see?", a:"A needle."},
+        {q:"What goes up but never comes down?", a:"Your age."},
+        {q:"What has a thumb and four fingers but is not alive?", a:"A glove."},
+        {q:"What can fill a room but takes up no space?", a:"Light."},
+        {q:"What has words but never speaks?", a:"A book."},
+        {q:"What has a head and a tail but no body?", a:"A coin."},
+        {q:"What gets bigger the more you take away from it?", a:"A hole."},
+        {q:"What has legs but cannot walk?", a:"A table."},
+        {q:"What has a bed but never sleeps?", a:"A river."},
+        {q:"What has a face but no eyes, nose, or mouth?", a:"A clock."},
+        {q:"What can you hear but never touch or see?", a:"A sound."},
+        {q:"What has keys but cannot open a lock?", a:"A piano."},
+        {q:"What belongs to you, but other people use it more?", a:"Your name."},
+        {q:"What has a bark but is not a dog?", a:"A tree."},
+        {q:"What flies without wings and cries without eyes?", a:"A cloud."},
+        {q:"What has a ring but no finger?", a:"A telephone."},
+        {q:"What goes around the world but stays in a corner?", a:"A stamp."},
+        {q:"What has a bottom at the top?", a:"Your legs."},
+        {q:"What is full of holes but still holds water?", a:"A sponge."},
+        {q:"What can you keep after giving it to someone else?", a:"Your word."},
+        {q:"What has cities but no houses, and rivers but no water?", a:"A map."},
+        {q:"What begins with T, ends with T, and has T in it?", a:"A teapot."},
+        {q:"What letter comes after B in the alphabet?", a:"The letter C."},
+        {q:"What is black and white and read all over?", a:"A newspaper."},
+        {q:"What kind of room has no doors or windows?", a:"A mushroom."},
+        {q:"What has a spine but no bones?", a:"A book."},
+        {q:"What can run but has no legs?", a:"Water."},
+        {q:"What has ears but cannot hear?", a:"Corn."},
+        {q:"What has a tongue but cannot taste?", a:"A shoe."},
+        {q:"What has a heart that does not beat?", a:"An artichoke."},
+        {q:"What goes up and down but never moves?", a:"A staircase."},
+        {q:"What has an eye but cannot blink?", a:"A potato."},
+        {q:"What can you break without touching it?", a:"A promise."},
+        {q:"What is always coming but never arrives?", a:"Tomorrow."},
+        {q:"What has four legs in the morning and two at noon?", a:"A person."},
+        {q:"What can be cracked, made, told, and played?", a:"A joke."},
+        {q:"What has a tail and a head but no legs?", a:"A coin."},
+        {q:"What do bees make that is sweet to eat?", a:"Honey."},
+        {q:"What is yellow, curved, and monkeys love it?", a:"A banana."},
+        {q:"What shines in the sky during the day?", a:"The sun."},
+        {q:"What twinkles in the sky at night?", a:"A star."},
+        {q:"What falls from clouds and makes puddles?", a:"Rain."},
+        {q:"What is white, cold, and falls in winter?", a:"Snow."},
+        {q:"What animal says moo and gives milk?", a:"A cow."},
+        {q:"What animal has a long neck and spots?", a:"A giraffe."},
+        {q:"What bird cannot fly but swims in icy water?", a:"A penguin."},
+        {q:"What has stripes and looks like a horse?", a:"A zebra."},
+        {q:"What fruit keeps the doctor away, so people say?", a:"An apple."},
+        {q:"What do caterpillars turn into?", a:"Butterflies."},
+        {q:"What do you wear on your feet to walk outside?", a:"Shoes."}
       ];
+      var lastRiddleSet = "";
       function renderRiddles(){
         var grid=$("riddlesGrid"); grid.innerHTML="";
-        RIDDLES.forEach(function(r, idx){
+        var order = RIDDLES.map(function(r, i){ return i; });
+        var picked, key, tries = 0;
+        do {
+          for (var i = order.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = order[i]; order[i] = order[j]; order[j] = t;
+          }
+          picked = order.slice(0, 4);
+          key = picked.slice().sort(function(a,b){ return a-b; }).join(",");
+          tries++;
+        } while (key === lastRiddleSet && tries < 20);
+        lastRiddleSet = key;
+        picked.forEach(function(riddleIdx, idx){
+          var r = RIDDLES[riddleIdx];
           var card=document.createElement("div"); card.className="riddle-card";
           var p=document.createElement("p"); p.textContent=(idx+1)+". "+r.q; card.appendChild(p);
           var ans=document.createElement("div"); ans.className="riddle-answer"; ans.hidden=true; ans.textContent=r.a; card.appendChild(ans);
@@ -11626,6 +11693,7 @@
              closes, back to just the cards. */
           if (cornerOpen === t.id) showCornerTab(null);
           else { showCornerTab(t.id);
+            if (t.id === "riddles") renderRiddles();
             if (t.id.indexOf("act-") === 0) {
               var sid = t.id.slice(4);
               var unlocks = {"little-hearts":isUnlockedLH,"little-steps":isUnlockedLS,"curious":isUnlockedCLM,"my-voice":isUnlockedMV,"little-discoverers":isUnlockedLD,"little-hands":isUnlockedHB};
