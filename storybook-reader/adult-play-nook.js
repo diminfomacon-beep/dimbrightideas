@@ -173,7 +173,7 @@
     ]},
     { id: "visual", name: "Visual & Memory Games", sub: "Quick, beautiful, tricky", games: [
       { id: "memory", name: "Memory Match", sub: "Eight pairs of artwork", icon: "cards", bg: "linear-gradient(135deg,#4A3B5C,#7A5C8E)" },
-      { id: "sliding", name: "Sliding Puzzle", sub: "Fifteen tiles, one gap", icon: "slide", bg: "linear-gradient(135deg,#7A4A3A,#C07A4A)" }
+      { id: "sliding", name: "Sliding Puzzle", sub: "Starts easy, gets harder", icon: "slide", bg: "linear-gradient(135deg,#7A4A3A,#C07A4A)" }
     ]},
     { id: "mystery", name: "Strategy & Mystery Games", sub: "Clues, cases & deduction", games: [
       { id: "whoami", name: "Who Am I?", sub: "Name them from the clues", icon: "who", bg: "linear-gradient(135deg,#2E2A26,#5C5546)" },
@@ -1095,24 +1095,86 @@
     againBtn(p, "Shuffle & play again", newGame);
   }
 
-  /* ---------------- Sliding Puzzle ---------------- */
+  /* ---------------- Sliding Puzzle ----------------
+     Starts easy and gets a little harder each time it is solved:
+     Levels 1-4 are a 3x3 board (tiles 1-8), Level 5 up is the full
+     4x4 board (tiles 1-15), shuffled further at every level.
+     The level is remembered on this device. Every shuffle is made
+     of legal slides from the solved board, so every puzzle can
+     always be solved. */
+  var SLIDE_LEVELS = [
+    { size: 3, steps: 10, minDist: 6 },
+    { size: 3, steps: 18, minDist: 9 },
+    { size: 3, steps: 30, minDist: 11 },
+    { size: 3, steps: 50, minDist: 13 },
+    { size: 4, steps: 20, minDist: 12 },
+    { size: 4, steps: 35, minDist: 17 },
+    { size: 4, steps: 55, minDist: 21 },
+    { size: 4, steps: 80, minDist: 25 },
+    { size: 4, steps: 110, minDist: 28 },
+    { size: 4, steps: 140, minDist: 30 }
+  ];
+  function slideLevel() {
+    var n = 1;
+    try { n = parseInt(localStorage.getItem("apnSlidingLevelV1") || "1", 10) || 1; } catch (e) {}
+    return Math.max(1, Math.min(SLIDE_LEVELS.length, n));
+  }
   function buildSliding(p) {
-    how(p, "Slide tiles into the empty space until 1–15 sit in order. Tap a tile next to the gap.");
+    how(p, "Slide tiles into the empty space until the numbers sit in order. Tap a tile next to the gap. It starts easy — every puzzle you solve, the next one is a little harder.");
     var wrap = el("div"); p.appendChild(wrap);
     var st = status(p);
     var SHADES = ["#2F6F6A","#357A72","#3E867B","#4A9384","#B08D3E","#BA9A4C","#C4A75C","#CEB46E",
       "#31556E","#3A627C","#456F89","#517D96","#7A4A5C","#875A6B","#966B7C"];
+    var level = slideLevel();
+    var again = null, reset = null;
+    function saveLevel() {
+      try { localStorage.setItem("apnSlidingLevelV1", String(level)); } catch (e) {}
+    }
     function newGame() {
-      wrap.innerHTML = ""; st.textContent = "";
-      var tiles = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0];
-      var blank = 15, moves = 0;
-      /* shuffle by legal slides so it is always solvable */
-      for (var s = 0; s < 140; s++) {
-        var opts = neighbors(blank);
-        var t = opts[Math.floor(Math.random() * opts.length)];
-        tiles[blank] = tiles[t]; tiles[t] = 0; blank = t;
+      var cfg = SLIDE_LEVELS[level - 1], size = cfg.size, count = size * size;
+      wrap.innerHTML = "";
+      if (again) again.textContent = "Shuffle again";
+      if (reset) reset.parentNode.style.display = level > 1 ? "" : "none";
+      function neighbors(i) {
+        var r = Math.floor(i / size), c = i % size, out = [];
+        if (r > 0) out.push(i - size);
+        if (r < size - 1) out.push(i + size);
+        if (c > 0) out.push(i - 1);
+        if (c < size - 1) out.push(i + 1);
+        return out;
       }
+      function distance(tiles) {
+        var sum = 0;
+        tiles.forEach(function (v, i) {
+          if (v) sum += Math.abs(Math.floor(i / size) - Math.floor((v - 1) / size)) +
+            Math.abs((i % size) - ((v - 1) % size));
+        });
+        return sum;
+      }
+      /* Shuffle by legal slides from the solved board (never undoing
+         the slide before), so the puzzle is always solvable. Shuffle
+         again if it landed too close to solved for this level. */
+      var tiles, blank, tries = 0;
+      do {
+        tiles = [];
+        for (var v = 1; v < count; v++) tiles.push(v);
+        tiles.push(0);
+        blank = count - 1;
+        var prev = -1;
+        for (var s = 0; s < cfg.steps; s++) {
+          var opts = neighbors(blank).filter(function (t) { return t !== prev; });
+          var t = opts[Math.floor(Math.random() * opts.length)];
+          prev = blank;
+          tiles[blank] = tiles[t]; tiles[t] = 0; blank = t;
+        }
+        tries++;
+      } while (distance(tiles) < cfg.minDist && tries < 60);
+      var moves = 0, solved = false;
+      st.textContent = "Level " + level + " of " + SLIDE_LEVELS.length +
+        (size === 3 ? " · tiles 1–8" : " · tiles 1–15") + " · 0 moves";
       var grid = el("div", "apn-slide");
+      grid.style.gridTemplateColumns = "repeat(" + size + ",1fr)";
+      grid.style.maxWidth = size === 3 ? "310px" : "400px";
       var btns = [];
       tiles.forEach(function (v, i) {
         var b = el("button", v ? "" : "blank", v ? String(v) : "");
@@ -1122,21 +1184,27 @@
         btns.push(b); grid.appendChild(b);
       });
       wrap.appendChild(grid);
-      function neighbors(i) {
-        var r = Math.floor(i / 4), c = i % 4, out = [];
-        if (r > 0) out.push(i - 4);
-        if (r < 3) out.push(i + 4);
-        if (c > 0) out.push(i - 1);
-        if (c < 3) out.push(i + 1);
-        return out;
-      }
       function slide(i) {
-        if (neighbors(blank).indexOf(i) < 0) return;
+        if (solved || neighbors(blank).indexOf(i) < 0) return;
         tiles[blank] = tiles[i]; tiles[i] = 0;
         paint(blank); paint(i); blank = i; moves++;
-        var done = tiles.every(function (v, j) { return v === (j + 1) % 16; });
-        st.textContent = done ? "In order, in " + moves + " moves." + win("sliding")
-          : moves + " moves";
+        var done = tiles.every(function (v, j) { return v === (j + 1) % count; });
+        if (!done) {
+          st.textContent = "Level " + level + " · " + moves + (moves === 1 ? " move" : " moves");
+          return;
+        }
+        solved = true;
+        var msg = "Solved Level " + level + " in " + moves + " moves!" + win("sliding");
+        if (level < SLIDE_LEVELS.length) {
+          level++; saveLevel();
+          msg += " Tap below for Level " + level + " — a little harder.";
+          if (again) again.textContent = "Next puzzle — Level " + level;
+        } else {
+          msg += " That was the hardest level. Tap below to play it again.";
+          if (again) again.textContent = "Play the hardest level again";
+        }
+        if (reset) reset.parentNode.style.display = level > 1 ? "" : "none";
+        st.textContent = msg;
       }
       function paint(i) {
         var v = tiles[i], b = btns[i];
@@ -1146,7 +1214,11 @@
       }
     }
     newGame();
-    againBtn(p, "Shuffle again", newGame);
+    again = againBtn(p, "Shuffle again", newGame);
+    reset = againBtn(p, "Back to Level 1", function () {
+      level = 1; saveLevel(); newGame();
+    });
+    reset.parentNode.style.display = level > 1 ? "" : "none";
   }
 
   /* ---------------- Who Am I? ---------------- */
