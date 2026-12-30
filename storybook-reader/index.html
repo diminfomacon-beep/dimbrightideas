@@ -1128,6 +1128,10 @@
       #feelingsCard.is-adult .feeling-btn svg { width:30px; height:30px; }
       #feelingsCard.is-adult .feeling-note { margin:8px 0 0; min-height:0; }
       #feelingsCard.is-adult .feeling-note:empty { display:none; }
+      /* Kids page: same one-line feeling faces, still easy to tap */
+      #feelingsCard:not(.is-adult) .feelings-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; }
+      #feelingsCard:not(.is-adult) .feeling-btn { min-height:58px; padding:8px 1px 7px; gap:4px; border-radius:14px; font-size:clamp(.66rem,2.7vw,.82rem); }
+      #feelingsCard:not(.is-adult) .feeling-btn svg { width:32px; height:32px; }
       .riddles-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
       .riddle-card { background:var(--bg); border:2px solid var(--line); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:10px; }
       .riddle-card p{ margin:0; font-weight:700; line-height:1.45; }
